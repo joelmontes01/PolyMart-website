@@ -1,0 +1,74 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Closing from '../../components/Closing.astro';
+import Icon from '../../components/Icon.astro';
+import PackageCard from '../../components/PackageCard.astro';
+import Qa from '../../components/Qa.astro';
+import { TRAYS } from '../../data/media';
+import { COLOR_NOTE, CONTACT, PRICE_NOTE, waLink } from '../../data/site';
+import { OTHER_SIZES, SIZE_PAGES, sizeArea, sizePage, type SizePage } from '../../data/size-pages';
+import Layout from '../../layouts/Layout.astro';
+import { COLORS, PACKAGES, SIZES, SPECIAL_MIN_PIECES, cmLabel, inchesLabel, mxn, num, plural, sizeById } from '../../lib/catalog';
+
+export const getStaticPaths = () => SIZE_PAGES.map((page) => ({ params: { slug: page.path.split('/')[2] }, props: { page } }));
+const { page } = Astro.props as { page: SizePage };
+const s = sizeById(page.id), name = s.name.toLowerCase();
+const title = `Charola ${name} de ${inchesLabel(s)}`;
+const packs = page.packages.map((id) => PACKAGES.find((p) => p.id === id)!);
+const photo = await getImage({ src: TRAYS[page.color], width: 1000, format: 'webp' });
+const cm = (value: number) => ({ '@type': 'QuantitativeValue', value, unitCode: 'CMT' });
+// Sin `offers`: los precios son de referencia y se confirman al cotizar. Sin marca ni fabricante.
+const ld = [{
+  '@type': 'Product', '@id': `${CONTACT.url}${page.path}#producto`, name: `Charola de plástico ${name} de ${s.inches.join(' × ')} pulgadas`, description: page.description,
+  url: CONTACT.url + page.path, image: CONTACT.url + photo.src, category: 'Charolas de plástico para servicio de alimentos', material: 'Plástico',
+  size: `${s.inches.join(' × ')} in (${cmLabel(s)})`, width: cm(s.cm[1]), depth: cm(s.cm[0]), color: COLORS.map((c) => c.name).join(', '),
+  additionalProperty: [{ '@type': 'PropertyValue', name: 'Piezas por caja', value: s.piecesPerBox }, { '@type': 'PropertyValue', name: 'Superficie', value: 'Antiderrapante' }, { '@type': 'PropertyValue', name: 'Apilable', value: 'Sí' }],
+}];
+---
+<Layout title={`Charola ${name} ${s.inches.join('×')}: medidas y precio`} description={page.description} crumbs={[['Inicio', '/'], ['Productos', '/productos/'], [`Charola ${name}`]]} ld={ld}>
+  <section class="wrap hero">
+    <div class="page-head"><h1>{title}</h1>
+      <p class="lead">Charola de plástico de {cmLabel(s)}, antiderrapante y apilable. Se vende en cajas de {s.piecesPerBox} piezas y en siete colores. Precio de referencia: {mxn(s.boxPrice)} por caja, con IVA incluido.</p>
+      <div class="row"><a class="btn" href={`/catalogo/?tamano=${s.id}&color=${page.color}#configurador`}>Elegir color y cajas</a><a class="btn line" href={waLink(`Hola, PolyMart. Me interesa cotizar charolas ${name}s de ${s.inches.join(' × ')} pulgadas.`)} target="_blank" rel="noopener" data-track="whatsapp_click" data-where={`producto-${s.id}`}><Icon name="wa" />Cotizar por WhatsApp</a></div></div>
+    <figure><Image src={TRAYS[page.color]} alt={`Charola de plástico ${name} color ${COLORS.find((c) => c.id === page.color)!.name.toLowerCase()}, vista desde arriba`} widths={[400, 700, 1000]} sizes="(min-width: 900px) 44vw, 92vw" format="webp" loading="eager" fetchpriority="high" style={`aspect-ratio:${s.inches[1]}/${s.inches[0]};object-fit:fill`} />
+      {s.id !== 'mediana' && <figcaption class="small muted">Imagen ilustrativa: fotografía de la charola mediana ajustada a esta medida.</figcaption>}</figure>
+  </section>
+
+  <section class="section wrap fit">
+    <div class="txt"><h2>{page.fit.title}</h2>{page.fit.text.map((p) => <p class="lead">{p}</p>)}</div>
+    <div class="cmp"><div class="nest" aria-hidden="true">{[...SIZES].reverse().map((x) => <span class={x.id === s.id ? 'on' : ''} style={`width:${x.cm[1] / 46 * 100}%;aspect-ratio:${x.cm[1]}/${x.cm[0]}`}><b>{x.name}</b></span>)}</div>
+      <ul class="nums">{SIZES.map((x) => <li class={x.id === s.id ? 'on' : ''}><span>{x.id === s.id ? x.name : <a href={sizePage(x.id).path}>{x.name}</a>}</span><span>{cmLabel(x)}</span><span>{num(Math.round(sizeArea(x.id)))} cm²</span></li>)}</ul></div>
+  </section>
+
+  <section class="on-dark order"><div class="wrap in">
+    <div><h2>Cajas, piezas y estimado</h2><p class="lead">{page.order}</p></div>
+    <table class="nums"><thead><tr><th scope="col">Cajas</th><th scope="col">Piezas</th><th scope="col">Estimado con IVA</th></tr></thead>
+      <tbody>{page.boxes.map((n) => <tr><th scope="row">{n}</th><td>{num(n * s.piecesPerBox)}{n * s.piecesPerBox === SPECIAL_MIN_PIECES && <span class="small muted"> · mínimo para color especial</span>}</td><td>{mxn(n * s.boxPrice)}</td></tr>)}</tbody></table>
+  </div></section>
+
+  <section class="section wrap">
+    <div class="head"><h2>Charola {name} en siete colores</h2><p class="lead">Toca un color para verlo en el catálogo interactivo. {COLOR_NOTE}</p></div>
+    <ul class="colors">{COLORS.map((c) => <li><a href={`/catalogo/?tamano=${s.id}&color=${c.id}#configurador`}><span class="mini" style={`--c:var(--tray-${c.id});aspect-ratio:${s.inches[1]}/${s.inches[0]}`}></span>{c.name}</a></li>)}</ul>
+  </section>
+
+  <section class="packs section"><div class="wrap">
+    <div class="head"><h2>Paquetes que incluyen la charola {name}</h2></div>
+    <div class="grid">{packs.map((pkg) => <PackageCard pkg={pkg} />)}</div>
+    <p class="small muted note">{PRICE_NOTE}</p>
+  </div></section>
+
+  <Qa items={page.faq} title={`Dudas sobre la charola ${name}`} />
+  <nav class="wrap others" aria-label="Otros tamaños">{OTHER_SIZES(s.id).map((x) => <a href={sizePage(x.id).path}><strong>Charola {x.name.toLowerCase()} de {inchesLabel(x)}</strong><span class="muted">{cmLabel(x)}, caja con {plural(x.piecesPerBox, 'pieza', 'piezas')}</span></a>)}<a href="/charolas-por-mayoreo/"><strong>Charolas por mayoreo</strong><span class="muted">Pedidos de cientos de piezas</span></a></nav>
+  <Closing where={`producto-${s.id}-cierre`} message={`Hola, PolyMart. Tengo una duda sobre la charola ${name} de ${s.inches.join(' × ')} pulgadas.`} />
+</Layout>
+<style>
+  .hero { display: grid; gap: 1.5rem; } figure { display: grid; gap: 1rem; } figure :global(img) { width: 100%; filter: drop-shadow(0 22px 20px rgb(16 24 30 / .28)); }
+  .fit { display: grid; gap: 3rem; } .txt { display: grid; gap: 1.2rem; align-content: center; }
+  .nest { position: relative; aspect-ratio: 46/35.5; } .nest span { position: absolute; left: 0; bottom: 0; border: 2px solid #8b8f8c; border-radius: 16px; } .nest b { position: absolute; right: .9rem; top: .55rem; font-size: .85rem; font-weight: 600; color: var(--ink-2); } .nest .on { border-color: var(--brand); background: color-mix(in srgb, var(--brand), transparent 88%); } .nest .on b { color: var(--brand); }
+  .cmp ul { margin-top: 1.5rem; } .cmp li { display: grid; grid-template-columns: 1fr 1.2fr 1fr; padding: .7rem 0; border-top: 1px solid var(--line); } .cmp li > :last-child { text-align: right; } .cmp .on { font-weight: 700; } .cmp li a { color: var(--brand); display: inline-block; }
+  .order .in { display: grid; gap: 2.5rem; padding-block: var(--section); } .order .lead { margin-top: 1.1rem; } table { width: 100%; border-collapse: collapse; text-align: left; align-self: center; } th, td { padding: .85rem .8rem .85rem 0; border-bottom: 1px solid rgb(255 255 255 / .2); } thead th { font-weight: 560; color: var(--on-deep); } td:last-child, th:last-child { text-align: right; padding-right: 0; }
+  .colors { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; } .colors a { display: flex; align-items: center; gap: .9rem; min-height: 56px; font-weight: 620; text-decoration: none; } .colors a:hover { text-decoration: underline; }
+  .note { margin-top: 1.8rem; max-width: 80ch; } .packs { background: var(--sand); } .grid { display: grid; gap: 1.1rem; }
+  .others { display: grid; gap: 0; padding-bottom: var(--section); } .others a { display: grid; gap: .2rem; padding: 1.2rem 0; border-top: 1px solid var(--line); text-decoration: none; } .others a:hover strong { text-decoration: underline; } .others strong { font-size: 1.15rem; }
+  @media (min-width: 900px) { .hero { grid-template-columns: 1fr 1.05fr; align-items: center; gap: clamp(2rem, 5vw, 5rem); padding-top: 1rem; } .fit { grid-template-columns: 1fr 1fr; gap: clamp(3rem, 7vw, 7rem); } .order .in { grid-template-columns: 1fr 1.3fr; gap: 5rem; } .colors { grid-template-columns: repeat(4, 1fr); } .grid { grid-template-columns: repeat(3, 1fr); } .others { grid-template-columns: repeat(3, 1fr); gap: 2rem; } }
+</style>

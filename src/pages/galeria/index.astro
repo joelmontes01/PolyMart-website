@@ -16,8 +16,8 @@ const shots = [
 ];
 const big = await Promise.all(shots.map((s) => getImage({ src: s.src, width: 1600, format: 'webp', quality: 82 })));
 ---
-<Layout title="Galería de charolas" description="Fotografías de charolas PolyMart: charolas en servicio, textura antideslizante y colores." crumbs={[['Inicio', '/'], ['Galería']]}>
-  <section class="wrap page-head"><h1>De cerca</h1><p class="lead">Textura, borde y color. Toca una imagen para ampliarla.</p></section>
+<Layout title="Fotos de charolas de plástico en servicio" description="Fotografías de charolas de plástico en barras de servicio, detalle de la textura antiderrapante y colores vistos de cerca." crumbs={[['Inicio', '/'], ['Galería']]}>
+  <section class="wrap page-head"><h1>Charolas de cerca</h1><p class="lead">Textura, borde y color. Toca una imagen para ampliarla.</p></section>
   <ul class="wrap grid">{shots.map((s, i) => <li class={s.cls}><button type="button" data-big={big[i].src} aria-label={`Ampliar: ${s.alt}`}><Image src={s.src} alt={s.alt} widths={[480, 900, 1500]} sizes="(min-width: 900px) 60vw, 100vw" format="webp" loading={i < 2 ? 'eager' : 'lazy'} /></button><p class="small">{s.note}</p></li>)}</ul>
   <div class="section"></div>
   <dialog id="zoom" aria-label="Imagen ampliada"><button type="button" class="x" aria-label="Cerrar">×</button><button type="button" class="nav" data-go="-1" aria-label="Anterior">‹</button><img alt="" /><button type="button" class="nav" data-go="1" aria-label="Siguiente">›</button></dialog>

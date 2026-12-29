@@ -1,0 +1,40 @@
+---
+import Closing from '../../../components/Closing.astro';
+import PackageCard from '../../../components/PackageCard.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Qa from '../../../components/Qa.astro';
+import { PHOTOS } from '../../../data/media';
+import { PRICE_NOTE, corporateMail } from '../../../data/site';
+import Layout from '../../../layouts/Layout.astro';
+import { PACKAGES } from '../../../lib/catalog';
+const pkg = PACKAGES.find((p) => p.id === 'comedor-industrial')!;
+const plan = [
+  ['Por turno', 'Parte del turno con más comensales, no del total del día. Las charolas del primer turno vuelven a usarse cuando hay tiempo de lavado entre uno y otro.'],
+  ['Por reposición', 'Define una cantidad fija para reponer cada cierto tiempo. Podemos preparar una propuesta de reposición programada.'],
+  ['Por área', 'Un color por comedor, planta o turno facilita el conteo y evita que las charolas cambien de lugar.'],
+];
+const faq = [
+  { q: '¿Cuántas charolas incluye el paquete Comedor Industrial?', a: '360 charolas medianas de 12 × 16”, en un color. Son 15 cajas de 24 piezas, con un precio de referencia de $26,100 MXN, IVA incluido.' },
+  { q: '¿Atienden pedidos mayores a 360 piezas?', a: 'Sí. Preparamos cotizaciones especiales por volumen de acuerdo con las necesidades de cada operación.' },
+  { q: '¿Pueden igualar el color de nuestra empresa?', a: 'Los colores especiales se solicitan a partir de 504 piezas y quedan sujetos a confirmación y a las condiciones comerciales vigentes. En charola mediana son 21 cajas.' },
+  { q: '¿Qué datos necesita compras para solicitar la cotización?', a: 'Tamaño, color, número de piezas, lugar y fecha en que las necesitas, y si requieres factura. El botón de correo abre un mensaje con esos campos listos para llenar.' },
+];
+---
+<Layout title="Charolas para comedores industriales" description="Charolas de plástico para comedores industriales y de empresa: paquete de 360 piezas, reposición programada, un color por turno o área y cotización por volumen." crumbs={[['Inicio', '/'], ['Soluciones', '/soluciones/'], ['Comedores industriales']]}>
+  <PageHero title="Charolas para comedores industriales" lead="Suministro de charolas de plástico para comedores de empresa y operaciones por turnos: desde una caja de reposición hasta cientos de piezas, con factura." image={PHOTOS.barraCafe} alt="Charola café con un plato de ensalada sobre una barra de autoservicio" where="comedores" message="Hola, PolyMart. Necesito charolas para un comedor industrial y me interesa una cotización por volumen." />
+  <section class="section wrap plan"><h2>Tres formas de planear el pedido</h2><dl>{plan.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl></section>
+  <section class="packs section"><div class="wrap two">
+    <div class="txt"><h2>360 charolas medianas, listas para cotizar</h2><p class="lead">El paquete Comedor Industrial del catálogo reúne 15 cajas en un solo color. Estandarizar tamaño y color facilita el control, el apilado y la reposición.</p><p class="lead">¿Tu comedor necesita otra cantidad? Agrégalo a tu lista y cambia el número de cajas.</p><p class="small muted">{PRICE_NOTE}</p></div>
+    <PackageCard pkg={pkg} />
+  </div></section>
+  <section class="on-dark"><div class="wrap buy"><h2>Para el área de compras</h2><div><p class="lead">Abre un correo con los campos que necesitamos para cotizar: empresa, tamaños, piezas, color, lugar, fecha y factura.</p><a class="btn light" href={corporateMail} data-track="email_click" data-where="comedores">Solicitar por correo</a></div></div></section>
+  <Qa items={faq} title="Preguntas de comedores" />
+  <p class="wrap more">Más opciones: <a class="link" href="/charolas-por-mayoreo/">charolas por mayoreo</a> y <a class="link" href="/productos/charola-mediana-12x16/">ficha de la charola mediana</a>.</p>
+  <Closing title="Platiquemos de tu comedor." text="Dinos cuántas personas atiendes por turno, qué tamaño usas y cada cuánto repones." where="comedores-cierre" message="Hola, PolyMart. Quiero planear las charolas de un comedor industrial." />
+</Layout>
+<style>
+  .plan { display: grid; gap: 2rem; } dl div { display: grid; gap: .4rem; padding: 1.4rem 0; border-top: 1px solid var(--line); } dt { font-size: 1.35rem; font-weight: 700; } dd { color: var(--ink-2); max-width: 60ch; }
+  .packs { background: var(--sand); } .two { display: grid; gap: 2.5rem; } .txt { display: grid; gap: 1.1rem; align-content: center; }
+  .buy { display: grid; gap: 1.5rem; padding-block: var(--section); } .buy div { display: grid; gap: 1.4rem; justify-items: start; } .more { padding-bottom: var(--section); margin-top: calc(var(--section) * -.4); }
+  @media (min-width: 900px) { .plan { grid-template-columns: 1fr 1.6fr; gap: 4rem; } .two { grid-template-columns: 1.4fr 1fr; gap: 6rem; } .buy { grid-template-columns: 1fr 1.6fr; gap: 4rem; } }
+</style>

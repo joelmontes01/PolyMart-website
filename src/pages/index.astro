@@ -14,11 +14,11 @@ import Layout from '../layouts/Layout.astro';
 import { PACKAGES } from '../lib/catalog';
 const featured = PACKAGES.filter((p) => ['operacion-mixto', 'operacion-total', 'comedor-industrial'].includes(p.id));
 ---
-<Layout title="Charolas de plástico para restaurantes y comedores | PolyMart Monterrey" description="Charolas de plástico para restaurantes, cafeterías y comedores industriales en Monterrey. Tres tamaños, siete colores. Arma tu selección y cotiza por WhatsApp.">
+<Layout title="Charolas de plástico para restaurantes | PolyMart Monterrey" description="Charolas de plástico para restaurantes, cafeterías y comedores industriales en Monterrey. Tres tamaños, siete colores. Arma tu selección y cotiza por WhatsApp.">
   <section class="on-dark hero">
     <div class="wrap hero-in">
       <div class="copy">
-        <h1>Charolas para el ritmo de tu operación</h1>
+        <h1>Charolas de plástico para el ritmo de tu operación</h1>
         <p class="lead">Tres tamaños y siete colores para restaurantes, cafeterías y comedores industriales. Venta por caja, con factura, desde Monterrey.</p>
         <div class="row"><a class="btn light" href="#configurador">Armar mi selección<Icon name="arrow" /></a><a class="btn line" href={waLink()} target="_blank" rel="noopener" data-track="whatsapp_click" data-where="hero"><Icon name="wa" />WhatsApp</a></div>
       </div>
@@ -58,12 +58,12 @@ const featured = PACKAGES.filter((p) => ['operacion-mixto', 'operacion-total', '
     <div class="wrap">
       <div class="head"><h2>¿Prefieres empezar con un paquete?</h2><p class="lead">Configuraciones del catálogo que puedes agregar completas y ajustar después.</p></div>
       <div class="grid">{featured.map((pkg) => <PackageCard pkg={pkg} />)}</div>
-      <p class="more"><a class="link" href="/soluciones/paquetes/">Ver los ocho paquetes</a></p>
+      <p class="more"><a class="link" href="/soluciones/paquetes/">Ver los ocho paquetes</a> o <a class="link" href="/charolas-por-mayoreo/">comprar por mayoreo</a></p>
     </div>
   </section>
 
-  <section class="section wrap faqs"><h2>Antes de cotizar</h2><div><Faq limit={5} /><p class="more"><a class="link" href="/preguntas-frecuentes/">Ver todas las preguntas</a></p></div></section>
-  <Closing where="home-cierre" />
+  <section class="section wrap faqs" id="faq"><h2>Antes de cotizar</h2><div><Faq limit={5} /><p class="more"><a class="link" href="/preguntas-frecuentes/">Ver todas las preguntas</a></p></div></section>
+  <div id="contactanos"><Closing where="home-cierre" /></div>
 </Layout>
 <style>
   .hero { overflow: hidden; background: radial-gradient(circle at 72% 45%, #17506f, var(--deep) 62%); }

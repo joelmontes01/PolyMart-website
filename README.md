@@ -54,21 +54,22 @@ Astro genera las versiones WebP y los tamaños al compilar.
 
 Enlaces directos: `/catalogo/?tamano=mediana&color=azul&cajas=3`. Tamaños: `chica`, `mediana`, `grande`. Colores: `rojo`, `azul`, `negro`, `cafe`, `gris`, `blanco`, `beige`, `especial`.
 
-**HubSpot:** `/cotizacion/` ofrece el mismo formulario que usaba el sitio anterior y lo carga solo si la persona lo pide. Si no abre en 10 segundos, muestra WhatsApp y correo.
+**Solicitudes:** `src/scripts/lead.ts` es el punto único por el que pasa cada cotización. Le da una referencia `PM-XXXXX`, la mide y la entrega a los conectores de `src/integrations/index.ts`, donde hoy no hay ninguno. Para conectar el CRM: [docs/CRM-INTEGRATION.md](docs/CRM-INTEGRATION.md).
 
-**Google Analytics** (`G-B2K4V624GN`), solo en producción: `quote_start`, `product_view`, `add_to_quote`, `quote_submit`, `quote_success`, `whatsapp_click`, `email_click`, `phone_click`, `catalog_download`, `catalog_open`.
+**Google Analytics** (`G-B2K4V624GN`), solo en polymarts.com: `quote_start`, `product_view`, `add_to_quote`, `whatsapp_click`, `email_click`, `phone_click`, `quote_copy`, `catalog_download`, `catalog_open`. Miden intención, no cotizaciones recibidas; ver [docs/LANZAMIENTO.md](docs/LANZAMIENTO.md).
+
+**SEO:** los textos de cada tamaño están en `src/data/size-pages.ts`. Toda página nueva en `src/pages` entra sola a `/sitemap.xml`; agrégala a `LANDINGS` en `src/data/site.ts` para enlazarla desde el pie. `npm run test:seo` revisa títulos, enlaces, datos estructurados y contenido repetido.
 
 **Contenido que no viene del Catálogo 2026:** entrega, formas de pago y factura por WhatsApp (sitio original), y el paquete sugerido para cada tipo de operación (`pkg` en `src/data/site.ts`, propuesta del sitio).
 
 ## Publicación
 
-`.github/workflows/deploy.yml` publica al llegar cambios a `main`. Antes del primer despliegue, en GitHub: **Settings → Pages → Source → GitHub Actions**. Sin ese cambio, Pages intentará servir el código fuente y el sitio no se verá.
+`.github/workflows/deploy.yml` publica al llegar cambios a `main`. Pasos completos en [docs/LANZAMIENTO.md](docs/LANZAMIENTO.md). Antes del primer despliegue, en GitHub: **Settings → Pages → Source → GitHub Actions**. Sin ese cambio, Pages intentará servir el código fuente y el sitio no se verá.
 
 El dominio está en `public/CNAME`. Para volver atrás, revierte el commit de integración en `main`; la landing original está en el historial (`1623535`).
 
 ## Pendientes
 
-- Probar HubSpot en vivo: no fue posible desde el entorno de desarrollo.
 - Aviso de privacidad: faltan los datos legales de PolyMart.
 - Fotos propias de los tamaños chica y grande; hoy se usa la mediana ajustada a cada medida y así se indica.
 - Exportar los TIFF del proveedor a JPEG de menos de 10 MB para poder usarlos.

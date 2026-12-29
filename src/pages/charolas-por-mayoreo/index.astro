@@ -1,0 +1,42 @@
+---
+import Closing from '../../components/Closing.astro';
+import PageHero from '../../components/PageHero.astro';
+import Qa from '../../components/Qa.astro';
+import { PHOTOS } from '../../data/media';
+import { PRICE_NOTE, corporateMail } from '../../data/site';
+import { sizePage } from '../../data/size-pages';
+import Layout from '../../layouts/Layout.astro';
+import { PACKAGES, SIZES, SPECIAL_MIN_PIECES, inchesLabel, mxn, num, plural } from '../../lib/catalog';
+const goals = [120, 240, 360, SPECIAL_MIN_PIECES];
+const pieces = (p: (typeof PACKAGES)[number]) => SIZES.reduce((n, s) => n + (p.boxes[s.id] ?? 0) * s.piecesPerBox, 0);
+const parts = (p: (typeof PACKAGES)[number]) => SIZES.filter((s) => p.boxes[s.id]).map((s) => plural(p.boxes[s.id]! * s.piecesPerBox, s.name.toLowerCase(), `${s.name.toLowerCase()}s`)).join(', ');
+const faq = [
+  { q: '¿Cuál es la compra mínima?', a: 'Una caja completa por tamaño: 24 piezas en chica o mediana y 12 en grande.' },
+  { q: '¿El precio baja con el volumen?', a: 'Los precios publicados son de referencia. Para pedidos de cientos de piezas preparamos una cotización especial, donde se confirma el precio final.' },
+  { q: '¿Se pueden mezclar tamaños y colores?', a: 'Sí, siempre por caja completa y según el inventario disponible.' },
+  { q: '¿Generan factura?', a: 'Sí, hay facturación para operaciones comerciales. Comparte tus datos fiscales por WhatsApp o correo.' },
+];
+---
+<Layout title="Charolas de plástico por mayoreo" description="Venta de charolas de plástico por mayoreo: cajas de 12 y 24 piezas, tabla de cajas por volumen, paquetes de hasta 360 piezas y colores especiales desde 504." crumbs={[['Inicio', '/'], ['Mayoreo']]}>
+  <PageHero title="Charolas de plástico por mayoreo" lead="Venta por caja completa: 24 piezas en charola chica o mediana y 12 en grande. Para cientos de piezas, preparamos una cotización especial por volumen, con factura." image={PHOTOS.texturaGris} alt="Reflejo de luz sobre la superficie antiderrapante de una charola" where="mayoreo" message="Hola, PolyMart. Me interesa comprar charolas por mayoreo. ¿Me ayudan con una cotización?" />
+  <section class="section wrap">
+    <div class="head"><h2>De piezas a cajas</h2><p class="lead">Cuántas cajas cubren cada cantidad, según el tamaño.</p></div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Cajas necesarias por cantidad de piezas"><table class="nums"><thead><tr><th scope="col">Piezas</th>{SIZES.map((s) => <th scope="col"><a href={sizePage(s.id).path}>{s.name}<br /><span class="small">{inchesLabel(s)}</span></a></th>)}</tr></thead>
+      <tbody>{goals.map((g) => <tr><th scope="row">{num(g)}</th>{SIZES.map((s) => <td>{g / s.piecesPerBox} cajas</td>)}</tr>)}</tbody></table></div>
+    <p class="small muted note">Desde {SPECIAL_MIN_PIECES} piezas puedes solicitar un color especial, sujeto a confirmación y condiciones comerciales vigentes.</p>
+  </section>
+  <section class="packs section"><div class="wrap">
+    <div class="head"><h2>Los ocho paquetes, por número de piezas</h2></div>
+    <ul class="list nums">{[...PACKAGES].sort((a, b) => pieces(a) - pieces(b)).map((p) => <li><a href={`/soluciones/paquetes/#${p.id}`}><strong>{p.name}</strong><span>{plural(pieces(p), 'pieza', 'piezas')}</span><span class="muted">{parts(p)}</span><span>{mxn(p.price)}</span></a></li>)}</ul>
+    <p class="small muted note">{PRICE_NOTE}</p>
+  </div></section>
+  <section class="section wrap steps"><h2>Cómo pedir tu cotización</h2><ol><li><h3>Arma la lista</h3><p>Elige tamaños, colores y cajas en el <a href="/catalogo/#configurador">catálogo interactivo</a>. Verás las piezas y un estimado.</p></li><li><h3>Envíala</h3><p>Por WhatsApp sale con un mensaje listo. Si compras para una empresa, también puedes <a href={corporateMail} data-track="email_click" data-where="mayoreo">solicitarla por correo</a>.</p></li><li><h3>Confirma</h3><p>Revisamos disponibilidad y volumen, y te compartimos el precio final antes de que hagas el pedido.</p></li></ol></section>
+  <Qa items={faq} title="Preguntas sobre mayoreo" />
+  <Closing title="¿Requieres cientos de piezas?" text="Cuéntanos la cantidad, el tamaño y para cuándo las necesitas." where="mayoreo-cierre" message="Hola, PolyMart. Necesito cientos de charolas y me interesa una cotización por volumen." />
+</Layout>
+<style>
+  .scroll { overflow-x: auto; } table { width: 100%; border-collapse: collapse; text-align: left; } th, td { padding: .95rem 1rem .95rem 0; border-bottom: 1px solid var(--line); } thead th { font-weight: 560; border-color: var(--ink); } tbody th { font-size: 1.3rem; } .note { margin-top: 1.4rem; max-width: 80ch; }
+  .packs { background: var(--sand); } .list a { display: grid; grid-template-columns: 1fr auto; gap: .15rem 1rem; padding: 1rem 0; border-top: 1px solid rgb(16 24 30 / .2); text-decoration: none; } .list a:hover strong { text-decoration: underline; } .list a > :nth-child(even) { text-align: right; } .list strong { font-size: 1.1rem; }
+  .steps { display: grid; gap: 2rem; padding-bottom: 0; } .steps ol { display: grid; gap: 0; counter-reset: s; } .steps li { counter-increment: s; display: grid; gap: .4rem; padding: 1.3rem 0 1.3rem 3.2rem; border-top: 1px solid var(--line); position: relative; } .steps li::before { content: counter(s); position: absolute; left: 0; top: 1.05rem; font-size: 1.7rem; font-weight: 740; color: var(--brand); } .steps p { color: var(--ink-2); max-width: 60ch; } .steps a { color: var(--brand); }
+  @media (min-width: 900px) { .steps { grid-template-columns: 1fr 1.6fr; gap: 4rem; } .list a { grid-template-columns: 1.3fr .7fr 1.6fr .8fr; align-items: baseline; } .list a > :nth-child(even) { text-align: left; } .list a > :last-child { text-align: right; } }
+</style>

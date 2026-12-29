@@ -1,7 +1,8 @@
+import { newIdentity, nextIdentity, normalizeIdentity, type QuoteIdentity } from '../lib/lead';
 import { addLines, lineKey, normalizeLines, removeLine, updateLine, type Contact, type Line } from '../lib/quote';
 
 const KEY = 'polymart-cotizacion-v1';
-interface State { lines: Line[]; contact: Contact }
+export interface State { lines: Line[]; contact: Contact; identity: QuoteIdentity }
 type Listener = (s: State) => void;
 
 const listeners = new Set<Listener>();
@@ -11,8 +12,8 @@ function read(): State {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}');
     const c = raw?.contact ?? {};
     const text = (v: unknown) => (typeof v === 'string' ? v : '');
-    return { lines: normalizeLines(raw?.lines), contact: { name: text(c.name), company: text(c.company), notes: text(c.notes) } };
-  } catch { return { lines: [], contact: {} }; }
+    return { lines: normalizeLines(raw?.lines), contact: { name: text(c.name), company: text(c.company), notes: text(c.notes) }, identity: normalizeIdentity(raw?.identity) ?? newIdentity() };
+  } catch { return { lines: [], contact: {}, identity: newIdentity() }; }
 }
 
 let state = read();
@@ -27,12 +28,19 @@ function commit(next: Partial<State>, notify = true) {
 export const quote = {
   get: () => state,
   subscribe(fn: Listener) { listeners.add(fn); fn(state); },
-  add: (lines: Line[]) => commit({ lines: addLines(state.lines, lines) }),
+  /** Una lista nueva, después de vaciar otra ya enviada, estrena referencia. */
+  add: (lines: Line[]) => commit({ lines: addLines(state.lines, lines), ...(!state.lines.length && state.identity.revision > 0 && { identity: newIdentity() }) }),
   update: (key: string, change: Partial<Line>) => commit({ lines: updateLine(state.lines, key, change) }),
   remove: (line: Line) => commit({ lines: removeLine(state.lines, lineKey(line)) }),
-  replace: (lines: Line[]) => commit({ lines: normalizeLines(lines) }),
+  clear: () => commit({ lines: [] }),
+  /** Deshacer: recupera la lista con su misma referencia. */
+  restore: (before: State) => commit({ lines: before.lines, identity: before.identity }),
+  /** Registra el intento de envío y devuelve la referencia y revisión que le corresponden. */
+  markSent(): QuoteIdentity { commit({ identity: nextIdentity(state.identity, state.lines, state.contact, new Date()) }, false); return state.identity; },
   setContact: (contact: Contact) => commit({ contact }),
 };
+
+if (state.lines.length) commit({}, false); // guarda la referencia recién creada
 
 window.addEventListener('storage', (e) => {
   if (e.key !== KEY) return;

@@ -14,6 +14,22 @@ export const CONTACT = {
 export const waLink = (text = 'Hola, PolyMart. Me interesa cotizar charolas para mi operación.') =>
   `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(text)}`;
 
+export const mailLink = (subject: string, lines: string[]) =>
+  `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\r\n'))}`;
+/** Correo para áreas de compras, con los campos que hacen falta para cotizar. */
+export const corporateMail = mailLink('Solicitud de cotización corporativa de charolas', [
+  'Hola, PolyMart. Solicito una cotización con estos datos:', '',
+  'Empresa:', 'Nombre y puesto:', 'Teléfono:', '',
+  'Tamaños (chica 10 × 14, mediana 12 × 16, grande 14 × 18):', 'Colores:', 'Número de piezas o cajas:', '',
+  'Lugar de entrega:', 'Fecha en que se necesitan:', '¿Requiere factura? (sí / no):', 'Comentarios:',
+]);
+
+/**
+ * Códigos de verificación por etiqueta HTML. Pega solo el valor de `content`
+ * que entregan Google Search Console y Bing Webmaster Tools. No son secretos.
+ */
+export const VERIFICATION = { google: '', bing: '' };
+
 const PDF = 'catalogo/PolyMart-Catalogo-Charolas-2026.pdf';
 /** Los botones de descarga aparecen solos cuando el archivo existe en public/catalogo/. */
 export const CATALOG_PDF = existsSync(`public/${PDF}`)
@@ -33,6 +49,16 @@ export const NAV_MORE = [
   { href: '/cotizacion/', label: 'Cotización' },
 ];
 
+export const LANDINGS = [
+  { href: '/productos/charola-chica-10x14/', label: 'Charola chica 10 × 14”' },
+  { href: '/productos/charola-mediana-12x16/', label: 'Charola mediana 12 × 16”' },
+  { href: '/productos/charola-grande-14x18/', label: 'Charola grande 14 × 18”' },
+  { href: '/soluciones/restaurantes-y-cafeterias/', label: 'Restaurantes y cafeterías' },
+  { href: '/soluciones/comedores-industriales/', label: 'Comedores industriales' },
+  { href: '/charolas-por-mayoreo/', label: 'Charolas por mayoreo' },
+  { href: '/charolas-monterrey/', label: 'Charolas en Monterrey' },
+];
+
 export const PRICE_NOTE = 'Precios de referencia con IVA incluido. Venta sujeta a cantidad mínima por tamaño. El precio final depende de cotización, disponibilidad, volumen y configuración del pedido.';
 export const COLOR_NOTE = 'Disponibilidad de colores sujeta a inventario.';
 export const SPECIAL_NOTE = 'Colores especiales bajo pedido a partir de 504 piezas, sujetos a confirmación y condiciones comerciales vigentes.';
@@ -47,11 +73,11 @@ export const FEATURES = [
 ];
 
 /** `pkg` es la sugerencia del sitio para empezar; esa relación no viene del catálogo. */
-export const APPLICATIONS = [
-  { id: 'restaurantes', name: 'Restaurantes', text: 'Servicio continuo y presentación profesional.', pkg: 'operacion-mixto' },
-  { id: 'cafeterias', name: 'Cafeterías', text: 'Agilidad en servicio y fácil manejo.', pkg: 'base-chico' },
+export const APPLICATIONS: { id: string; name: string; text: string; pkg: string; page?: string }[] = [
+  { id: 'restaurantes', name: 'Restaurantes', text: 'Servicio continuo y presentación profesional.', pkg: 'operacion-mixto', page: '/soluciones/restaurantes-y-cafeterias/' },
+  { id: 'cafeterias', name: 'Cafeterías', text: 'Agilidad en servicio y fácil manejo.', pkg: 'base-chico', page: '/soluciones/restaurantes-y-cafeterias/' },
   { id: 'food-courts', name: 'Food courts', text: 'Para operaciones de alta rotación.', pkg: 'rotacion-alfa' },
-  { id: 'comedores-industriales', name: 'Comedores industriales', text: 'Soluciones escalables para operaciones de alto volumen.', pkg: 'comedor-industrial' },
+  { id: 'comedores-industriales', name: 'Comedores industriales', text: 'Soluciones escalables para operaciones de alto volumen.', pkg: 'comedor-industrial', page: '/soluciones/comedores-industriales/' },
   { id: 'hospitales-universidades', name: 'Hospitales y universidades', text: 'Estandarización para servicios institucionales.', pkg: 'base-mediano' },
   { id: 'catering-eventos', name: 'Catering y eventos', text: 'Flexibilidad para operaciones temporales o de gran demanda.', pkg: 'operacion-total' },
 ];

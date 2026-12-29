@@ -1,27 +1,34 @@
-# Publica en GitHub Pages solo cuando los cambios llegan a main.
+# Publica en GitHub Pages únicamente desde main.
 # Requiere: Settings → Pages → Source: GitHub Actions
 name: Publicar sitio
 on:
   push: { branches: [main] }
   workflow_dispatch:
-permissions: { contents: read, pages: write, id-token: write }
+permissions: {}
 concurrency: { group: pages, cancel-in-progress: false }
 jobs:
   build:
+    # La ejecución manual permite elegir otra rama; esta condición lo impide.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions: { contents: read }
     steps:
       - uses: actions/checkout@v4
+        with: { persist-credentials: false }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm test
       - run: npm run check
       - run: npm run build
+      - run: npm run test:seo
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
     environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
     steps:
       - { id: d, uses: actions/deploy-pages@v4 }

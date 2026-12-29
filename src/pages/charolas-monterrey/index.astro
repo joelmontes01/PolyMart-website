@@ -1,0 +1,42 @@
+---
+import Closing from '../../components/Closing.astro';
+import PageHero from '../../components/PageHero.astro';
+import Qa from '../../components/Qa.astro';
+import { PHOTOS } from '../../data/media';
+import { CONTACT, waLink } from '../../data/site';
+import { SIZE_PAGES } from '../../data/size-pages';
+import Layout from '../../layouts/Layout.astro';
+import { cmLabel, inchesLabel, sizeById } from '../../lib/catalog';
+const facts = [
+  ['Entrega', 'Mínimo un día después de la compra, para pedidos realizados antes de las 2:00 p. m. y según el inventario disponible.'],
+  ['Pago', 'Transferencia bancaria o efectivo. Se confirma al hacer el pedido.'],
+  ['Factura', 'Disponible. Comparte tus datos fiscales por WhatsApp o correo.'],
+  ['Venta', 'Por caja completa: 24 piezas en chica y mediana, 12 en grande.'],
+];
+const faq = [
+  { q: '¿Dónde comprar charolas para restaurante en Monterrey?', a: 'En PolyMart puedes cotizar charolas de plástico por WhatsApp, teléfono o correo, con entrega en Monterrey. Arma tu lista en el sitio y envíala con tamaños, colores y cajas.' },
+  { q: '¿Entregan el mismo día en Monterrey?', a: 'Por el momento no. La entrega mínima es de un día después de la compra si el pedido se realiza antes de las 2:00 p. m., según inventario.' },
+  { q: '¿Atienden fuera de Monterrey?', a: 'La entrega que publicamos es en Monterrey. Si tu operación está en otro lugar, escríbenos antes de hacer el pedido para confirmar si es posible.' },
+];
+---
+<Layout title="Proveedor de charolas en Monterrey" description="Proveedor de charolas de plástico en Monterrey para restaurantes, cafeterías y comedores. Entrega desde un día después de la compra, factura y venta por caja." crumbs={[['Inicio', '/'], ['Monterrey']]}>
+  <PageHero title="Proveedor de charolas en Monterrey" lead="PolyMart vende charolas de plástico por caja a restaurantes, cafeterías y comedores industriales de Monterrey, Nuevo León. Cotizas por WhatsApp y recibes factura." image={PHOTOS.servicioCafe} alt="Charola café con ensalada, bebida y cubiertos junto a una barra de servicio" where="monterrey" message="Hola, PolyMart. Estoy en Monterrey y me interesa cotizar charolas." />
+  <section class="section wrap facts"><h2>Lo que conviene saber antes de pedir</h2><dl>{facts.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl></section>
+  <section class="on-dark"><div class="wrap contact"><h2>Atención directa</h2><ul>
+    <li><span class="muted">WhatsApp</span><a href={waLink('Hola, PolyMart. Estoy en Monterrey y me interesa cotizar charolas.')} target="_blank" rel="noopener" data-track="whatsapp_click" data-where="monterrey-contacto">{CONTACT.phoneDisplay}</a></li>
+    <li><span class="muted">Teléfono</span><a href={`tel:${CONTACT.phoneIntl}`} data-track="phone_click" data-where="monterrey">{CONTACT.phoneDisplay}</a></li>
+    <li><span class="muted">Correo</span><a href={`mailto:${CONTACT.email}`} data-track="email_click" data-where="monterrey">{CONTACT.email}</a></li></ul></div></section>
+  <section class="section wrap"><div class="head"><h2>Charolas que puedes cotizar</h2></div>
+    <ul class="links">{SIZE_PAGES.map((p) => { const s = sizeById(p.id); return <li><a href={p.path}><strong>{s.name}, {inchesLabel(s)}</strong><span class="muted">{cmLabel(s)}, siete colores</span></a></li>; })}
+      <li><a href="/soluciones/restaurantes-y-cafeterias/"><strong>Para restaurantes</strong><span class="muted">Cómo elegir tamaño y cantidad</span></a></li><li><a href="/soluciones/comedores-industriales/"><strong>Para comedores industriales</strong><span class="muted">Planeación por turno y reposición</span></a></li><li><a href="/charolas-por-mayoreo/"><strong>Por mayoreo</strong><span class="muted">Cientos de piezas</span></a></li></ul></section>
+  <section class="wrap facts tips"><h2>Para cotizar en un solo mensaje</h2><div><p class="lead">Con estos datos evitamos idas y vueltas:</p><ul><li>Tamaño y color, o qué vas a servir si aún no decides la medida.</li><li>Número de piezas o de cajas.</li><li>Zona de Monterrey donde las necesitas y para qué fecha.</li><li>Si requieres factura.</li></ul><p class="muted">Si armas tu lista en el <a href="/catalogo/#configurador">catálogo interactivo</a>, el mensaje ya sale con tamaños, colores, cajas y piezas; solo agrega la zona y la fecha en las notas.</p></div></section>
+  <Qa items={faq} title="Preguntas en Monterrey" />
+  <Closing where="monterrey-cierre" message="Hola, PolyMart. Estoy en Monterrey y quiero cotizar charolas para mi negocio." />
+</Layout>
+<style>
+  .facts { display: grid; gap: 2rem; } dl div { display: grid; gap: .3rem; padding: 1.3rem 0; border-top: 1px solid var(--line); } dt { font-size: 1.35rem; font-weight: 700; } dd { color: var(--ink-2); }
+    .tips div { display: grid; gap: 1.1rem; } .tips li { padding: .75rem 0; border-top: 1px solid var(--line); } .tips a { color: var(--brand); }
+  .contact { display: grid; gap: 2rem; padding-block: var(--section); } .contact li { display: grid; gap: .2rem; padding: 1.1rem 0; border-top: 1px solid rgb(255 255 255 / .2); } .contact a { font-size: clamp(1.2rem, 2.4vw, 1.9rem); font-weight: 700; overflow-wrap: anywhere; justify-self: start; }
+  .links { display: grid; gap: 0; } .links a { display: grid; gap: .2rem; padding: 1.1rem 0; border-top: 1px solid var(--line); text-decoration: none; } .links a:hover strong { text-decoration: underline; } .links strong { font-size: 1.15rem; }
+  @media (min-width: 900px) { .facts, .contact { grid-template-columns: 1fr 1.6fr; gap: 4rem; } .facts dl div { grid-template-columns: 1fr 2fr; } .links { grid-template-columns: repeat(3, 1fr); gap: .5rem 2.5rem; } }
+</style>

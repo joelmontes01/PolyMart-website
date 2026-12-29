@@ -1,5 +1,6 @@
 import { COLORS, MAX_BOXES, cmLabel, inchesLabel, minBoxes, mxn, num, plural, sizeById, type ColorId } from '../lib/catalog';
 import { clampBoxes, lineColorLabel, lineEstimate, lineKey, linePieces, quoteMessage, totals, type Line } from '../lib/quote';
+import { submitLead } from './lead';
 import { quote } from './quote-store';
 import { toast } from './toast';
 
@@ -36,16 +37,16 @@ function mount(root: HTMLElement) {
   const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
   const list = $('[data-lines]'), form = $<HTMLFormElement>('[data-contact]');
   const wa = $<HTMLAnchorElement>('[data-wa]'), mail = $<HTMLAnchorElement>('[data-mail]');
-  const where = root.dataset.quote;
+  const where = root.dataset.quote!;
 
-  const message = () => quoteMessage(quote.get().lines, quote.get().contact);
+  const message = () => quoteMessage(quote.get().lines, quote.get().contact, quote.get().identity.reference);
   const links = () => {
     const text = message();
     wa.href = `https://wa.me/${root.dataset.phone}?text=${encodeURIComponent(text)}`;
-    mail.href = `mailto:${root.dataset.email}?subject=${encodeURIComponent('Solicitud de cotización de charolas')}&body=${encodeURIComponent(text.replace(/\*/g, '').replace(/\n/g, '\r\n'))}`;
+    mail.href = `mailto:${root.dataset.email}?subject=${encodeURIComponent(`Solicitud de cotización de charolas ${quote.get().identity.reference}`)}&body=${encodeURIComponent(text.replace(/\*/g, '').replace(/\n/g, '\r\n'))}`;
   };
 
-  quote.subscribe(({ lines }) => {
+  quote.subscribe(({ lines, identity }) => {
     // Redibujar sin perder el foco del control que se está usando.
     const active = document.activeElement as HTMLElement | null;
     const act = root.contains(active) ? active?.dataset.act : undefined;
@@ -63,6 +64,7 @@ function mount(root: HTMLElement) {
     $('[data-t-pieces]').textContent = num(t.pieces);
     $('[data-t-estimate]').textContent = t.hasPriced ? mxn(t.estimate) : 'Por cotizar';
     $('[data-t-special]').hidden = !(t.hasSpecial && t.hasPriced);
+    $('[data-ref]').textContent = identity.reference;
     links();
   });
 
@@ -75,10 +77,10 @@ function mount(root: HTMLElement) {
     const line = btn && lineOf(btn);
     if (!btn || !line) return;
     if (btn.dataset.act === 'remove') {
-      const before = quote.get().lines;
+      const before = quote.get();
       quote.remove(line);
       (list.querySelector<HTMLElement>('[data-act="remove"]') ?? $('[data-empty] a, [data-empty] button')).focus();
-      toast('Configuración eliminada', { label: 'Deshacer', run: () => quote.replace(before) });
+      toast('Configuración eliminada', { label: 'Deshacer', run: () => quote.restore(before) });
     } else quote.update(lineKey(line), { boxes: line.boxes + (btn.dataset.act === 'inc' ? 1 : -1) });
   });
   list.addEventListener('change', (e) => {
@@ -94,21 +96,18 @@ function mount(root: HTMLElement) {
   form.addEventListener('submit', (e) => e.preventDefault());
   form.addEventListener('input', () => { quote.setContact(Object.fromEntries(new FormData(form))); });
 
-  const lead = (method: string) => {
-    const t = totals(quote.get().lines);
-    track('quote_submit', { method, location: where, boxes: t.boxes, pieces: t.pieces });
-  };
-  wa.addEventListener('click', () => { lead('whatsapp'); track('whatsapp_click', { location: where }); });
-  mail.addEventListener('click', () => { lead('email'); track('email_click', { location: where }); });
+  // El enlace abre solo; esto únicamente registra el intento y recuerda enviar el mensaje.
+  wa.addEventListener('click', () => { const ref = submitLead('whatsapp', where); toast(`Toca enviar en WhatsApp para que recibamos tu solicitud ${ref}`); });
+  mail.addEventListener('click', () => { submitLead('email', where); });
   $('[data-copy]').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(message().replace(/\*/g, '')); toast('Selección copiada'); lead('copy'); }
+    try { await navigator.clipboard.writeText(message().replace(/\*/g, '')); toast('Selección copiada'); submitLead('copy', where); }
     catch { toast('No se pudo copiar. Usa WhatsApp o correo.'); }
   });
   $('[data-clear]').addEventListener('click', () => {
-    const before = quote.get().lines;
-    quote.replace([]);
+    const before = quote.get();
+    quote.clear();
     $('[data-empty] a, [data-empty] button').focus();
-    toast('Lista vacía', { label: 'Deshacer', run: () => quote.replace(before) });
+    toast('Lista vacía', { label: 'Deshacer', run: () => quote.restore(before) });
   });
 }
 

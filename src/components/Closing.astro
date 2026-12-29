@@ -1,13 +1,13 @@
 ---
 import { waLink } from '../data/site';
 import Icon from './Icon.astro';
-interface Props { title?: string; text?: string; where: string }
-const { title = 'Cuéntanos cómo funciona tu operación.', text = 'Arma tu selección en el catálogo interactivo o escríbenos y definimos juntos la configuración.', where } = Astro.props;
+interface Props { title?: string; text?: string; where: string; message?: string }
+const { title = 'Cuéntanos cómo funciona tu operación.', text = 'Arma tu selección en el catálogo interactivo o escríbenos y definimos juntos la configuración.', where, message } = Astro.props;
 ---
 <section class="on-dark close">
   <div class="wrap">
     <h2>{title}</h2><p class="lead">{text}</p>
-    <div class="row"><a class="btn light" href="/catalogo/#configurador">Armar mi selección</a><a class="btn line" href={waLink()} target="_blank" rel="noopener" data-track="whatsapp_click" data-where={where}><Icon name="wa" />Escribir por WhatsApp</a></div>
+    <div class="row"><a class="btn light" href="/catalogo/#configurador">Armar mi selección</a><a class="btn line" href={waLink(message)} target="_blank" rel="noopener" data-track="whatsapp_click" data-where={where}><Icon name="wa" />Escribir por WhatsApp</a></div>
   </div>
 </section>
 <style>

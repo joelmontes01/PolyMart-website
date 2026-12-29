@@ -1,0 +1,17 @@
+---
+/** Encabezado con fotografía para páginas de aplicación y comerciales. */
+import { Image } from 'astro:assets';
+import { waLink } from '../data/site';
+import Icon from './Icon.astro';
+interface Props { title: string; lead: string; image: ImageMetadata; alt: string; where: string; message: string }
+const { title, lead, image, alt, where, message } = Astro.props;
+---
+<section class="wrap hero">
+  <div class="page-head"><h1>{title}</h1><p class="lead">{lead}</p>
+    <div class="row"><a class="btn" href="/catalogo/#configurador">Armar mi selección</a><a class="btn line" href={waLink(message)} target="_blank" rel="noopener" data-track="whatsapp_click" data-where={where}><Icon name="wa" />Cotizar por WhatsApp</a></div></div>
+  <Image src={image} alt={alt} widths={[480, 760, 1100]} sizes="(min-width: 900px) 42vw, 100vw" quality={78} loading="eager" fetchpriority="high" />
+</section>
+<style>
+  .hero { display: grid; gap: 1rem; } .hero > :global(img) { width: 100%; aspect-ratio: 5/4; object-fit: cover; border-radius: var(--r-lg); } .row { margin-top: .5rem; }
+  @media (min-width: 900px) { .hero { grid-template-columns: 1.15fr 1fr; align-items: center; gap: clamp(2rem, 5vw, 5rem); padding-top: 1.5rem; } }
+</style>

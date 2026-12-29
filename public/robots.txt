@@ -1,4 +1,11 @@
+# Todos los buscadores y asistentes pueden leer el sitio. Un solo grupo cubre, entre otros:
+#   Google (Googlebot) y Gemini (Google-Extended)
+#   Bing y Copilot (Bingbot)
+#   ChatGPT: OAI-SearchBot (búsqueda), ChatGPT-User (consultas), GPTBot (entrenamiento)
+#   Claude: Claude-SearchBot (búsqueda), Claude-User (consultas), ClaudeBot (entrenamiento)
+# Para excluir solo entrenamiento, agrega un grupo aparte para GPTBot y ClaudeBot;
+# no bloquees los de búsqueda.
 User-agent: *
 Allow: /
 
-Sitemap: https://polymarts.com/sitemap-index.xml
+Sitemap: https://polymarts.com/sitemap.xml

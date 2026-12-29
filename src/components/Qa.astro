@@ -1,0 +1,10 @@
+---
+/** Preguntas propias de una página: respuesta visible, sin abrir nada. */
+interface Props { items: { q: string; a: string }[]; title?: string }
+const { items, title = 'Dudas frecuentes' } = Astro.props;
+---
+<section class="section wrap qa"><h2>{title}</h2><div>{items.map((f) => <article><h3>{f.q}</h3><p>{f.a}</p></article>)}</div></section>
+<style>
+  .qa { display: grid; gap: 2rem; } article { display: grid; gap: .5rem; padding: 1.3rem 0; border-top: 1px solid var(--line); } p { color: var(--ink-2); max-width: 64ch; }
+  @media (min-width: 900px) { .qa { grid-template-columns: 1fr 1.6fr; gap: 4rem; } }
+</style>

@@ -1,0 +1,44 @@
+---
+import Closing from '../../../components/Closing.astro';
+import PackageCard from '../../../components/PackageCard.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Qa from '../../../components/Qa.astro';
+import { PHOTOS } from '../../../data/media';
+import { PRICE_NOTE } from '../../../data/site';
+import { sizePage } from '../../../data/size-pages';
+import Layout from '../../../layouts/Layout.astro';
+import { PACKAGES } from '../../../lib/catalog';
+const packs = ['base-chico', 'operacion-mixto', 'operacion-total'].map((id) => PACKAGES.find((p) => p.id === id)!);
+const pick = [
+  ['chica', 'Café, pan y pedidos ligeros', 'Ocupa poco en barras y mesas pequeñas. Un punto de partida para cafeterías y desayunos sencillos.'],
+  ['mediana', 'Plato, bebida y cubiertos', 'La medida de uso diario para servicio en mesa, mostrador y comida corrida.'],
+  ['grande', 'Comida completa en un viaje', 'Más superficie para plato fuerte, guarnición y postre. Revisa antes el tamaño de tus mesas.'],
+] as const;
+const faq = [
+  { q: '¿Qué tamaño de charola usa un restaurante?', a: 'Depende de lo que lleve cada servicio. Como referencia, la mediana de 12 × 16” es la medida de uso diario del catálogo; la chica sirve para pedidos ligeros y la grande para comidas completas.' },
+  { q: '¿Puedo pedir pocas charolas para empezar?', a: 'Se venden por caja completa. Puedes empezar con una caja: 24 piezas en chica o mediana, o 12 en grande.' },
+  { q: '¿Puedo pedir colores distintos en el mismo pedido?', a: 'Sí, cada caja puede llevar un color diferente, según el inventario disponible.' },
+  { q: '¿Las charolas incluyen el logotipo de mi restaurante?', a: 'El catálogo no incluye impresión de logotipos. Lo que sí puedes solicitar es un color especial, a partir de 504 piezas y sujeto a confirmación.' },
+];
+---
+<Layout title="Charolas para restaurantes y cafeterías" description="Cómo elegir charolas para restaurante o cafetería: tamaño según el servicio, colores para identificar áreas y cuántas cajas pedir. Venta por caja y con factura." crumbs={[['Inicio', '/'], ['Soluciones', '/soluciones/'], ['Restaurantes y cafeterías']]}>
+  <PageHero title="Charolas para restaurantes y cafeterías" lead="Charolas de plástico antiderrapantes, apilables y fáciles de limpiar, en tres tamaños y siete colores. Se venden por caja, desde 12 o 24 piezas según el tamaño." image={PHOTOS.servicioRojo} alt="Charola roja con ensalada, bebida y cubiertos en la barra de un restaurante" where="restaurantes" message="Hola, PolyMart. Tengo un restaurante o cafetería y me interesa cotizar charolas." />
+  <section class="section wrap">
+    <div class="head"><h2>Elige el tamaño por lo que va encima</h2></div>
+    <ol class="pick">{pick.map(([id, t, d]) => { const p = sizePage(id); return <li><h3>{t}</h3><p class="muted">{d}</p><a class="link" href={p.path}>Charola {id} de {p.path.match(/\d+x\d+/)![0].replace('x', ' × ')}”</a></li>; })}</ol>
+  </section>
+  <section class="on-dark"><div class="wrap calc">
+    <div><h2>Cuántas charolas pedir</h2><p class="lead">Suma las que están en uso a la hora más ocupada, las que se están lavando y una reserva. Luego redondea a cajas completas.</p></div>
+    <div><p class="small muted">Ejemplo con charola mediana</p><dl class="nums"><div><dt>En mesas, hora pico</dt><dd>40</dd></div><div><dt>En lavado</dt><dd>20</dd></div><div><dt>Reserva</dt><dd>10</dd></div><div class="sum"><dt>Necesitas</dt><dd>70 piezas</dd></div><div class="sum"><dt>Pides</dt><dd>3 cajas, 72 piezas</dd></div></dl></div>
+  </div></section>
+  <section class="section wrap colors"><h2>El color también organiza</h2><div><p class="lead">Siete colores permiten distinguir áreas o turnos a simple vista: uno para comedor, otro para terraza o para pedidos para llevar.</p><p class="lead">También ayudan a que la charola combine con tu local. En el catálogo interactivo puedes ver cada color antes de pedir.</p><a class="btn line" href="/catalogo/#configurador">Ver los colores</a></div></section>
+  <section class="packs section"><div class="wrap"><div class="head"><h2>Sugerencias para empezar</h2><p class="lead">Tres paquetes del catálogo que proponemos según el tamaño del local. Puedes ajustar cajas y colores.</p></div><div class="grid">{packs.map((pkg) => <PackageCard pkg={pkg} />)}</div><p class="small muted note">{PRICE_NOTE}</p></div></section>
+  <Qa items={faq} title="Preguntas de restaurantes" />
+  <Closing where="restaurantes-cierre" message="Hola, PolyMart. Tengo un restaurante o cafetería y quiero ayuda para elegir charolas." />
+</Layout>
+<style>
+  .pick { display: grid; gap: 2rem; } .pick li { display: grid; gap: .6rem; align-content: start; justify-items: start; border-top: 1.5px solid var(--ink); padding-top: 1.2rem; } .pick h3 { font-size: 1.5rem; }
+  .calc { display: grid; gap: 2.5rem; padding-block: var(--section); } .calc .lead { margin-top: 1.1rem; } dl div { display: flex; justify-content: space-between; padding: .8rem 0; border-top: 1px solid rgb(255 255 255 / .2); } dd { font-weight: 660; } .sum { font-size: 1.2rem; }
+  .colors { display: grid; gap: 2rem; } .colors div { display: grid; gap: 1.2rem; justify-items: start; } .packs { background: var(--sand); } .grid { display: grid; gap: 1.1rem; } .note { margin-top: 1.8rem; max-width: 80ch; }
+  @media (min-width: 900px) { .pick, .grid { grid-template-columns: repeat(3, 1fr); } .pick { gap: 3rem; } .calc { grid-template-columns: 1.1fr 1fr; gap: 6rem; } .colors { grid-template-columns: 1fr 1.6fr; gap: 4rem; } }
+</style>

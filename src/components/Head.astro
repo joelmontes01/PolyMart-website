@@ -2,18 +2,20 @@
 import { getImage } from 'astro:assets';
 import icon from '../assets/brand/icon.png';
 import { TRAY_HEX } from '../data/media';
-import { CONTACT } from '../data/site';
-interface Props { title: string; description: string; noindex?: boolean; crumbs?: [string, string?][] }
-const { title, description, noindex, crumbs } = Astro.props;
+import { CONTACT, VERIFICATION } from '../data/site';
+interface Props { title: string; description: string; noindex?: boolean; crumbs?: [string, string?][]; ld?: object[] }
+const { title, description, noindex, crumbs, ld: extra = [] } = Astro.props;
 const full = title.includes('PolyMart') ? title : `${title} | PolyMart`;
 const url = new URL(Astro.url.pathname, Astro.site).href;
 const image = `${CONTACT.url}/og/polymart.jpg`;
 const [i32, i180, i512] = await Promise.all([32, 180, 512].map((width) => getImage({ src: icon, width, format: 'png' })));
 const ld = [
-  { '@type': 'Organization', '@id': `${CONTACT.url}/#org`, name: 'PolyMart', url: `${CONTACT.url}/`, logo: CONTACT.url + i512.src, email: CONTACT.email, telephone: CONTACT.phoneIntl, sameAs: [CONTACT.facebook], areaServed: 'Monterrey, Nuevo León',
+  { '@type': 'Organization', '@id': `${CONTACT.url}/#org`, name: 'PolyMart', url: `${CONTACT.url}/`, logo: CONTACT.url + i512.src, email: CONTACT.email, telephone: CONTACT.phoneIntl, sameAs: [CONTACT.facebook], description: 'Venta de charolas de plástico por caja para restaurantes, cafeterías y comedores industriales.',
+    address: { '@type': 'PostalAddress', addressLocality: 'Monterrey', addressRegion: 'Nuevo León', addressCountry: 'MX' }, areaServed: { '@type': 'City', name: 'Monterrey' },
     contactPoint: { '@type': 'ContactPoint', telephone: CONTACT.phoneIntl, contactType: 'sales', availableLanguage: 'es' } },
   { '@type': 'WebSite', '@id': `${CONTACT.url}/#web`, name: 'PolyMart', url: `${CONTACT.url}/`, inLanguage: 'es-MX', publisher: { '@id': `${CONTACT.url}/#org` } },
   ...(crumbs ? [{ '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, href], i) => ({ '@type': 'ListItem', position: i + 1, name, item: href ? CONTACT.url + href : url })) }] : []),
+  ...extra,
 ];
 const vars = Object.entries(TRAY_HEX).map(([k, v]) => `--tray-${k}:${v}`).join(';');
 ---
@@ -24,6 +26,8 @@ const vars = Object.entries(TRAY_HEX).map(([k, v]) => `--tray-${k}:${v}`).join('
 <meta name="theme-color" content="#0a2a3f" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+{VERIFICATION.google && <meta name="google-site-verification" content={VERIFICATION.google} />}
+{VERIFICATION.bing && <meta name="msvalidate.01" content={VERIFICATION.bing} />}
 <link rel="icon" type="image/png" sizes="32x32" href={i32.src} />
 <link rel="apple-touch-icon" href={i180.src} />
 <meta property="og:type" content="website" /><meta property="og:locale" content="es_MX" /><meta property="og:site_name" content="PolyMart" />
@@ -33,7 +37,5 @@ const vars = Object.entries(TRAY_HEX).map(([k, v]) => `--tray-${k}:${v}`).join('
 <style is:inline set:html={`:root{${vars}}`}></style>
 <script is:inline>document.documentElement.classList.add('js')</script>
 <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': ld })} />
-{import.meta.env.PROD && <Fragment>
-  <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-B2K4V624GN"></script>
-  <script is:inline>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-B2K4V624GN');window.pm={track:function(e,p){try{gtag('event',e,p||{})}catch(_){}}}</script>
-</Fragment>}
+{/* Solo mide en el dominio real: las pruebas locales y las copias del sitio no cuentan. */}
+{import.meta.env.PROD && <script is:inline>if(/^(www\.)?polymarts\.com$/.test(location.hostname)){window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-B2K4V624GN');window.pm={track:function(e,p){try{gtag('event',e,p||{})}catch(_){}}};var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=G-B2K4V624GN';document.head.append(g)}</script>}

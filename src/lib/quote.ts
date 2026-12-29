@@ -77,7 +77,7 @@ export function totals(lines: Line[]) {
 export const lineColorLabel = (l: Line): string =>
   l.color === 'especial' ? `Color especial${l.custom ? `: ${l.custom}` : ''}` : colorName(l.color);
 
-export function quoteMessage(lines: Line[], contact: Contact = {}): string {
+export function quoteMessage(lines: Line[], contact: Contact = {}, reference?: string): string {
   const t = totals(lines);
   const items = lines.map((l, i) => {
     const s = sizeById(l.size);
@@ -96,7 +96,7 @@ export function quoteMessage(lines: Line[], contact: Contact = {}): string {
   const name = clean(contact.name, 80), company = clean(contact.company, 80), notes = clean(contact.notes, 400);
   const who = [name && `Nombre: ${name}`, company && `Empresa: ${company}`, notes && `Notas: ${notes}`].filter(Boolean);
   return [
-    'Hola, PolyMart. Me interesa cotizar estas charolas:',
+    `Hola, PolyMart. Me interesa cotizar estas charolas:${reference ? `\nSolicitud ${reference}` : ''}`,
     ...items,
     summary.join('\n'),
     ...(who.length ? [who.join('\n')] : []),

@@ -2,6 +2,7 @@
 /** Los tres tamaños a la misma escala. La foto es de la charola mediana, ajustada a cada medida. */
 import { Image } from 'astro:assets';
 import { TRAYS } from '../data/media';
+import { sizePage } from '../data/size-pages';
 import { SIZES, cmLabel, inchesLabel, mxn } from '../lib/catalog';
 interface Props { link?: boolean }
 const colors = ['beige', 'azul', 'rojo'] as const;
@@ -9,7 +10,7 @@ const colors = ['beige', 'azul', 'rojo'] as const;
 <ul class="scale">
   {SIZES.map((s, i) => (
     <li id={Astro.props.link ? undefined : s.id} data-reveal>
-      <div class="pic"><Image src={TRAYS[colors[i]]} alt={`Charola ${s.name.toLowerCase()} de ${inchesLabel(s)}`} widths={[360, 640, 1000]} sizes="(min-width: 760px) 36vw, 90vw" format="webp" style={`aspect-ratio:${s.inches[1]}/${s.inches[0]};--w:${s.inches[1] / 18}`} /></div>
+      <div class="pic"><Image src={TRAYS[colors[i]]} alt={`Charola de plástico ${s.name.toLowerCase()} de ${inchesLabel(s)}`} widths={[360, 640, 1000]} sizes="(min-width: 760px) 36vw, 90vw" format="webp" style={`aspect-ratio:${s.inches[1]}/${s.inches[0]};--w:${s.inches[1] / 18}`} /></div>
       <h3>{s.name}</h3>
       <p class="inches nums">{inchesLabel(s)}</p>
       <dl class="nums">
@@ -19,6 +20,7 @@ const colors = ['beige', 'azul', 'rojo'] as const;
       </dl>
       <p class="muted">{s.ideal}</p>
       <a class="btn line" href={`/catalogo/?tamano=${s.id}#configurador`} data-configure={s.id} data-color={colors[i]}>Configurar {s.name.toLowerCase()}</a>
+      <a class="link" href={sizePage(s.id).path}>Ficha de la charola {s.name.toLowerCase()}</a>
     </li>
   ))}
 </ul>
@@ -30,5 +32,5 @@ const colors = ['beige', 'azul', 'rojo'] as const;
   h3 { font-size: 1.5rem; } .inches { font-size: clamp(1.9rem, 3vw, 2.7rem); font-weight: 760; font-stretch: 116%; letter-spacing: -.03em; line-height: 1; }
   dl { width: 100%; } dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-top: 1px solid var(--line); } dt { color: var(--ink-2); } dd { text-align: right; font-weight: 580; }
   @media (max-width: 759px) { .pic :global(img) { max-width: 340px; width: calc(var(--w) * 88%); } }
-  @media (min-width: 760px) { .scale { grid-template-columns: 14fr 16fr 18fr; gap: clamp(1.5rem, 3vw, 3rem); align-items: end; } li { align-content: end; } .pic :global(img) { width: 100%; } li { grid-template-rows: subgrid; grid-row: span 6; } }
+  @media (min-width: 760px) { .scale { grid-template-columns: 14fr 16fr 18fr; gap: clamp(1.5rem, 3vw, 3rem); align-items: end; } li { align-content: end; } .pic :global(img) { width: 100%; } li { grid-template-rows: subgrid; grid-row: span 7; } }
 </style>

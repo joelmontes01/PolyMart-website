@@ -4,18 +4,19 @@ import Closing from '../../components/Closing.astro';
 import SizeScale from '../../components/SizeScale.astro';
 import { PHOTOS, TRAYS } from '../../data/media';
 import { COLOR_NOTE, FEATURES, PRICE_NOTE, SPECIAL_NOTE } from '../../data/site';
+import { sizePage } from '../../data/size-pages';
 import Layout from '../../layouts/Layout.astro';
 import { COLORS, SIZES, cmLabel, inchesLabel, mxn } from '../../lib/catalog';
 ---
 <Layout title="Charolas de plástico: medidas, colores y precios" description="Charolas de plástico antideslizantes y apilables de 10 × 14, 12 × 16 y 14 × 18 pulgadas, en siete colores. Medidas, piezas por caja y precios de referencia." crumbs={[['Inicio', '/'], ['Productos']]}>
   <section class="wrap">
-    <div class="page-head"><h1>Charolas para el trabajo diario</h1><p class="lead">Antiderrapantes, resistentes, apilables, fáciles de limpiar y ligeras, pensadas para uso continuo.</p></div>
+    <div class="page-head"><h1>Charolas de plástico para el trabajo diario</h1><p class="lead">Antiderrapantes, resistentes, apilables, fáciles de limpiar y ligeras, pensadas para uso continuo.</p></div>
     <h2 class="sr">Tamaños</h2>
     <SizeScale />
   </section>
   <section class="section wrap" id="colores">
     <div class="head"><h2>Siete colores</h2><p class="lead">Toca un color para abrirlo en el catálogo interactivo. {COLOR_NOTE}</p></div>
-    <ul class="colors">{COLORS.map((c) => <li><a href={`/catalogo/?tamano=mediana&color=${c.id}#configurador`}><Image src={TRAYS[c.id]} alt="" widths={[260, 520, 800]} sizes="(min-width: 900px) 30vw, 46vw" format="webp" /><strong>{c.name}</strong></a></li>)}
+    <ul class="colors">{COLORS.map((c) => <li><a href={`/catalogo/?tamano=mediana&color=${c.id}#configurador`}><Image src={TRAYS[c.id]} alt={`Charola de plástico color ${c.name.toLowerCase()}, vista desde arriba`} widths={[260, 520, 800]} sizes="(min-width: 900px) 30vw, 46vw" format="webp" /><strong>{c.name}</strong></a></li>)}
       <li class="special"><a href="/catalogo/?tamano=mediana&color=especial#configurador"><strong>Color especial</strong><span>{SPECIAL_NOTE}</span></a></li></ul>
   </section>
   <section class="on-dark tex"><Image src={PHOTOS.texturaGris} alt="Acercamiento a la superficie antideslizante de una charola" widths={[800, 1400, 2400]} sizes="(min-width: 900px) 50vw, 100vw" quality={72} />
@@ -23,7 +24,7 @@ import { COLORS, SIZES, cmLabel, inchesLabel, mxn } from '../../lib/catalog';
   <section class="section wrap">
     <div class="head"><h2>Tabla comparativa</h2></div>
     <div class="scroll" tabindex="0" role="region" aria-label="Tabla comparativa de tamaños"><table class="nums"><thead><tr><th scope="col">Tamaño</th><th scope="col">Pulgadas</th><th scope="col">Centímetros</th><th scope="col">Piezas por caja</th><th scope="col">Por pieza (aprox.)</th><th scope="col">Por caja</th></tr></thead>
-      <tbody>{SIZES.map((s) => <tr><th scope="row">{s.name}</th><td>{inchesLabel(s)}</td><td>{cmLabel(s)}</td><td>{s.piecesPerBox}</td><td>{s.piecePrice} MXN</td><td>{mxn(s.boxPrice)}</td></tr>)}</tbody></table></div>
+      <tbody>{SIZES.map((s) => <tr><th scope="row"><a href={sizePage(s.id).path}>{s.name}</a></th><td>{inchesLabel(s)}</td><td>{cmLabel(s)}</td><td>{s.piecesPerBox}</td><td>{s.piecePrice} MXN</td><td>{mxn(s.boxPrice)}</td></tr>)}</tbody></table></div>
     <p class="small muted note">{PRICE_NOTE} Las imágenes de los tamaños chica y grande son ilustrativas.</p>
   </section>
   <Closing where="productos" />

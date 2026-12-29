@@ -10,9 +10,9 @@ import { CATALOG_PDF, PRICE_NOTE, SPECIAL_NOTE } from '../../data/site';
 import Layout from '../../layouts/Layout.astro';
 import { PACKAGES } from '../../lib/catalog';
 ---
-<Layout title="Catálogo interactivo de charolas" description="Elige tamaño, color y cajas, mira tu charola al momento y envía tu lista de cotización por WhatsApp. Precios de referencia con IVA incluido." crumbs={[['Inicio', '/'], ['Catálogo interactivo']]}>
+<Layout title="Catálogo de charolas para restaurantes, interactivo" description="Elige tamaño, color y cajas, mira tu charola al momento y envía tu lista de cotización por WhatsApp. Precios de referencia con IVA incluido." crumbs={[['Inicio', '/'], ['Catálogo interactivo']]}>
   <section class="wrap">
-    <div class="page-head"><h1>Arma tu cotización</h1><p class="lead">Elige tamaño, color y cajas. Agrega las configuraciones que necesites y envíalas juntas por WhatsApp.</p></div>
+    <div class="page-head"><h1>Catálogo interactivo de charolas</h1><p class="lead">Elige tamaño, color y cajas. Agrega las configuraciones que necesites y envíalas juntas por WhatsApp.</p></div>
     <Configurator syncUrl />
     <p class="small muted note">Vista ilustrativa: usa la fotografía de la charola mediana ajustada a cada medida, y el tono puede variar en pantalla. {SPECIAL_NOTE} {PRICE_NOTE}</p>
   </section>

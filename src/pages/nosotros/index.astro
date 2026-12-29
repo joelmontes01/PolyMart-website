@@ -10,8 +10,8 @@ const how = [
   ['Facturación', 'Disponible para operaciones comerciales.'],
 ];
 ---
-<Layout title="Nosotros: charolas para operaciones en Monterrey" description="PolyMart es una empresa de Monterrey enfocada en charolas para restaurantes, cafeterías y comedores industriales, con factura y atención para pedidos de volumen." crumbs={[['Inicio', '/'], ['Nosotros']]}>
-  <section class="wrap intro"><div class="page-head"><h1>Una solución simple para un servicio que no se detiene</h1><p class="lead">PolyMart es una empresa de Monterrey enfocada en una cosa: charolas para negocios de servicio de alimentos. Atendemos restaurantes, cafeterías y comedores industriales con distintos tamaños, colores y opciones de volumen.</p></div>
+<Layout title="Sobre PolyMart: charolas para negocios" description="PolyMart es una empresa de Monterrey enfocada en charolas para restaurantes, cafeterías y comedores industriales, con factura y atención para pedidos de volumen." crumbs={[['Inicio', '/'], ['Nosotros']]}>
+  <section class="wrap intro"><div class="page-head"><h1>Una solución simple para un servicio que no se detiene</h1><p class="lead">PolyMart es una empresa de Monterrey enfocada en una cosa: charolas para negocios de servicio de alimentos. Atendemos restaurantes, cafeterías y comedores industriales con distintos tamaños, colores y opciones de volumen.</p><p><a class="link" href="/charolas-monterrey/">Entrega, pago y factura en Monterrey</a></p></div>
     <Image src={PHOTOS.servicioCafe} alt="Charola café con ensalada, bebida y cubiertos junto a una barra de servicio" widths={[480, 929]} sizes="(min-width: 900px) 40vw, 100vw" loading="eager" /></section>
   <section class="section wrap how"><h2>Cómo trabajamos</h2><dl>{how.map(([t, d]) => <div data-reveal><dt>{t}</dt><dd>{d}</dd></div>)}</dl></section>
   <Closing where="nosotros" />

@@ -4,7 +4,7 @@ import Footer from '../components/Footer.astro';
 import Head from '../components/Head.astro';
 import Header from '../components/Header.astro';
 import QuoteDrawer from '../components/QuoteDrawer.astro';
-interface Props { title: string; description: string; noindex?: boolean; crumbs?: [string, string?][] }
+interface Props { title: string; description: string; noindex?: boolean; crumbs?: [string, string?][]; ld?: object[] }
 const { crumbs } = Astro.props;
 ---
 <!doctype html>
@@ -24,7 +24,7 @@ const { crumbs } = Astro.props;
       import '../scripts/quote-ui';
       document.addEventListener('click', (e) => {
         const a = (e.target as Element).closest<HTMLElement>('[data-track]');
-        if (a) window.pm?.track(a.dataset.track!, { location: a.dataset.where });
+        if (a) window.pm?.track(a.dataset.track!, { location: a.dataset.where, ...(/^(whatsapp|email|phone)_click$/.test(a.dataset.track!) && { with_list: false }) });
       });
       const items = document.querySelectorAll('[data-reveal]');
       const io = new IntersectionObserver((list) => list.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { rootMargin: '0px 0px -8%' });
