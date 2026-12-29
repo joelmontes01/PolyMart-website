@@ -35,4 +35,4 @@ Las cajas del configurador son dibujos.
 
 ## Pendiente
 
-TIFF de `proveedor`: uso autorizado por PolyMart, pero superan el límite de descarga de 10 MB. Exportarlos a JPEG para incorporarlos.
+TIFF del proveedor: uso autorizado por PolyMart, pero superan el límite de descarga de 10 MB. Exportarlos a JPEG para incorporarlos.

@@ -1,11 +1,14 @@
 // Revisión SEO del sitio compilado. Uso: npm run build && npm run test:seo
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { verify } from '../scripts/verify-live.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
 const SITE = 'https://polymarts.com';
 const all = readdirSync('dist', { recursive: true }).map(String);
-const paths = all.filter((f) => f.endsWith('index.html')).map((f) => `/${f.replace(/index\.html$/, '')}`).sort();
+// El aviso de privacidad lleva noindex y tiene su propia prueba.
+const NOTICE = '/aviso-de-privacidad/', notice = readFileSync(`dist${NOTICE}index.html`, 'utf8');
+const paths = all.filter((f) => f.endsWith('index.html') && !f.includes('aviso-de-privacidad')).map((f) => `/${f.replace(/index\.html$/, '')}`).sort();
 const html = Object.fromEntries(paths.map((p) => [p, readFileSync(`dist${p}index.html`, 'utf8')]));
 const decode = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n)).replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 const strip = (s) => decode(s.replace(/<(script|style|svg)[^>]*>[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
@@ -40,14 +43,14 @@ test('canónica, idioma, vista previa y sitemap coinciden con las páginas', () 
 
 test('enlaces internos válidos y ninguna página huérfana', () => {
   const inbound = Object.fromEntries(paths.map((p) => [p, new Set()])), body = structuredClone(inbound);
-  const files = { ...html, '/404': readFileSync('dist/404.html', 'utf8') };
+  const files = { ...html, '/404': readFileSync('dist/404.html', 'utf8'), [NOTICE]: notice };
   for (const [from, h] of Object.entries(files)) for (const [, href] of h.matchAll(/<a[^>]*href="(\/[^"]*|#[^"]*)"/g)) {
     const [file, hash] = decode(href).replace(/\?[^#]*/, '').split('#'), to = file || from;
     assert.ok(existsSync(`dist${to}${to.endsWith('/') ? 'index.html' : to === '/404' ? '.html' : ''}`), `${from} → ${href}`);
     if (hash) assert.ok(files[to].includes(`id="${hash}"`), `${from} → ${href}`);
     if (to !== from && inbound[to]) { inbound[to].add(from); if (main(h).includes(`href="${href}"`)) body[to].add(from); }
   }
-  for (const p of LANDINGS) { assert.equal(inbound[p].size, paths.length, `${p} falta en el pie`); assert.ok(body[p].size >= 2, `${p}: pocos enlaces en contenido`); }
+  for (const p of LANDINGS) { assert.equal(inbound[p].size, paths.length + 1, `${p} falta en el pie`); assert.ok(body[p].size >= 2, `${p}: pocos enlaces en contenido`); }
   for (const p of paths) assert.ok(inbound[p].size > 0, p);
 });
 
@@ -85,12 +88,40 @@ test('sin HubSpot, sin afirmar fabricación y sin datos privados', () => {
   const text = all.filter((f) => /\.(html|js|css|xml|txt)$/.test(f)).map((f) => readFileSync(`dist/${f}`, 'utf8')).join('\n');
   assert.doesNotMatch(text, /hubspot|hsforms|hs-form|49454233|quote_submit|quote_success|generate_lead/i);
   assert.doesNotMatch(text, /fabric(a|amos|ante|ado|ación)\b|certificad|garantiza|envíos? a todo|chatgpt\.site/i);
-  assert.doesNotMatch(text, /\bRFC\b|BANCO|CLABE|DATO-RETIRADO/);
+  assert.doesNotMatch(text, /\bRFC\b|\bCURP\b|\bCLABE\b|\b[A-ZÑ&]{4}\d{6}[A-Z0-9]{3}\b|(?<![\d.])\d{4}([ -]?)\d{4}\1\d{4}\1\d{4}\b/);
 });
 
-test('el workflow solo publica desde main', () => {
-  const yml = readFileSync('.github/workflows/deploy.yml', 'utf8');
-  assert.equal(yml.match(/if: github\.ref == 'refs\/heads\/main'/g).length, 2);
-  assert.match(yml, /push: \{ branches: \[main\] \}/); assert.match(yml, /^permissions: \{\}$/m); assert.doesNotMatch(yml, /pull_request|schedule|secrets\./);
+test('aviso de privacidad: completo, enlazado, sin indexar y sin datos personales en el repositorio', () => {
+  assert.ok(notice.includes('name="robots" content="noindex"') && !notice.includes('rel="canonical"')); assert.ok(!readFileSync('dist/sitemap.xml', 'utf8').includes(NOTICE)); assert.ok(!/Disallow: .*aviso/.test(readFileSync('dist/robots.txt', 'utf8')));
+  for (const p of paths) assert.ok(html[p].includes(`href="${NOTICE}"`), p);
+  for (const w of ['WhatsApp', 'Gmail', 'Google Analytics', 'Tu navegador', 'GitHub', '20 días hábiles', '15 días hábiles', 'Secretaría Anticorrupción y Buen Gobierno', 'retirar tu consentimiento', 'domicilio para recibir notificaciones']) assert.ok(strip(notice).includes(w), w);
+  assert.match(notice, process.env.AVISO_DOMICILIO ? /data-legal="completo"/ : /data-legal="borrador"/);
+});
+
+test('Analytics no viene en el HTML: se carga solo después de aceptar', () => {
+  for (const h of [...Object.values(html), notice]) { assert.doesNotMatch(h, /<script[^>]+googletagmanager/); assert.match(h, /data-consent hidden/); }
+});
+
+test('la revisión del sitio publicado aprueba este build y detecta fallas', async () => {
+  const TYPE = { xml: 'application/xml', pdf: 'application/pdf', txt: 'text/plain' };
+  const fake = (change = {}) => async (u) => {
+    const { protocol, host, pathname: path } = new URL(u);
+    if (protocol === 'http:' || host !== 'polymarts.com') return new Response(null, { status: 301, headers: { location: `${SITE}/` } });
+    const f = `dist${path}${path.endsWith('/') ? 'index.html' : ''}`; if (path in change) return change[path];
+    if (!existsSync(f)) return new Response('', { status: 404 });
+    const b = path === NOTICE ? notice.replace('data-legal="borrador"', 'data-legal="completo"') : readFileSync(f);
+    return new Response(b, { headers: { 'content-type': TYPE[f.split('.').pop()] ?? 'text/html' } });
+  };
+  assert.deepEqual(await verify(fake()), { errors: [], warnings: [] });
+  const bad = await verify(fake({ [NOTICE]: new Response('data-legal="borrador"'), '/robots.txt': new Response('', { status: 404 }), '/catalogo/PolyMart-Catalogo-Charolas-2026.pdf': new Response('x', { headers: { 'content-type': 'application/pdf' } }) }));
+  assert.equal(bad.errors.length, 3);
+});
+
+test('el workflow solo publica a mano, desde main y con datos legales', () => {
+  const yml = readFileSync('.github/workflows/deploy.yml', 'utf8'), jobs = Object.fromEntries(yml.split('\njobs:\n')[1].split(/^  (?=\w+:$)/m).filter(Boolean).map((j) => [j.match(/^\w+/)[0], j]));
+  assert.deepEqual(Object.keys(jobs), ['probar', 'compilar', 'publicar', 'verificar']);
+  for (const [name, j] of Object.entries(jobs)) { assert.match(j, /if: github\.ref == 'refs\/heads\/main'/); if (name !== 'probar') assert.match(j, /&& github\.event_name == 'workflow_dispatch'/); }
+  assert.doesNotMatch(jobs.probar, /secrets\.|upload|deploy-pages/); assert.ok(jobs.compilar.indexOf('check-release.mjs\n') < jobs.compilar.indexOf('npm run build')); assert.match(jobs.compilar, /check-release\.mjs --dist/);
+  assert.match(jobs.publicar, /needs: compilar/); assert.doesNotMatch(yml.replace(/env:[\s\S]*?run:/g, ''), /secrets\.|inputs\./); assert.match(yml, /^permissions: \{\}$/m); assert.doesNotMatch(yml, /pull_request|schedule/);
   assert.deepEqual(readdirSync('.github/workflows'), ['deploy.yml']);
 });

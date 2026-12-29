@@ -20,7 +20,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-padding-top: calc(var(--header) + 1rem); -webkit-text-size-adjust: 100%; }
+html { scroll-padding: calc(var(--header) + 1rem) 0 var(--consent, 0px); -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1rem/1.6 var(--font); -webkit-font-smoothing: antialiased; }
 body:has(dialog[open]) { overflow: hidden; }
 img, svg { display: block; max-width: 100%; }

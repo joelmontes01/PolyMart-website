@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Consent from '../components/Consent.astro';
 import Footer from '../components/Footer.astro';
 import Head from '../components/Head.astro';
 import Header from '../components/Header.astro';
@@ -19,8 +20,10 @@ const { crumbs } = Astro.props;
     </main>
     <Footer />
     <QuoteDrawer />
+    <Consent />
     <div class="toast" id="toast" role="status"><span></span><button type="button" hidden></button></div>
     <script>
+      import '../scripts/analytics';
       import '../scripts/quote-ui';
       document.addEventListener('click', (e) => {
         const a = (e.target as Element).closest<HTMLElement>('[data-track]');
@@ -35,7 +38,7 @@ const { crumbs } = Astro.props;
 <style>
   main:focus { outline: none; }
   .crumbs { padding-top: 1.25rem; color: var(--ink-2); } .crumbs ol { display: flex; align-items: baseline; flex-wrap: wrap; } .crumbs li + li::before { content: '/'; margin-inline: .5rem; opacity: .5; } .crumbs a { display: inline-block; padding: .2rem 0; }
-  .toast { position: fixed; z-index: 60; left: 50%; bottom: calc(5.6rem + env(safe-area-inset-bottom)); width: max-content; max-width: min(92vw, 34rem); display: flex; align-items: center; gap: 1rem; padding: .8rem 1.1rem; border-radius: var(--r); background: var(--ink); color: #fff; box-shadow: 0 12px 34px rgb(0 0 0 / .3); transform: translate(-50%, 30px); opacity: 0; visibility: hidden; transition: .3s var(--ease); }
+  .toast { position: fixed; z-index: 60; left: 50%; bottom: calc(5.6rem + var(--consent, 0px) + env(safe-area-inset-bottom)); width: max-content; max-width: min(92vw, 34rem); display: flex; align-items: center; gap: 1rem; padding: .8rem 1.1rem; border-radius: var(--r); background: var(--ink); color: #fff; box-shadow: 0 12px 34px rgb(0 0 0 / .3); transform: translate(-50%, 30px); opacity: 0; visibility: hidden; transition: .3s var(--ease); }
   .toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
   .toast button { flex: none; min-height: 36px; border: 0; background: transparent; color: var(--sky); font-weight: 700; text-decoration: underline; }
   @media (min-width: 900px) { .toast { bottom: 2rem; } }

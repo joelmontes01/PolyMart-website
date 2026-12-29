@@ -180,7 +180,7 @@ Sin `includeContact`, el conector recibe `contact` y `notes` en `null`. El color
 
 ## Antes de activar
 
-- [ ] Aviso de privacidad publicado, si se enviará nombre, empresa o notas.
+- [ ] Aviso de privacidad actualizado para mencionar el CRM, si se enviará nombre, empresa o notas.
 - [ ] Punto de entrada con las reglas de arriba y registros sin datos personales.
 - [ ] Equivalencias de productos y colores confirmadas en el CRM.
 - [ ] Definido quién marca una solicitud como recibida.

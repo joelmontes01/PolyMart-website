@@ -15,7 +15,7 @@ import Logo from './Logo.astro';
       <li class="muted">{CONTACT.city}</li>
     </ul>
   </div>
-  <p class="wrap small muted end">© {new Date().getFullYear()} PolyMart. {PRICE_NOTE}</p>
+  <p class="wrap small muted end">© {new Date().getFullYear()} PolyMart. {PRICE_NOTE} <a href="/aviso-de-privacidad/">Aviso de privacidad</a></p>
 </footer>
 <style>
   footer { padding-block: clamp(3rem, 6vw, 5rem) 2rem; }
@@ -23,6 +23,6 @@ import Logo from './Logo.astro';
   .about { display: grid; gap: 1rem; align-content: start; max-width: 24rem; }
   nav.two ul { columns: 2; gap: 2rem; }
   li a, li.muted { display: inline-block; padding: .38rem 0; } li a { text-decoration: none; } li a:hover { text-decoration: underline; }
-  .end { margin-top: 3rem; padding-top: 1.5rem; }
+  .end a { white-space: nowrap; } .end { margin-top: 3rem; padding-top: 1.5rem; }
   @media (min-width: 860px) { .grid { grid-template-columns: 1fr 1fr; gap: 3rem 4rem; } } @media (min-width: 1160px) { .grid { grid-template-columns: 1.1fr .9fr 1.2fr 1fr; gap: 3rem; } }
 </style>

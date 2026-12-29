@@ -19,6 +19,8 @@ const { where } = Astro.props;
           <label class="field">Nombre<input name="name" autocomplete="name" maxlength="80" /></label>
           <label class="field">Empresa<input name="company" autocomplete="organization" maxlength="80" /></label>
           <label class="field">Notas para tu cotización<textarea name="notes" maxlength="400" rows="3"></textarea></label>
+          <p class="small muted">Solo nos llegan si envías la lista. Consulta el <a href="/aviso-de-privacidad/">aviso de privacidad</a>.</p>
+          <button type="button" class="link" data-forget>Borrar estos datos</button>
         </div>
       </details>
     </form>
@@ -50,6 +52,7 @@ const { where } = Astro.props;
   .q-del { width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: transparent; border-radius: 8px; color: var(--ink-2); } .q-del:hover { background: var(--sand-2); color: var(--error); }
   .q-foot { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 1rem; } .q-foot p { text-align: right; line-height: 1.35; }
   .q-contact summary { padding: 1.1rem 0; font-weight: 640; cursor: pointer; } .q-contact summary .muted { font-weight: 400; } .q-contact div { display: grid; gap: .9rem; padding-bottom: 1.3rem; }
+  .q-contact .link { justify-self: start; } .q-contact p a { color: var(--brand); }
   .q-end { border-top: 1.5px solid var(--ink); padding-top: 1.1rem; display: grid; gap: .85rem; }
   .q-end dl div { display: flex; justify-content: space-between; align-items: baseline; padding: .15rem 0; } .q-end dd { font-weight: 660; } .q-end .big dd { font-size: 1.5rem; font-weight: 740; }
   .q-alt { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; } .q-alt .link { font-size: .94rem; min-height: 40px; display: inline-flex; align-items: center; }

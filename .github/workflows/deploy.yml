@@ -1,14 +1,17 @@
-# Publica en GitHub Pages únicamente desde main.
-# Requiere: Settings → Pages → Source: GitHub Actions
+# main: prueba y compila, sin publicar.
+# Publicar: Actions → Publicar sitio → Run workflow → main → escribir PUBLICAR.
+# Requiere: Settings → Pages → Source: GitHub Actions, y los secretos
+# AVISO_NOMBRE y AVISO_DOMICILIO. Ver docs/LANZAMIENTO.md
 name: Publicar sitio
 on:
   push: { branches: [main] }
   workflow_dispatch:
+    inputs:
+      confirmar: { description: 'Escribe PUBLICAR para poner el sitio en línea', required: true, type: string }
 permissions: {}
-concurrency: { group: pages, cancel-in-progress: false }
+concurrency: { group: 'pages-${{ github.event_name }}', cancel-in-progress: false }
 jobs:
-  build:
-    # La ejecución manual permite elegir otra rama; esta condición lo impide.
+  probar:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions: { contents: read }
@@ -22,13 +25,45 @@ jobs:
       - run: npm run check
       - run: npm run build
       - run: npm run test:seo
+  compilar:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    needs: probar
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      # Los secretos solo existen en este paso. GitHub los oculta en los registros.
+      - name: Comprobar datos legales y compilar
+        env:
+          CONFIRMAR: ${{ inputs.confirmar }}
+          AVISO_NOMBRE: ${{ secrets.AVISO_NOMBRE }}
+          AVISO_DOMICILIO: ${{ secrets.AVISO_DOMICILIO }}
+        run: |
+          node scripts/check-release.mjs
+          npm run build
+          node scripts/check-release.mjs --dist
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
-  deploy:
-    if: github.ref == 'refs/heads/main'
-    needs: build
+  publicar:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    needs: compilar
     runs-on: ubuntu-latest
     permissions: { pages: write, id-token: write }
     environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
     steps:
       - { id: d, uses: actions/deploy-pages@v4 }
+  verificar:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    needs: publicar
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/verify-live.mjs

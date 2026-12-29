@@ -37,6 +37,8 @@ export const quote = {
   restore: (before: State) => commit({ lines: before.lines, identity: before.identity }),
   /** Registra el intento de envío y devuelve la referencia y revisión que le corresponden. */
   markSent(): QuoteIdentity { commit({ identity: nextIdentity(state.identity, state.lines, state.contact, new Date()) }, false); return state.identity; },
+  /** Borra de este navegador la lista, los datos opcionales y la referencia. */
+  forget: () => commit({ lines: [], contact: {}, identity: newIdentity() }),
   setContact: (contact: Contact) => commit({ contact }),
 };
 

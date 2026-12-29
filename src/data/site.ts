@@ -59,6 +59,9 @@ export const LANDINGS = [
   { href: '/charolas-monterrey/', label: 'Charolas en Monterrey' },
 ];
 
+/** Fecha visible del aviso de privacidad. Cámbiala con cada modificación. */
+export const PRIVACY_DATE = '29 de diciembre de 2026';
+
 export const PRICE_NOTE = 'Precios de referencia con IVA incluido. Venta sujeta a cantidad mínima por tamaño. El precio final depende de cotización, disponibilidad, volumen y configuración del pedido.';
 export const COLOR_NOTE = 'Disponibilidad de colores sujeta a inventario.';
 export const SPECIAL_NOTE = 'Colores especiales bajo pedido a partir de 504 piezas, sujetos a confirmación y condiciones comerciales vigentes.';

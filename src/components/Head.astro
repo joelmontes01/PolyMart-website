@@ -37,5 +37,3 @@ const vars = Object.entries(TRAY_HEX).map(([k, v]) => `--tray-${k}:${v}`).join('
 <style is:inline set:html={`:root{${vars}}`}></style>
 <script is:inline>document.documentElement.classList.add('js')</script>
 <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': ld })} />
-{/* Solo mide en el dominio real: las pruebas locales y las copias del sitio no cuentan. */}
-{import.meta.env.PROD && <script is:inline>if(/^(www\.)?polymarts\.com$/.test(location.hostname)){window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-B2K4V624GN');window.pm={track:function(e,p){try{gtag('event',e,p||{})}catch(_){}}};var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=G-B2K4V624GN';document.head.append(g)}</script>}

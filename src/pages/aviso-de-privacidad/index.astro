@@ -1,0 +1,88 @@
+---
+import { CONTACT, PRIVACY_DATE, mailLink } from '../../data/site';
+import Layout from '../../layouts/Layout.astro';
+import { legalProblems, readLegal } from '../../lib/legal';
+// Llegan de los secretos de GitHub al publicar. Sin ellos la página sale como borrador.
+const legal = readLegal(process.env), ready = !legalProblems(legal).length;
+const arco = mailLink('Datos personales: solicitud', ['Nombre completo:', 'Medio para responderte:', 'Qué solicitas (acceso, rectificación, cancelación, oposición o retirar tu consentimiento):', 'Datos a los que se refiere:', '', 'Adjunta un documento que acredite tu identidad o la de quien te representa.']);
+const uses: [string, string][] = [
+  ['Preparar tu cotización y dar seguimiento', 'Nombre, empresa, teléfono, correo, productos, cantidades, colores, notas, lugar y fecha de entrega.'],
+  ['Atender tu pedido', 'Datos de contacto y entrega, y comprobante de pago. No pedimos datos de tarjetas.'],
+  ['Emitir tu factura, si la solicitas', 'Los datos fiscales que exige el comprobante.'],
+  ['Responder dudas, aclaraciones y solicitudes sobre tus datos', 'Tus datos de contacto y el contenido de la conversación.'],
+];
+const places: [string, string][] = [
+  ['WhatsApp', 'Al enviar el mensaje, recibimos tu número, el nombre de tu perfil y lo que escribas. WhatsApp, de Meta, presta el servicio con sus propias condiciones. El sitio solo prepara el texto: tú decides si lo envías.'],
+  ['Correo electrónico', 'Recibimos tu dirección y el contenido del mensaje en una cuenta de Gmail, de Google.'],
+  ['Tu navegador', 'Tu lista, los datos opcionales, la referencia de la solicitud y tu decisión sobre la medición se guardan en tu dispositivo hasta que los borres. No los recibimos mientras no envíes la lista.'],
+  ['Alojamiento del sitio', 'GitHub, que aloja las páginas, puede registrar datos técnicos de la conexión, como la dirección IP, por seguridad.'],
+];
+---
+<Layout title="Aviso de privacidad" description="Qué datos personales trata PolyMart al cotizar por WhatsApp o correo, para qué los usa, cómo solicitar su corrección o eliminación y cómo decidir sobre la medición." noindex crumbs={[['Inicio', '/'], ['Aviso de privacidad']]}>
+  <article class="wrap legal" data-legal={ready ? 'completo' : 'borrador'}>
+    <header class="page-head"><h1>Aviso de privacidad</h1><p class="lead">Usamos tus datos para cotizar y atender tu pedido. No los vendemos ni los usamos para publicidad.</p><p class="small muted">Última actualización: {PRIVACY_DATE}</p></header>
+    {!ready && <p class="draft"><strong>Borrador.</strong> Faltan la identidad o el domicilio para notificaciones del responsable. El sitio no se puede publicar así.</p>}
+
+    <section><h2>Quién es responsable</h2><div>
+      {ready
+        ? <p><strong>{legal.name}</strong>, persona física que opera el nombre comercial PolyMart, con domicilio para recibir notificaciones en {legal.address}, es responsable del tratamiento de tus datos personales.</p>
+        : <p><mark>[Nombre legal, se agrega al publicar]</mark>, persona física que opera el nombre comercial PolyMart, con domicilio para recibir notificaciones en <mark>[domicilio pendiente]</mark>, es responsable del tratamiento de tus datos personales.</p>}
+      <p>Ese domicilio es para notificaciones. No es un punto de venta ni de entrega.</p>
+      <p>Contacto para privacidad: <a href={arco}>{CONTACT.email}</a>.</p></div></section>
+
+    <section><h2>Qué datos usamos y para qué</h2><div>
+      <dl>{uses.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+      <p>Estas finalidades son necesarias para la relación que solicitas. No requerimos datos sensibles, como los de salud, creencias u origen; te pedimos no incluirlos en las notas.</p>
+      <p>La única finalidad opcional es medir el uso del sitio, y solo ocurre si la aceptas.</p></div></section>
+
+    <section><h2>Dónde pasan tus datos</h2><div>
+      <dl>{places.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl></div></section>
+
+    <section id="medicion"><h2>Medición con Google Analytics</h2><div>
+      <p>No se carga hasta que la aceptas. Si la rechazas, el sitio funciona igual.</p>
+      <p>Al aceptarla, Google recibe las páginas que visitas, acciones como elegir un tamaño o abrir WhatsApp, la ubicación aproximada, el tipo de dispositivo y un identificador guardado en las cookies <code>_ga</code>, que pueden durar hasta dos años. No enviamos a Analytics tu nombre, empresa, notas, mensajes, correo, teléfono ni la referencia de tu solicitud, y desactivamos sus funciones publicitarias.</p>
+      <div class="box" data-privacy>
+        <p role="status"><strong>Medición:</strong> <span data-state>requiere JavaScript, por ahora no se mide nada.</span></p>
+        <div class="row"><button type="button" class="btn line" data-measure="no">Rechazar</button><button type="button" class="btn line" data-measure="si">Aceptar</button></div>
+        <p>También puedes borrar de este navegador tu lista, tus datos opcionales y la referencia. Lo que ya enviaste por WhatsApp o correo no se borra así.</p>
+        <button type="button" class="link" data-wipe>Borrar mi lista y mis datos</button><p class="small" role="status" data-wiped></p>
+      </div></div></section>
+
+    <section><h2>Con quién los compartimos</h2><div>
+      <p>WhatsApp, Google y GitHub intervienen como se describe arriba y pueden procesar datos fuera de México. Si un tercero hace tu entrega o nos ayuda con la contabilidad, recibe solo lo necesario para esa tarea.</p>
+      <p>No hacemos transferencias que requieran tu consentimiento. Podemos entregar datos cuando la ley o una autoridad competente lo exija.</p></div></section>
+
+    <section><h2>Cuánto tiempo los conservamos</h2><div>
+      <p>El necesario para atender tu solicitud y darle seguimiento. Si compras, conservamos lo relativo a la operación durante los plazos que marcan las leyes aplicables. Después los eliminamos.</p></div></section>
+
+    <section><h2>Tus derechos</h2><div>
+      <p>Puedes pedir acceso a tus datos, corregirlos, cancelarlos u oponerte a su uso. También puedes retirar tu consentimiento o pedir que limitemos su uso o divulgación, por ejemplo, que no volvamos a contactarte.</p>
+      <p><a href={arco}>Escríbenos a {CONTACT.email}</a> con tu nombre, un medio para responderte, un documento que acredite tu identidad o la de quien te representa, qué solicitas y a qué datos se refiere. Si pides una corrección, incluye el dato correcto y su sustento.</p>
+      <p>Te respondemos en un máximo de 20 días hábiles. Si procede, lo aplicamos dentro de los 15 días hábiles siguientes. La ley permite ampliar cada plazo una vez, con justificación. El trámite es gratuito, salvo gastos de envío o copias que la ley permita cobrar.</p>
+      <p>Retirar el consentimiento o cancelar datos puede no proceder cuando una obligación legal exija conservarlos. Si no estás conforme con la respuesta, puedes acudir a la Secretaría Anticorrupción y Buen Gobierno.</p></div></section>
+
+    <section><h2>Cambios a este aviso</h2><div>
+      <p>Publicaremos cualquier cambio en esta página, con su fecha. Si cambian las finalidades o el responsable, te lo informaremos y, cuando haga falta, pediremos tu consentimiento.</p></div></section>
+  </article>
+</Layout>
+<script>
+  import '../../scripts/analytics';
+  import { choice } from '../../scripts/analytics';
+  import { quote } from '../../scripts/quote-store';
+  const state = document.querySelector<HTMLElement>('[data-state]')!, buttons = document.querySelectorAll<HTMLElement>('[data-privacy] [data-measure]');
+  const paint = () => {
+    const c = choice();
+    state.textContent = c === 'si' ? 'aceptada en este navegador.' : c === 'no' ? 'rechazada en este navegador.' : 'sin respuesta. No se mide nada.';
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.measure === c)));
+  };
+  paint(); document.addEventListener('medicion', paint);
+  document.querySelector('[data-wipe]')!.addEventListener('click', () => { quote.forget(); document.querySelector('[data-wiped]')!.textContent = 'Listo. Borramos tu lista, tus datos y la referencia de este navegador.'; });
+</script>
+<style>
+  .legal { padding-bottom: var(--section); } header { display: grid; gap: .9rem; } h2 { font-size: 1.5rem; }
+  section { display: grid; gap: 1rem; padding-block: 2rem; border-top: 1.5px solid var(--ink); scroll-margin-top: 6rem; } section > div { display: grid; gap: 1rem; max-width: 68ch; } p, dd { color: var(--ink-2); overflow-wrap: anywhere; } p strong { color: var(--ink); } p a { color: var(--brand); }
+  dl { display: grid; gap: 1rem; } dl div { display: grid; gap: .2rem; } dt { font-weight: 680; }
+  .draft { padding: 1rem 1.2rem; margin-bottom: 2rem; border: 1.5px solid var(--error); border-radius: var(--r); background: #fff; } .draft strong { color: var(--error); } mark { background: var(--sand); color: var(--ink); padding: 0 .25rem; }
+  .box { display: grid; gap: 1rem; justify-items: start; padding: 1.3rem; border-radius: var(--r); background: #fff; } .box .btn { min-width: 8.5rem; } .box .btn[aria-pressed='true'] { background: var(--ink); color: #fff; }
+  @media (min-width: 900px) { section { grid-template-columns: 1fr 1.9fr; gap: 4rem; padding-block: 2.6rem; } }
+</style>

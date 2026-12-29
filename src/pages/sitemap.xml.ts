@@ -1,8 +1,9 @@
-/** Misma dirección que el sitemap del sitio anterior. Incluye toda página nueva en src/pages. */
+/** Misma dirección que el sitemap del sitio anterior. Incluye toda página nueva en src/pages,
+ * salvo la 404 y el aviso de privacidad, que llevan noindex. */
 import type { APIRoute } from 'astro';
 import { SIZE_PAGES } from '../data/size-pages';
 
-const files = Object.keys(import.meta.glob('./**/*.astro')).filter((f) => !f.includes('[') && !f.includes('404'));
+const files = Object.keys(import.meta.glob('./**/*.astro')).filter((f) => !f.includes('[') && !/404|aviso-de-privacidad/.test(f));
 const paths = [...files.map((f) => f.slice(1).replace(/index\.astro$/, '')), ...SIZE_PAGES.map((p) => p.path)].sort();
 
 export const GET: APIRoute = ({ site }) => new Response(

@@ -40,13 +40,18 @@ function mount(root: HTMLElement) {
   const where = root.dataset.quote!;
 
   const message = () => quoteMessage(quote.get().lines, quote.get().contact, quote.get().identity.reference);
+  // El mensaje se arma al abrir el canal y no queda en `href`: ahí podría leerlo la medición de clics de salida.
+  wa.href = `https://wa.me/${root.dataset.phone}`;
+  mail.href = `mailto:${root.dataset.email}`;
   const links = () => {
     const text = message();
-    wa.href = `https://wa.me/${root.dataset.phone}?text=${encodeURIComponent(text)}`;
-    mail.href = `mailto:${root.dataset.email}?subject=${encodeURIComponent(`Solicitud de cotización de charolas ${quote.get().identity.reference}`)}&body=${encodeURIComponent(text.replace(/\*/g, '').replace(/\n/g, '\r\n'))}`;
+    return {
+      wa: `https://wa.me/${root.dataset.phone}?text=${encodeURIComponent(text)}`,
+      mail: `mailto:${root.dataset.email}?subject=${encodeURIComponent(`Solicitud de cotización de charolas ${quote.get().identity.reference}`)}&body=${encodeURIComponent(text.replace(/\*/g, '').replace(/\n/g, '\r\n'))}`,
+    };
   };
 
-  quote.subscribe(({ lines, identity }) => {
+  quote.subscribe(({ lines, contact, identity }) => {
     // Redibujar sin perder el foco del control que se está usando.
     const active = document.activeElement as HTMLElement | null;
     const act = root.contains(active) ? active?.dataset.act : undefined;
@@ -65,7 +70,7 @@ function mount(root: HTMLElement) {
     $('[data-t-estimate]').textContent = t.hasPriced ? mxn(t.estimate) : 'Por cotizar';
     $('[data-t-special]').hidden = !(t.hasSpecial && t.hasPriced);
     $('[data-ref]').textContent = identity.reference;
-    links();
+    if (!contact.name && !contact.company && !contact.notes) form.reset();
   });
 
   const lineOf = (el: Element) => {
@@ -96,13 +101,18 @@ function mount(root: HTMLElement) {
   form.addEventListener('submit', (e) => e.preventDefault());
   form.addEventListener('input', () => { quote.setContact(Object.fromEntries(new FormData(form))); });
 
-  // El enlace abre solo; esto únicamente registra el intento y recuerda enviar el mensaje.
-  wa.addEventListener('click', () => { const ref = submitLead('whatsapp', where); toast(`Toca enviar en WhatsApp para que recibamos tu solicitud ${ref}`); });
-  mail.addEventListener('click', () => { submitLead('email', where); });
+  wa.addEventListener('click', (e) => {
+    e.preventDefault();
+    const { wa: url } = links(), tab = window.open(url, '_blank');
+    if (tab) tab.opener = null; else location.assign(url);
+    const ref = submitLead('whatsapp', where); toast(`Toca enviar en WhatsApp para que recibamos tu solicitud ${ref}`);
+  });
+  mail.addEventListener('click', (e) => { e.preventDefault(); location.assign(links().mail); submitLead('email', where); });
   $('[data-copy]').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(message().replace(/\*/g, '')); toast('Selección copiada'); submitLead('copy', where); }
     catch { toast('No se pudo copiar. Usa WhatsApp o correo.'); }
   });
+  $('[data-forget]').addEventListener('click', () => { quote.setContact({}); toast('Datos borrados de este navegador'); });
   $('[data-clear]').addEventListener('click', () => {
     const before = quote.get();
     quote.clear();

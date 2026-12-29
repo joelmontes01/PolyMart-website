@@ -4,18 +4,24 @@ Nada de esto está hecho todavía. Todo es gratuito y requiere tus cuentas.
 
 ## 1. Publicar
 
-1. GitHub → **Settings → Pages → Source: GitHub Actions**. Hazlo antes de integrar; si no, GitHub mostraría el código en lugar del sitio.
-2. GitHub → **Settings → Environments → github-pages → Deployment branches**: deja solo `main`. El workflow ya lo exige; esto agrega un segundo candado.
-3. Integra la rama a `main`. La publicación inicia sola y se detiene si falla alguna prueba.
-4. En **Settings → Pages**, confirma el dominio `polymarts.com` y activa **Enforce HTTPS**.
+Integrar la rama a `main` **no publica**: solo corre las pruebas. El sitio sale cuando lo ejecutas a mano.
 
-**Volver atrás:** revierte en `main` el commit de integración. Ese commit también retira el workflow, así que después regresa Pages a **Deploy from a branch → main**. El sitio original es el commit `1623535`.
+1. Registra los secretos `AVISO_NOMBRE` y `AVISO_DOMICILIO` y pide la revisión legal: [AVISO-PRIVACIDAD.md](AVISO-PRIVACIDAD.md).
+2. En **Settings → Environments → github-pages**, deja solo `main` como rama permitida. Opcional y gratuito: agrégate en **Required reviewers** para aprobar cada publicación.
+3. Integra la rama a `main` y espera a que **Actions → Publicar sitio → probar** quede en verde.
+4. **Actions → Publicar sitio → Run workflow**, rama `main`, escribe `PUBLICAR`.
+5. El proceso comprueba los datos legales, prueba, compila, publica y revisa el sitio real: HTTPS, páginas, sitemap, robots, 404, PDF y aviso. Si falla antes de `publicar`, el sitio anterior sigue en línea.
+
+Para repetir la revisión: `node scripts/verify-live.mjs`.
+
+**Volver atrás:** si ya publicaste con este proceso, revierte el cambio en `main` y vuelve a ejecutarlo. Para regresar al sitio original (`1623535`), revierte la integración completa y cambia Pages a **Deploy from a branch → main**.
 
 ## 2. Revisar el mismo día
 
 - [ ] `https://polymarts.com/`, `/sitemap.xml` y `/robots.txt` abren. `http://` y `www.` llevan al mismo sitio con HTTPS.
 - [ ] `/Gracias.html` lleva a `/cotizacion/` y una dirección inventada muestra la página 404.
 - [ ] Desde un celular: arma una lista, envíala por WhatsApp y confirma que llega con su referencia `PM-XXXXX`.
+- [ ] Abre el sitio en una ventana privada: Rechazar no debe crear cookies `_ga`; Aceptar sí debe aparecer en Analytics.
 - [ ] Prueba el correo de empresa y la descarga del PDF.
 - [ ] [Prueba de resultados enriquecidos](https://search.google.com/test/rich-results) con una charola. Puede avisar que falta `offers`, `review` o `aggregateRating`: es intencional, porque los precios son de referencia y no hay reseñas.
 - [ ] [PageSpeed Insights](https://pagespeed.web.dev/) en inicio, catálogo y una charola.
@@ -57,17 +63,21 @@ Mantén los mismos datos en Facebook y agrega ahí el enlace al sitio.
 | `catalog_download`, `catalog_open` | Abrió o descargó el PDF |
 | `generate_lead` | **Reservado.** Cotización recibida de verdad. El sitio nunca lo envía |
 
-1. En **Administrar → Eventos**, marca como evento clave `whatsapp_click`. Llámalo "intención" en tus reportes.
-2. En **Definiciones personalizadas**, crea dimensiones de evento: `with_list`, `quote_ref`, `location`, `size`, `color`.
-3. **DebugView** o **Tiempo real:** abre el sitio y confirma los eventos. Solo mide en `polymarts.com`.
-4. En **Medición mejorada**, los clics a WhatsApp también aparecen como `click`. No los sumes con `whatsapp_click`.
+Solo se mide a quien acepta, así que las cifras serán menores que las visitas reales. Sirven para comparar, no para contar clientes.
 
-**Contar las recibidas:** cuando llegue un mensaje, busca su referencia. En WhatsApp Business usa etiquetas (Nueva, Cotizada, Ganada, Perdida) y anota en una hoja privada: fecha, referencia, canal, piezas, estado e importe final. La tasa real es referencias recibidas ÷ referencias distintas con `whatsapp_click`. No guardes esa hoja en este repositorio.
+1. En **Administrar → Eventos**, marca `whatsapp_click` como evento clave. Llámalo "intención" en tus reportes.
+2. En **Definiciones personalizadas**, crea dimensiones de evento: `with_list`, `location`, `size`, `color`, `package`.
+3. En **Flujos de datos → Web → Medición mejorada**, apaga **Clics de salida** e **Interacciones con formularios**. El sitio ya mide esos clics y así no se duplican.
+4. En el mismo flujo, activa **Ocultar datos** para direcciones de correo. No actives la recopilación de datos proporcionados por el usuario ni Google Signals.
+5. En **Retención de datos**, deja 2 meses si no necesitas más.
+6. **Tiempo real:** abre el sitio, acepta la medición y confirma los eventos.
+
+**Contar las recibidas:** cada mensaje llega con su referencia `PM-XXXXX`. En WhatsApp Business usa etiquetas (Nueva, Cotizada, Ganada, Perdida) y anota en una hoja privada: fecha, referencia, canal, piezas, estado e importe final. La referencia no se envía a Analytics, para no relacionar la navegación con una persona. Compara totales por semana. No guardes esa hoja en este repositorio.
 
 El CRM podrá hacerlo después: [CRM-INTEGRATION.md](CRM-INTEGRATION.md).
 
 ## 8. Pendientes que dependen de ti
 
-- Datos legales para el aviso de privacidad. El sitio usa Analytics y permite escribir nombre y empresa.
+- Domicilio para notificaciones y revisión legal del aviso: [AVISO-PRIVACIDAD.md](AVISO-PRIVACIDAD.md).
 - Fotografías propias de las charolas chica y grande.
 - Dar de baja lo que quede de la cuenta anterior del formulario, si aún existe.

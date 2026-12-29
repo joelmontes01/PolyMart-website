@@ -40,7 +40,9 @@ const t = async (name, fn) => {
 const pages = readdirSync('dist', { recursive: true }).filter((f) => f.endsWith('index.html')).map((f) => '/' + f.replace('index.html', ''));
 const pick = (p, name, value) => p.locator(`[data-configurator] [name=${name}][value="${value}"]`).check({ force: true });
 const out = (p, k) => p.locator(`[data-summary] [data-o="${k}"]`).innerText();
-const wa = async (p, root = '#quote-drawer') => new URL(await p.locator(`${root} [data-wa]`).getAttribute('href'));
+// El mensaje se arma al hacer clic: se captura la dirección que se abriría.
+const click = (p, sel) => p.locator(sel).evaluate((n) => { const real = window.open; let url; window.open = (u) => { url = u; return {}; }; n.click(); window.open = real; return url; });
+const wa = async (p, root = '#quote-drawer') => new URL(await click(p, `${root} [data-wa]`));
 
 const all = [
   ['21 combinaciones: imagen, medidas y piezas', async () => {
@@ -98,7 +100,9 @@ const all = [
     const u = await wa(p); assert.equal(u.origin + u.pathname, 'https://wa.me/528116835087');
     const m = u.searchParams.get('text'); for (const s of ['Charola grande · Beige / crema', '14 × 18” (35.5 × 46 cm)', '4 cajas de 12 = 48 piezas', '$4,408 MXN', 'Total: 4 cajas, 48 piezas', 'Nombre: Ana & Luis', 'Notas: ¿Entrega el lunes?']) assert.ok(m.includes(s), s);
     await p.locator('#quote-drawer [data-copy]').click(); await p.waitForFunction(() => document.querySelector('#toast span').textContent === 'Selección copiada'); assert.match(await p.evaluate(() => navigator.clipboard.readText()), /48 piezas/);
-    assert.match(await p.locator('#quote-drawer [data-mail]').getAttribute('href'), /^mailto:polymarts\.mty@gmail\.com\?subject=/);
+    for (const [k, v] of [['wa', 'https://wa.me/528116835087'], ['mail', 'mailto:polymarts.mty@gmail.com']]) assert.equal(await p.locator(`#quote-drawer [data-${k}]`).getAttribute('href'), v);
+    const cdp = await p.context().newCDPSession(p), sent = []; await cdp.send('Page.enable'); for (const e of ['Page.frameRequestedNavigation', 'Page.frameScheduledNavigation']) cdp.on(e, (x) => sent.push(x.url));
+    await p.locator('#quote-drawer [data-mail]').click(); await p.waitForTimeout(400); const mail = new URL(sent.find((x) => x.startsWith('mailto:'))); assert.match(mail.searchParams.get('subject'), /PM-/); assert.match(mail.searchParams.get('body'), /48 piezas[\s\S]*Ana & Luis/);
   }],
   ['PDF oficial: se descarga completo desde el catálogo y el pie', async () => {
     const p = await open('/catalogo/'); const file = 'PolyMart-Catalogo-Charolas-2026.pdf';
@@ -132,28 +136,51 @@ const all = [
     await p.locator('[data-summary] button').focus(); await p.keyboard.press('Enter'); assert.equal(await p.locator('[data-quote-count]').innerText(), '1');
   }],
   ['referencia: igual al repetir, revisión al editar, nueva al empezar otra lista', async () => {
-    const p = await open('/catalogo/'); await p.addInitScript(() => { window.open = () => null; }); await p.context().route('https://wa.me/**', (r) => r.fulfill({ body: 'ok' }));
+    const p = await open('/catalogo/'); await p.context().route('https://wa.me/**', (r) => r.fulfill({ body: 'ok' }));
     const id = () => p.evaluate(() => JSON.parse(localStorage.getItem('polymart-cotizacion-v1')).identity), send = async () => { const [w] = await Promise.all([p.context().waitForEvent('page'), p.locator('#quote-drawer [data-wa]').click()]); await w.close(); };
     await p.locator('[data-summary] button').click(); await p.locator('[data-open-quote]').first().click();
-    const text = async () => new URL(await p.locator('#quote-drawer [data-wa]').getAttribute('href')).searchParams.get('text');
-    const a = await id(); assert.match(a.reference, /^PM-[2-9A-HJKMNP-Z]{5}$/); assert.equal(a.revision, 0); assert.ok((await text()).includes(`Solicitud ${a.reference}`)); assert.equal(await p.locator('#quote-drawer [data-ref]').innerText(), a.reference);
-    await send(); await send(); assert.equal((await id()).revision, 1);
+    let opened = ''; p.context().on('page', async (w) => { opened = w.url(); }); await p.context().route('https://wa.me/**', (r) => { opened = r.request().url(); return r.fulfill({ body: 'ok' }); }); const text = async () => new URL(opened).searchParams.get('text');
+    const a = await id(); assert.match(a.reference, /^PM-[2-9A-HJKMNP-Z]{5}$/); assert.equal(a.revision, 0); assert.equal(await p.locator('#quote-drawer [data-ref]').innerText(), a.reference);
+    await send(); assert.ok((await text()).includes(`Solicitud ${a.reference}`)); await send(); assert.equal((await id()).revision, 1);
     await p.locator('#quote-drawer [data-act=inc]').click(); await send(); const b = await id(); assert.deepEqual([b.revision, b.reference, b.id], [2, a.reference, a.id]);
     await p.locator('#quote-drawer [data-clear]').click(); await p.locator('.toast button').click(); assert.equal((await id()).reference, a.reference);
     await p.reload(); assert.equal((await id()).reference, a.reference);
     await p.locator('[data-open-quote]').first().click(); await p.locator('#quote-drawer [data-clear]').click(); await p.keyboard.press('Escape'); await p.locator('[data-summary] button').click(); const c = await id(); assert.notEqual(c.reference, a.reference); assert.equal(c.revision, 0);
   }],
-  ['Analytics: solo en el dominio real, sin datos personales y sin otros servicios', async () => {
-    const local = await open('/'); assert.equal(await local.evaluate(() => typeof window.pm), 'undefined');
-    const ctx = await browser.newContext(), p = await ctx.newPage(), outside = [];
-    await ctx.route('**/*', (r) => { const u = new URL(r.request().url()); if (u.host === 'polymarts.com') { const f = `dist${u.pathname}${u.pathname.endsWith('/') ? 'index.html' : ''}`; return r.fulfill({ body: readFileSync(f), contentType: TYPES[f.split('.').pop()] }); } outside.push(u.host); return r.fulfill({ body: '' }); });
-    await p.goto('https://polymarts.com/cotizacion/'); await p.evaluate(() => { localStorage.setItem('polymart-cotizacion-v1', JSON.stringify({ lines: [{ size: 'mediana', color: 'especial', custom: 'Verde secreto', boxes: 21 }], contact: { name: 'Persona Ejemplo', company: 'Empresa Ficticia', notes: 'Nota privada' } })); }); await p.reload();
-    await p.evaluate(() => document.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); }, true));
+  ['Analytics: solo al aceptar, sin datos personales ni parámetros, y se puede retirar', async () => {
+    const real = async (init) => { const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } }), outside = []; if (init) await ctx.addInitScript(init);
+      await ctx.route('**/*', (r) => { const u = new URL(r.request().url()); if (u.host === 'polymarts.com') { const f = `dist${u.pathname}${u.pathname.endsWith('/') ? 'index.html' : ''}`; return r.fulfill({ body: readFileSync(f), contentType: TYPES[f.split('.').pop()] }); } if (u.host !== 'wa.me') outside.push(u.host); return r.fulfill({ body: '' }); }); return { ctx, outside, p: await ctx.newPage() }; };
+    const HOME = 'https://polymarts.com/cotizacion/', layer = (p) => p.evaluate(() => (window.dataLayer ?? []).map((x) => [...x]));
+    // Sin respuesta y al rechazar: nada de Google, y el rechazo se recuerda.
+    const a = await real(); await a.p.goto(HOME); assert.ok(await a.p.locator('[data-consent]').isVisible()); await a.p.locator('[data-where=cotizacion]').evaluate((n) => { n.addEventListener('click', (e) => e.preventDefault()); n.click(); });
+    const [no, si] = await Promise.all(['no', 'si'].map((v) => a.p.locator(`[data-consent] [data-measure=${v}]`).boundingBox())); assert.deepEqual([no.width, no.height], [si.width, si.height]);
+    await a.p.locator('[data-consent] [data-measure=no]').click(); await a.p.goto('https://polymarts.com/catalogo/'); assert.ok(await a.p.locator('[data-consent]').isHidden()); await a.p.locator('[data-summary] button').click(); assert.equal(await a.p.locator('[data-quote-count]').innerText(), '1');
+    assert.deepEqual([a.outside, await layer(a.p), await a.p.evaluate(() => [typeof window.pm, document.cookie])], [[], [], ['undefined', '']]);
+    const g = await real(() => Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', { get: () => true })); await g.p.goto(HOME); assert.ok(await g.p.locator('[data-consent]').isHidden()); assert.deepEqual(g.outside, []);
+    // Al aceptar, con datos ficticios en la lista y un observador que imita la medición mejorada de Google.
+    const { p, outside, ctx } = await real(); await p.goto(HOME);
+    await p.evaluate(() => localStorage.setItem('polymart-cotizacion-v1', JSON.stringify({ lines: [{ size: 'mediana', color: 'especial', custom: 'Verde secreto', boxes: 21 }], contact: { name: 'Persona Ejemplo', company: 'Empresa Ficticia', notes: 'Nota privada 8100000000 persona@ejemplo.mx' } })));
+    await p.goto(`${HOME}?nombre=Persona&correo=persona@ejemplo.mx#dato`); const ref = await p.evaluate(() => JSON.parse(localStorage.getItem('polymart-cotizacion-v1')).identity.reference);
+    await p.locator('[data-consent] [data-measure=si]').click(); assert.ok(await p.locator('[data-consent]').isHidden());
+    await p.evaluate(() => { window.seen = []; for (const t of ['click', 'auxclick']) document.addEventListener(t, (e) => { const l = e.target.closest('a'); if (l) seen.push([l.href, l.id, l.className, l.textContent]); }, true); });
+    await p.evaluate(() => { window.open = () => ({}); document.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); }); });
     for (const s of ['main [data-wa]', 'main [data-mail]', '[data-where=cotizacion-contacto]', '[data-where=cotizacion-empresa]', '[data-where=cotizacion]']) await p.locator(s).first().click();
-    const ev = await p.evaluate(() => dataLayer.map((x) => [...x]).filter((x) => x[0] === 'event').map((x) => [x[1], x[2]]));
-    assert.deepEqual(ev.map(([n, d]) => [n, d.location, d.with_list]), [['whatsapp_click', 'cotizacion', true], ['email_click', 'cotizacion', true], ['whatsapp_click', 'cotizacion-contacto', false], ['email_click', 'cotizacion-empresa', false], ['phone_click', 'cotizacion', false]]);
-    assert.match(ev[0][1].quote_ref, /^PM-/); assert.deepEqual([ev[0][1].boxes, ev[0][1].pieces], [21, 504]);
-    assert.doesNotMatch(JSON.stringify(await p.evaluate(() => dataLayer.map((x) => [...x]))), /Ejemplo|Ficticia|privada|secreto/); assert.deepEqual([...new Set(outside)], ['www.googletagmanager.com']);
+    const all = await layer(p), ev = all.filter((x) => x[0] === 'event').map((x) => [x[1], x[2]]);
+    assert.deepEqual(ev, [['whatsapp_click', { location: 'cotizacion', with_list: true, boxes: 21, pieces: 504 }], ['email_click', { location: 'cotizacion', with_list: true, boxes: 21, pieces: 504 }], ['whatsapp_click', { location: 'cotizacion-contacto', with_list: false }], ['email_click', { location: 'cotizacion-empresa', with_list: false }], ['phone_click', { location: 'cotizacion', with_list: false }]]);
+    const cfg = all.find((x) => x[0] === 'config')[2]; assert.equal(cfg.page_location, HOME); assert.equal(all.find((x) => x[0] === 'consent')[2].ad_storage, 'denied');
+    const seen = await p.evaluate(() => seen); assert.equal(seen.length, 5); assert.doesNotMatch(decodeURIComponent(JSON.stringify([all, seen])), new RegExp(`Persona|Ficticia|privada|secreto|8100000000|ejemplo\\.mx|${ref}`)); assert.deepEqual([...new Set(outside)], ['www.googletagmanager.com']);
+    // Retirar el permiso desde el aviso borra las cookies y detiene los eventos.
+    await ctx.addCookies(['_ga', '_ga_B2K4V624GN'].map((name) => ({ name, value: 'x', domain: '.polymarts.com', path: '/' }))); await p.goto('https://polymarts.com/aviso-de-privacidad/'); assert.match(await p.locator('[data-state]').innerText(), /aceptada/);
+    await p.locator('[data-privacy] [data-measure=no]').click(); assert.match(await p.locator('[data-state]').innerText(), /rechazada/); assert.deepEqual(await p.evaluate(() => [typeof window.pm, window['ga-disable-G-B2K4V624GN'], document.cookie]), ['undefined', true, '']);
+    await p.locator('[data-wipe]').click(); assert.doesNotMatch(await p.evaluate(() => JSON.stringify({ ...localStorage })), new RegExp(`Persona|secreto|${ref}`));
+  }],
+  ['datos opcionales: se borran del navegador sin perder la lista', async () => {
+    const p = await open('/catalogo/'); await p.locator('[data-summary] button').click(); await p.locator('.list-btn').click(); await p.locator('#quote-drawer summary').click(); await p.locator('#quote-drawer [name=name]').fill('Persona Ejemplo'); await p.locator('#quote-drawer [data-forget]').click();
+    assert.equal(await p.locator('#quote-drawer [name=name]').inputValue(), ''); assert.doesNotMatch(await p.evaluate(() => JSON.stringify({ ...localStorage })), /Ejemplo/); assert.equal(await p.locator('#quote-drawer .q-line').count(), 1);
+  }],
+  ['celular: el aviso de medición no tapa la barra del configurador', async () => {
+    const p = await open('/catalogo/', { width: 390, height: 844 }, { hasTouch: true, isMobile: true }); await p.evaluate(() => document.querySelector('.sizes').scrollIntoView({ block: 'center' })); await p.waitForTimeout(600);
+    const [c, b] = await Promise.all(['[data-consent]', '[data-bar]'].map((s) => p.locator(s).boundingBox())); assert.ok(c.y + c.height <= b.y, `${c.y + c.height} > ${b.y}`); await p.locator('[data-add]').tap(); assert.equal(await p.locator('[data-quote-count]').innerText(), '1');
   }],
   ['cotización de empresa por correo y dirección antigua', async () => {
     const p = await open('/cotizacion/'); const u = new URL(await p.locator('[data-where=cotizacion-empresa]').getAttribute('href')); assert.equal(u.protocol + u.pathname, 'mailto:polymarts.mty@gmail.com'); for (const f of ['Empresa:', 'Número de piezas', 'Fecha', 'factura']) assert.ok(u.searchParams.get('body').includes(f), f);
@@ -173,12 +200,12 @@ const all = [
     for (const [path, h] of Object.entries(html)) {
       for (const [, href] of h.matchAll(/href="(\/[^"]*)"/g)) { const [file, hash] = href.replace(/\?[^#]*/, '').split('#'); const target = file.endsWith('/') ? `${file}index.html` : file; assert.ok(existsSync('dist' + target), `${path} → ${href}`); if (hash) assert.ok(html[file].includes(`id="${hash}"`), `${path} → ${href}`); }
       titles.add(h.match(/<title>(.*?)</)[1]); descs.add(h.match(/name="description" content="(.*?)"/)[1]);
-      assert.ok(h.includes(`rel="canonical" href="https://polymarts.com${path}"`), path);
+      if (path !== '/aviso-de-privacidad/') assert.ok(h.includes(`rel="canonical" href="https://polymarts.com${path}"`), path);
       JSON.parse(h.match(/ld\+json">(.*?)<\/script>/s)[1]);
     }
     assert.equal(titles.size, pages.length); assert.equal(descs.size, pages.length); assert.ok(existsSync('dist/og/polymart.jpg') && existsSync('dist/CNAME'));
     const text = readdirSync('dist', { recursive: true }).filter((f) => /\.(html|js|css|xml|txt)$/.test(f)).map((f) => readFileSync(`dist/${f}`, 'utf8')).join('\n');
-    assert.doesNotMatch(text, /\bRFC\b|BANCO|CLABE|DATO-RETIRADO|DATO-RETIRADO|DATO-RETIRADO|DATO-RETIRADO|fabrica(mos)?\b/i);
+    assert.doesNotMatch(text, /\bRFC\b|\bCURP\b|\bCLABE\b|\b[A-ZÑ&]{4}\d{6}[A-Z0-9]{3}\b|(?<![\d.])\d{4}([ -]?)\d{4}\1\d{4}\1\d{4}\b|fabrica(mos)?\b/);
   }],
 ];
 const only = process.argv[2];
