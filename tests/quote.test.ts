@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { COLORS, PACKAGES, SIZES, minBoxes, mxn } from '../src/lib/catalog.ts';
+import * as q from '../src/lib/quote.ts';
+
+const line = (size: any, color: any, boxes: number, custom?: string): q.Line => ({ size, color, boxes, ...(custom && { custom }) });
+
+test('piezas por caja: 24, 24 y 12', () => {
+  assert.deepEqual(SIZES.map((s) => q.linePieces(line(s.id, 'rojo', 3))), [72, 72, 36]);
+});
+
+test('el precio por caja coincide con todos los paquetes publicados', () => {
+  for (const p of PACKAGES) assert.equal(q.totals(q.packageLines(p, 'azul')).estimate, p.price, p.name);
+});
+
+test('el precio por pieza del catálogo corresponde al de la caja', () => {
+  for (const s of SIZES) assert.equal((s.boxPrice / s.piecesPerBox).toFixed(2), s.piecePrice.slice(1));
+});
+
+test('color especial: mínimo de 504 piezas y sin precio', () => {
+  assert.deepEqual(SIZES.map((s) => minBoxes(s.id, 'especial')), [21, 21, 42]);
+  for (const s of SIZES) {
+    const l = q.normalizeLine(line(s.id, 'especial', 1, 'verde'))!;
+    assert.equal(q.linePieces(l), 504);
+    assert.equal(q.lineEstimate(l), null);
+  }
+});
+
+test('configuraciones iguales se suman; distintas no', () => {
+  let l = q.addLines([], [line('mediana', 'azul', 2)]);
+  l = q.addLines(l, [line('mediana', 'azul', 3), line('mediana', 'rojo', 1)]);
+  assert.deepEqual(l.map((x) => x.boxes), [5, 1]);
+  l = q.updateLine(l, q.lineKey(l[1]), { color: 'azul' });
+  assert.deepEqual(l, [line('mediana', 'azul', 6)]);
+  assert.deepEqual(q.removeLine(l, q.lineKey(l[0])), []);
+});
+
+test('cantidades fuera de rango se corrigen', () => {
+  for (const [v, want] of [[0, 1], [-4, 1], ['abc', 1], ['', 1], [2.9, 2], [5000, 999], [NaN, 1]] as const)
+    assert.equal(q.clampBoxes(v, 'chica', 'rojo'), want);
+});
+
+test('datos guardados corruptos no rompen la lista', () => {
+  for (const bad of [null, 'x', {}, [null, 1, { size: 'xl', color: 'rojo' }, { size: 'chica', color: 'verde' }]])
+    assert.deepEqual(q.normalizeLines(bad), []);
+});
+
+test('mensaje de WhatsApp completo', () => {
+  const m = q.quoteMessage([line('mediana', 'azul', 3), line('grande', 'especial', 42, 'Verde bosque')], { name: ' Ana  López ', notes: 'Entrega\nen Apodaca' });
+  for (const part of ['1. Charola mediana · Azul', '12 × 16” (30 × 41 cm)', '3 cajas de 24 = 72 piezas', 'Referencia: $5,220 MXN',
+    '2. Charola grande · Color especial: Verde bosque', '42 cajas de 12 = 504 piezas', 'sujeto a confirmación',
+    'Total: 45 cajas, 576 piezas', '(sin colores especiales): $5,220 MXN', 'Nombre: Ana López', 'Notas: Entrega en Apodaca'])
+    assert.ok(m.includes(part), part);
+  assert.ok(!m.includes('Empresa'));
+});
+
+test('singular y formato', () => {
+  assert.ok(q.quoteMessage([line('chica', 'rojo', 1)]).includes('Total: 1 caja, 24 piezas'));
+  assert.equal(mxn(26100), '$26,100 MXN');
+  assert.equal(COLORS.length, 7);
+});
