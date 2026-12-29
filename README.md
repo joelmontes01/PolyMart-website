@@ -68,7 +68,7 @@ Enlaces directos: `/catalogo/?tamano=mediana&color=azul&cajas=3`. Tamaños: `chi
 
 **Privacidad:** el nombre y el domicilio del aviso son secretos de GitHub, nunca texto del repositorio: [docs/AVISO-PRIVACIDAD.md](docs/AVISO-PRIVACIDAD.md). Un dato nuevo para Analytics debe agregarse a `src/lib/analytics.ts`; lo demás se descarta.
 
-El dominio está en `public/CNAME`. Para volver atrás, revierte el commit de integración en `main`; la landing original está en el historial (`1623535`).
+El dominio está en `public/CNAME`. Para volver atrás, revierte el commit de integración en `main`; la landing original está en el historial (`3a47e17`).
 
 ## Pendientes
 

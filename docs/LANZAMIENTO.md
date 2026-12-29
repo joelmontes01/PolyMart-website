@@ -14,7 +14,7 @@ Integrar la rama a `main` **no publica**: solo corre las pruebas. El sitio sale 
 
 Para repetir la revisión: `node scripts/verify-live.mjs`.
 
-**Volver atrás:** si ya publicaste con este proceso, revierte el cambio en `main` y vuelve a ejecutarlo. Para regresar al sitio original (`1623535`), revierte la integración completa y cambia Pages a **Deploy from a branch → main**.
+**Volver atrás:** si ya publicaste con este proceso, revierte el cambio en `main` y vuelve a ejecutarlo. Para regresar al sitio original (`3a47e17`), revierte la integración completa y cambia Pages a **Deploy from a branch → main**.
 
 ## 2. Revisar el mismo día
 
