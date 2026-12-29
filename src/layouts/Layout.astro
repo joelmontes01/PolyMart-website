@@ -34,7 +34,7 @@ const { crumbs } = Astro.props;
 </html>
 <style>
   main:focus { outline: none; }
-  .crumbs { padding-top: 1.25rem; color: var(--ink-2); } .crumbs ol { display: flex; flex-wrap: wrap; } .crumbs li + li::before { content: '/'; margin-inline: .5rem; opacity: .5; } .crumbs a { display: inline-block; padding: .2rem 0; }
+  .crumbs { padding-top: 1.25rem; color: var(--ink-2); } .crumbs ol { display: flex; align-items: baseline; flex-wrap: wrap; } .crumbs li + li::before { content: '/'; margin-inline: .5rem; opacity: .5; } .crumbs a { display: inline-block; padding: .2rem 0; }
   .toast { position: fixed; z-index: 60; left: 50%; bottom: calc(5.6rem + env(safe-area-inset-bottom)); width: max-content; max-width: min(92vw, 34rem); display: flex; align-items: center; gap: 1rem; padding: .8rem 1.1rem; border-radius: var(--r); background: var(--ink); color: #fff; box-shadow: 0 12px 34px rgb(0 0 0 / .3); transform: translate(-50%, 30px); opacity: 0; visibility: hidden; transition: .3s var(--ease); }
   .toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
   .toast button { flex: none; min-height: 36px; border: 0; background: transparent; color: var(--sky); font-weight: 700; text-decoration: underline; }

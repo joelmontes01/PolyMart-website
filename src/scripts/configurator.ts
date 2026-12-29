@@ -146,12 +146,12 @@ function init(root: HTMLElement) {
   load(p.get('tamano'), p.get('color'), p.get('cajas'));
   render();
 
-  // La barra inferior solo aparece mientras el resumen no está a la vista.
-  const bar = $('[data-bar]');
+  // La barra inferior solo aparece mientras el botón de agregar no está a la vista.
+  const bar = $('[data-bar]'), submit = $('[data-summary] button');
   const seen = new Map<Element, boolean>();
   const io = new IntersectionObserver((entries) => {
     entries.forEach((x) => seen.set(x.target, x.isIntersecting));
-    bar.classList.toggle('show', !!seen.get(form) && !seen.get($('[data-summary]')));
+    bar.classList.toggle('show', !!seen.get(form) && !seen.get(submit));
   });
-  io.observe(form); io.observe($('[data-summary]'));
+  io.observe(form); io.observe(submit);
 }

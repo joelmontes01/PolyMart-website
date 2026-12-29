@@ -8,6 +8,8 @@ const PX_PER_INCH = 31, CX = 400;
 const BASE = { w: 16 * PX_PER_INCH, h: 12 * PX_PER_INCH };
 const FLOOR = 692, COLS = 8, MAX_DRAWN = 24, BOX = { w: 74, h: 42, d: 11, gap: 7 };
 const LAYER = 5;
+/** Con pocas cajas se dibujan más grandes para que no se pierdan en la escena. */
+const boxScale = (n: number) => (n <= 3 ? 1.7 : n <= 5 ? 1.4 : 1);
 
 const el = (name: string, attrs: Record<string, string | number>, parent?: Element) => {
   const node = document.createElementNS(NS, name);
@@ -42,7 +44,7 @@ export class Scene {
 
     // La charola ocupa, centrada, el espacio que dejan libre las cajas.
     const rows = Math.ceil(Math.min(next.boxes, MAX_DRAWN) / COLS);
-    const boxTop = FLOOR - rows * BOX.h - BOX.d;
+    const boxTop = FLOOR - (rows * BOX.h + BOX.d) * boxScale(next.boxes);
     const CY = Math.max(16 + h / 2, (boxTop - layers * LAYER - 42) / 2);
     this.q('tray').style.transform = `translate(${CX}px, ${CY}px) scale(${w / BASE.w}, ${h / BASE.h})`;
     if (!prev || prev.color !== next.color) this.swap(special ? 'blanco' : next.color);
@@ -76,7 +78,7 @@ export class Scene {
   private async swap(color: string) {
     const token = ++this.token, src = this.images[color];
     const layers = [this.q<SVGImageElement>('img0'), this.q<SVGImageElement>('img1')];
-    if (layers[this.front].getAttribute('href') === src) return;
+    if (layers[this.front].getAttribute('href') === src) { this.svg.dataset.shown = color; return; }
     try { const im = new Image(); im.src = src; await im.decode(); } catch { /* se muestra al terminar de cargar */ }
     if (token !== this.token) return;
     const back = layers[1 - this.front];
@@ -99,7 +101,7 @@ export class Scene {
 
   /** Mantiene legibles los textos aunque la escena se reduzca en celulares. */
   private fitText() {
-    const scale = this.svg.clientWidth / 800 || 1;
+    const scale = Math.min(this.svg.clientWidth / 800, this.svg.clientHeight / 730) || 1;
     const size = Math.min(34, Math.max(19, 13 / scale));
     const w = this.q('dim-w'), h = this.q('dim-h');
     const set = (g: SVGElement, attrs: Record<string, string | number>) =>
@@ -113,6 +115,8 @@ export class Scene {
   private boxes(next: SceneState, prev?: SceneState) {
     const g = this.q('boxes'), shown = Math.min(next.boxes, MAX_DRAWN), had = prev ? Math.min(prev.boxes, MAX_DRAWN) : shown;
     const tone = next.color === 'especial' ? '#EDEAE2' : this.hex[next.color];
+    const k = boxScale(next.boxes);
+    g.setAttribute('transform', `translate(${CX} ${FLOOR}) scale(${k}) translate(${-CX} ${-FLOOR})`);
     g.replaceChildren();
     for (let i = 0; i < shown; i++) {
       const row = Math.floor(i / COLS), inRow = Math.min(COLS, shown - row * COLS), col = i % COLS;

@@ -10,6 +10,7 @@ import { COLORS, SIZES, cmLabel, inchesLabel, mxn } from '../../lib/catalog';
 <Layout title="Charolas de plástico: medidas, colores y precios" description="Charolas de plástico antideslizantes y apilables de 10 × 14, 12 × 16 y 14 × 18 pulgadas, en siete colores. Medidas, piezas por caja y precios de referencia." crumbs={[['Inicio', '/'], ['Productos']]}>
   <section class="wrap">
     <div class="page-head"><h1>Charolas para el trabajo diario</h1><p class="lead">Antideslizantes, resistentes, apilables, fáciles de limpiar y ligeras.</p></div>
+    <h2 class="sr">Tamaños</h2>
     <SizeScale />
   </section>
   <section class="section wrap" id="colores">
@@ -30,7 +31,7 @@ import { COLORS, SIZES, cmLabel, inchesLabel, mxn } from '../../lib/catalog';
 <style>
   .colors { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem 1.1rem; } .colors a { display: grid; gap: .8rem; text-decoration: none; } .colors a :global(img) { filter: drop-shadow(0 12px 11px rgb(16 24 30 / .22)); transition: transform .5s var(--ease); } .colors a:hover :global(img) { transform: translateY(-7px) rotate(-1.4deg); } .colors a:hover strong { text-decoration: underline; }
   .special { grid-column: 1 / -1; } .special a { height: 100%; align-content: center; padding: 1.5rem; border-radius: var(--r-lg); border: 2px dashed #8b8f8c; } .special strong { font-size: 1.25rem; }
-  .tex { display: grid; } .tex > :global(img) { width: 100%; height: 100%; max-height: 720px; object-fit: cover; } .tex > div { padding: clamp(2.5rem, 6vw, 6rem) var(--pad); display: grid; gap: 2rem; align-content: center; } dl div { padding: .8rem 0; border-top: 1px solid rgb(255 255 255 / .2); } dt { font-weight: 680; font-size: 1.1rem; }
+  .tex { display: grid; } .tex > :global(img) { width: 100%; height: 100%; max-height: 420px; object-fit: cover; } .tex > div { padding: clamp(2.5rem, 6vw, 6rem) var(--pad); display: grid; gap: 2rem; align-content: center; } dl div { padding: .8rem 0; border-top: 1px solid rgb(255 255 255 / .2); } dt { font-weight: 680; font-size: 1.1rem; }
   .scroll { overflow-x: auto; } table { width: 100%; min-width: 680px; border-collapse: collapse; text-align: left; } th, td { padding: .95rem 1rem .95rem 0; border-bottom: 1px solid var(--line); } thead th { font-weight: 560; color: var(--ink-2); border-color: var(--ink); } tbody th { font-size: 1.15rem; } .note { margin-top: 1.2rem; }
-  @media (min-width: 900px) { .colors { grid-template-columns: repeat(4, 1fr); gap: 2.5rem 1.8rem; } .special { grid-column: auto; } .tex { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 900px) { .colors { grid-template-columns: repeat(4, 1fr); gap: 2.5rem 1.8rem; } .special { grid-column: auto; } .tex { grid-template-columns: 1fr 1fr; } .tex > :global(img) { max-height: none; min-height: 0; contain: size; } }
 </style>

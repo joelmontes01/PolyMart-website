@@ -30,7 +30,7 @@ const first = F.restaurantes;
   .view { position: sticky; top: var(--header); z-index: 2; height: 44svh; margin-inline: calc(var(--pad) * -1); background: var(--deep); display: grid; place-items: center; overflow: hidden; }
   .board { position: relative; height: 94%; aspect-ratio: 1; }
   img { position: absolute; left: calc(var(--x, 50) * 1%); top: calc(var(--y, 50) * 1%); width: calc(var(--w, 30) * 1%); height: auto; transform: translate(-50%, -50%) rotate(var(--r, 0deg)); filter: drop-shadow(0 7px 8px rgb(0 0 0 / .42)); transition: left .9s var(--ease), top .9s var(--ease), width .9s var(--ease), transform .9s var(--ease), opacity .4s; transition-delay: calc(var(--n, 0) * 22ms); }
-  li { min-height: 44svh; display: grid; align-content: center; justify-items: start; gap: .8rem; padding-block: 2rem; opacity: .45; transition: opacity .4s; } li.on, :global(html:not(.js)) li { opacity: 1; }
+  li { min-height: 44svh; display: grid; align-content: center; justify-items: start; gap: .8rem; padding-block: 2rem; } h3 { transition: color .4s; } :global(.js) li:not(.on) h3 { color: #5f686e; }
   h3 { font-size: clamp(1.8rem, 4vw, 3.3rem); line-height: 1.03; letter-spacing: -.025em; }
   @media (min-width: 900px) {
     .story { grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 6vw, 7rem); }
