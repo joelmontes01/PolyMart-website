@@ -14,7 +14,15 @@ test('el precio por caja coincide con todos los paquetes publicados', () => {
 });
 
 test('el precio por pieza del catálogo corresponde al de la caja', () => {
-  for (const s of SIZES) assert.equal((s.boxPrice / s.piecesPerBox).toFixed(2), s.piecePrice.slice(1));
+  for (const s of SIZES) assert.ok(Math.abs(s.boxPrice / s.piecesPerBox - Number(s.piecePrice.replace('~$', ''))) < 0.01, s.id);
+});
+
+test('datos oficiales del Catálogo 2026', () => {
+  assert.deepEqual(SIZES.map((s) => [s.name, s.inches, s.cm, s.piecesPerBox, s.piecePrice]), [
+    ['Chica', [10, 14], [25, 35.5], 24, '~$58'], ['Mediana', [12, 16], [30, 41], 24, '~$72.50'], ['Grande', [14, 18], [35.5, 46], 12, '~$91.83']]);
+  assert.deepEqual(PACKAGES.map((p) => [p.name, p.price]), [
+    ['Base Chico', 1392], ['Base Mediano', 1740], ['Base Grande', 1102], ['Operación Mixto', 3132], ['Rotación Alfa', 4582],
+    ['Premium Operación Total', 4234], ['Premium Operación Extendida', 7366], ['Comedor Industrial', 26100]]);
 });
 
 test('color especial: mínimo de 504 piezas y sin precio', () => {

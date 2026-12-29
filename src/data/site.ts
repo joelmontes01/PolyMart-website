@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 
 /** Contacto y textos generales. Precios, medidas y paquetes: src/lib/catalog.ts */
 export const CONTACT = {
@@ -16,7 +16,9 @@ export const waLink = (text = 'Hola, PolyMart. Me interesa cotizar charolas para
 
 const PDF = 'catalogo/PolyMart-Catalogo-Charolas-2026.pdf';
 /** Los botones de descarga aparecen solos cuando el archivo existe en public/catalogo/. */
-export const CATALOG_PDF = existsSync(`public/${PDF}`) ? `/${PDF}` : null;
+export const CATALOG_PDF = existsSync(`public/${PDF}`)
+  ? { href: `/${PDF}`, size: `${(statSync(`public/${PDF}`).size / 1e6).toFixed(1)} MB` }
+  : null;
 
 export const NAV = [
   { href: '/catalogo/', label: 'Catálogo interactivo' },
@@ -31,18 +33,20 @@ export const NAV_MORE = [
   { href: '/cotizacion/', label: 'Cotización' },
 ];
 
-export const PRICE_NOTE = 'Precios de referencia con IVA incluido. El precio final depende de cotización, disponibilidad, volumen y configuración del pedido.';
+export const PRICE_NOTE = 'Precios de referencia con IVA incluido. Venta sujeta a cantidad mínima por tamaño. El precio final depende de cotización, disponibilidad, volumen y configuración del pedido.';
 export const COLOR_NOTE = 'Disponibilidad de colores sujeta a inventario.';
 export const SPECIAL_NOTE = 'Colores especiales bajo pedido a partir de 504 piezas, sujetos a confirmación y condiciones comerciales vigentes.';
 
 export const FEATURES = [
-  { title: 'Antideslizante', text: 'Mayor estabilidad al transportar alimentos y bebidas.' },
+  { title: 'Antiderrapante', text: 'Mayor estabilidad al transportar alimentos y bebidas.' },
   { title: 'Resistente', text: 'Para el ritmo de operaciones comerciales.' },
   { title: 'Apilable', text: 'Facilita el almacenamiento y la organización.' },
   { title: 'Fácil de limpiar', text: 'Para una operación práctica y continua.' },
   { title: 'Ligera', text: 'Fácil manejo durante el servicio.' },
+  { title: 'Uso continuo', text: 'Acompaña el ritmo diario de restaurantes, cafeterías y comedores.' },
 ];
 
+/** `pkg` es la sugerencia del sitio para empezar; esa relación no viene del catálogo. */
 export const APPLICATIONS = [
   { id: 'restaurantes', name: 'Restaurantes', text: 'Servicio continuo y presentación profesional.', pkg: 'operacion-mixto' },
   { id: 'cafeterias', name: 'Cafeterías', text: 'Agilidad en servicio y fácil manejo.', pkg: 'base-chico' },

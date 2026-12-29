@@ -17,15 +17,15 @@ export interface TraySize {
   piecesPerBox: number;
   /** Precio público de referencia por caja, MXN con IVA (paquetes Base). */
   boxPrice: number;
-  /** Precio público de referencia por pieza, tal como aparece en el catálogo. */
+  /** Precio público aproximado por pieza, tal como aparece en el catálogo. */
   piecePrice: string;
   ideal: string;
 }
 
 export const SIZES: TraySize[] = [
-  { id: 'chica', name: 'Chica', inches: [10, 14], cm: [25, 35.5], piecesPerBox: 24, boxPrice: 1392, piecePrice: '$58.00', ideal: 'Reposición básica y operaciones compactas.' },
-  { id: 'mediana', name: 'Mediana', inches: [12, 16], cm: [30, 41], piecesPerBox: 24, boxPrice: 1740, piecePrice: '$72.50', ideal: 'Uso diario y operaciones de servicio continuo.' },
-  { id: 'grande', name: 'Grande', inches: [14, 18], cm: [35.5, 46], piecesPerBox: 12, boxPrice: 1102, piecePrice: '$91.83', ideal: 'Operaciones que requieren mayor superficie de servicio.' },
+  { id: 'chica', name: 'Chica', inches: [10, 14], cm: [25, 35.5], piecesPerBox: 24, boxPrice: 1392, piecePrice: '~$58', ideal: 'Reposición básica y operaciones compactas.' },
+  { id: 'mediana', name: 'Mediana', inches: [12, 16], cm: [30, 41], piecesPerBox: 24, boxPrice: 1740, piecePrice: '~$72.50', ideal: 'Uso diario y operaciones de servicio continuo.' },
+  { id: 'grande', name: 'Grande', inches: [14, 18], cm: [35.5, 46], piecesPerBox: 12, boxPrice: 1102, piecePrice: '~$91.83', ideal: 'Operaciones que requieren mayor superficie de servicio.' },
 ];
 
 export const COLORS = [
@@ -61,9 +61,9 @@ export const PACKAGES: Package[] = [
   { id: 'base-grande', name: 'Base Grande', group: 'Paquetes base', boxes: { grande: 1 }, colors: '1 color', price: 1102, ideal: 'Operaciones que requieren mayor superficie de servicio.' },
   { id: 'operacion-mixto', name: 'Operación Mixto', group: 'Soluciones de operación', boxes: { chica: 1, mediana: 1 }, colors: '1 color', price: 3132, ideal: 'Negocios con menú variado que utilizan distintos tamaños durante la operación diaria.' },
   { id: 'rotacion-alfa', name: 'Rotación Alfa', group: 'Soluciones de operación', boxes: { mediana: 2, grande: 1 }, colors: '1 color', price: 4582, ideal: 'Mayor disponibilidad durante horas de alta rotación.' },
-  { id: 'operacion-total', name: 'Operación Total', group: 'Mayor escala', boxes: { chica: 1, mediana: 1, grande: 1 }, colors: 'Hasta 2 colores', price: 4234, ideal: 'Restaurantes grandes, nuevas aperturas, eventos y operaciones que requieren los tres tamaños.' },
-  { id: 'operacion-extendida', name: 'Operación Extendida', group: 'Mayor escala', boxes: { chica: 2, mediana: 2, grande: 1 }, colors: 'Hasta 2 colores', price: 7366, ideal: 'Operaciones con alta rotación y continuidad durante periodos de alta demanda.' },
-  { id: 'comedor-industrial', name: 'Comedor Industrial', group: 'Mayor escala', boxes: { mediana: 15 }, colors: '1 color', price: 26100, ideal: 'Operaciones continuas de alto volumen. Reduce reposiciones frecuentes y facilita el control en turnos largos.' },
+  { id: 'operacion-total', name: 'Premium Operación Total', group: 'Mayor escala', boxes: { chica: 1, mediana: 1, grande: 1 }, colors: 'Hasta 2 colores', price: 4234, ideal: 'Restaurantes grandes, nuevas aperturas, eventos y operaciones que requieren los tres tamaños.' },
+  { id: 'operacion-extendida', name: 'Premium Operación Extendida', group: 'Mayor escala', boxes: { chica: 2, mediana: 2, grande: 1 }, colors: 'Hasta 2 colores', price: 7366, ideal: 'Operaciones con alta rotación y continuidad durante periodos de alta demanda.' },
+  { id: 'comedor-industrial', name: 'Comedor Industrial', group: 'Mayor escala', boxes: { mediana: 15 }, colors: '1 color', price: 26100, ideal: 'Operaciones continuas de alto volumen. Reduce reposiciones, facilita control y estandarización, y rinde en turnos largos.' },
 ];
 
 export const sizeById = (id: SizeId): TraySize => SIZES.find((s) => s.id === id)!;

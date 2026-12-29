@@ -1,14 +1,16 @@
 ---
+import { Image } from 'astro:assets';
 import Closing from '../../components/Closing.astro';
 import { APPLICATIONS } from '../../data/site';
-import { trayUrls } from '../../data/media';
+import { PHOTOS, trayUrls } from '../../data/media';
 import Layout from '../../layouts/Layout.astro';
 import { PACKAGES, SIZES, mxn, plural } from '../../lib/catalog';
 const t = await trayUrls(480);
 const palette = ['cafe', 'beige', 'rojo', 'azul', 'blanco', 'gris'] as const;
 ---
 <Layout title="Charolas por tipo de operación" description="Charolas para restaurantes, cafeterías, food courts, comedores industriales, hospitales, universidades, catering y eventos, con una configuración de referencia para cada caso." crumbs={[['Inicio', '/'], ['Soluciones']]}>
-  <section class="wrap page-head"><h1>Una configuración para cada operación</h1><p class="lead">Un punto de partida del catálogo para cada tipo de servicio. Ajusta tamaños, colores y cantidades en tu lista.</p></section>
+  <section class="wrap page-head"><h1>Una configuración para cada operación</h1><p class="lead">Nuestra sugerencia para empezar en cada tipo de servicio. Parte de un paquete oficial y ajusta tamaños, colores y cantidades en tu lista.</p></section>
+  <Image class="band" src={PHOTOS.barraCafe} alt="Charola café con un plato de ensalada en una barra de servicio" widths={[640, 1100, 1654]} sizes="100vw" quality={78} loading="eager" />
   <div class="wrap list">
     {APPLICATIONS.map((a, i) => {
       const p = PACKAGES.find((x) => x.id === a.pkg)!;
@@ -16,7 +18,7 @@ const palette = ['cafe', 'beige', 'rojo', 'azul', 'blanco', 'gris'] as const;
       return <article id={a.id}>
         <div class="pic" aria-hidden="true">{parts.map((s, j) => <img src={t[palette[i]]} alt="" loading="lazy" width={s.inches[1] * 20} height={s.inches[0] * 20} style={`width:${s.inches[1] / 18 * 58}%;--j:${j - (parts.length - 1) / 2}`} />)}</div>
         <div class="txt"><h2>{a.name}</h2><p class="lead">{a.text}</p>
-          <div class="ref"><p class="small muted">Para empezar</p><h3>{p.name}</h3><p class="nums">{parts.map((s) => plural(p.boxes[s.id]! * s.piecesPerBox, s.name.toLowerCase(), `${s.name.toLowerCase()}s`)).join(', ')}. {mxn(p.price)}, IVA incluido, de referencia.</p><a class="link" href={`/soluciones/paquetes/#${p.id}`}>Ver paquete {p.name}</a></div></div>
+          <div class="ref"><p class="small muted">Sugerencia para empezar</p><h3>Paquete {p.name}</h3><p class="nums">{parts.map((s) => plural(p.boxes[s.id]! * s.piecesPerBox, s.name.toLowerCase(), `${s.name.toLowerCase()}s`)).join(', ')}. {mxn(p.price)}, IVA incluido, de referencia.</p><a class="link" href={`/soluciones/paquetes/#${p.id}`}>Ver este paquete<span class="sr">: {p.name}</span></a></div></div>
       </article>;
     })}
   </div>
@@ -24,6 +26,7 @@ const palette = ['cafe', 'beige', 'rojo', 'azul', 'blanco', 'gris'] as const;
   <Closing title="¿Tu operación combina varias?" text="Dinos cuántas personas atiendes, qué tamaños usas y cada cuánto repones. Te ayudamos a definir la configuración." where="soluciones" />
 </Layout>
 <style>
+  .band { width: 100%; height: clamp(260px, 42vw, 620px); object-fit: cover; object-position: 50% 52%; margin-bottom: clamp(3rem, 6vw, 6rem); }
   .list { display: grid; gap: clamp(3rem, 6vw, 6rem); } article { display: grid; gap: 1.6rem; scroll-margin-top: 6rem; }
   .pic { position: relative; height: clamp(250px, 34vw, 430px); display: grid; place-items: center; background: var(--sand-2); border-radius: var(--r-lg); overflow: hidden; } .pic img { grid-area: 1/1; height: auto; max-width: 62%; transform: translate(calc(var(--j) * 34%), calc(var(--j) * 14%)) rotate(calc(var(--j) * 7deg - 5deg)); filter: drop-shadow(0 14px 14px rgb(16 24 30 / .28)); }
   .txt { display: grid; gap: .9rem; align-content: center; } .ref { display: grid; gap: .25rem; border-top: 1.5px solid var(--ink); padding-top: 1rem; margin-top: .6rem; justify-items: start; }

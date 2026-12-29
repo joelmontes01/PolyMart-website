@@ -45,6 +45,11 @@ const featured = PACKAGES.filter((p) => ['operacion-mixto', 'operacion-total', '
     <p class="small muted note">Imágenes ilustrativas a partir de la charola mediana, ajustadas a la proporción de cada medida. {PRICE_NOTE}</p>
   </section>
 
+  <section class="on-dark cycle">
+    <Image src={PHOTOS.servicioRojo} alt="Charola roja con ensalada, bebida y cubiertos en una barra de servicio" widths={[640, 1100, 1653]} sizes="100vw" quality={78} />
+    <div class="wrap"><h2>Transportar, servir, apilar, limpiar. Repetir.</h2></div>
+  </section>
+
   <section class="apps">
     <div class="wrap"><div class="head"><h2>Una charola, seis formas de operar</h2></div><AppsStory /></div>
   </section>
@@ -68,9 +73,11 @@ const featured = PACKAGES.filter((p) => ['operacion-mixto', 'operacion-total', '
   .texture { position: relative; isolation: isolate; padding-block: clamp(6rem, 14vw, 13rem) clamp(3rem, 6vw, 5rem); overflow: hidden; } .texture > :global(img) { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
   .texture::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgb(14 8 6 / .93) 18%, rgb(14 8 6 / .62) 60%, rgb(14 8 6 / .22)); }
   .texture h2 { font-size: var(--h1); max-width: 13ch; } .texture ul { display: grid; gap: 1.4rem 2rem; margin-top: clamp(2.5rem, 6vw, 5rem); } .texture li { display: grid; gap: .3rem; align-content: start; } .texture li p { color: #eadfd9; }
+  .cycle { position: relative; isolation: isolate; display: grid; align-items: start; min-height: clamp(520px, 62vw, 860px); overflow: hidden; } .cycle > :global(img) { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; }
+  .cycle::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(8 16 22 / .86), rgb(8 16 22 / .5) 38%, transparent 66%); } .cycle .wrap { padding-block: clamp(2.5rem, 6vw, 5.5rem); } .cycle h2 { font-size: var(--h1); max-width: 14ch; }
   .note { margin-top: 2.5rem; max-width: 80ch; } .apps { background: var(--sand-2); padding-top: var(--section); }
   .grid { display: grid; gap: 1.1rem; } .packs { background: var(--sand); } .more { margin-top: 1.5rem; } .faqs { display: grid; gap: 2rem; }
   @media (min-width: 600px) { .texture ul { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 900px) { .texture ul { grid-template-columns: repeat(5, 1fr); } .grid { grid-template-columns: repeat(3, 1fr); } .faqs { grid-template-columns: 1fr 1.6fr; gap: 4rem; } }
+  @media (min-width: 900px) { .texture ul { grid-template-columns: repeat(3, 1fr); max-width: 62rem; } .grid { grid-template-columns: repeat(3, 1fr); } .faqs { grid-template-columns: 1fr 1.6fr; gap: 4rem; } }
   @media (min-width: 1000px) { .hero-in { grid-template: 1fr / 1.05fr 1fr; padding-block: 2rem; min-height: min(calc(100svh - var(--header)), 860px); } }
 </style>

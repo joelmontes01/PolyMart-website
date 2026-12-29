@@ -30,7 +30,13 @@ Todo `src/lib` y `src/data` termina en el navegador: no pongas costos, márgenes
 
 ### PDF del catálogo
 
-Guárdalo como `public/catalogo/PolyMart-Catalogo-Charolas-2026.pdf`. El botón de descarga aparece solo en el siguiente build. Hoy falta el archivo.
+`public/catalogo/PolyMart-Catalogo-Charolas-2026.pdf` es el archivo oficial, sin modificar, y la fuente de los datos comerciales. Para actualizarlo, reemplaza el archivo con el mismo nombre, corrige `src/lib/catalog.ts` si cambió algún dato y regenera la portada:
+
+```bash
+pdftoppm -r 130 -f 1 -l 1 -jpeg -singlefile public/catalogo/PolyMart-Catalogo-Charolas-2026.pdf src/assets/photos/catalogo-portada
+```
+
+Si el archivo no existe, los botones de descarga se ocultan solos. El número de páginas está escrito en `src/pages/catalogo/index.astro`.
 
 ### Fotos
 
@@ -50,7 +56,9 @@ Enlaces directos: `/catalogo/?tamano=mediana&color=azul&cajas=3`. Tamaños: `chi
 
 **HubSpot:** `/cotizacion/` ofrece el mismo formulario que usaba el sitio anterior y lo carga solo si la persona lo pide. Si no abre en 10 segundos, muestra WhatsApp y correo.
 
-**Google Analytics** (`G-B2K4V624GN`), solo en producción: `quote_start`, `product_view`, `add_to_quote`, `quote_submit`, `quote_success`, `whatsapp_click`, `email_click`, `phone_click`, `catalog_download`.
+**Google Analytics** (`G-B2K4V624GN`), solo en producción: `quote_start`, `product_view`, `add_to_quote`, `quote_submit`, `quote_success`, `whatsapp_click`, `email_click`, `phone_click`, `catalog_download`, `catalog_open`.
+
+**Contenido que no viene del Catálogo 2026:** entrega, formas de pago y factura por WhatsApp (sitio original), y el paquete sugerido para cada tipo de operación (`pkg` en `src/data/site.ts`, propuesta del sitio).
 
 ## Publicación
 
@@ -60,7 +68,6 @@ El dominio está en `public/CNAME`. Para volver atrás, revierte el commit de in
 
 ## Pendientes
 
-- Adjuntar el PDF del Catálogo 2026.
 - Probar HubSpot en vivo: no fue posible desde el entorno de desarrollo.
 - Aviso de privacidad: faltan los datos legales de PolyMart.
 - Fotos propias de los tamaños chica y grande; hoy se usa la mediana ajustada a cada medida y así se indica.

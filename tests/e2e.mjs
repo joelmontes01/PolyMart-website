@@ -10,7 +10,7 @@ import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 const load = () => { try { return createRequire(import.meta.url)('playwright'); } catch { return createRequire(execSync('npm root -g').toString().trim() + '/x.js')('playwright'); } };
 const { chromium } = load();
 // Servidor estático mínimo que se comporta como GitHub Pages (404.html incluido).
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2', xml: 'application/xml' };
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2', xml: 'application/xml', pdf: 'application/pdf' };
 const server = createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname), file = normalize(`dist${path}${path.endsWith('/') ? 'index.html' : ''}`);
   const ok = file.startsWith('dist') && existsSync(file) && statSync(file).isFile();
@@ -99,6 +99,11 @@ const all = [
     const m = u.searchParams.get('text'); for (const s of ['Charola grande · Beige / crema', '14 × 18” (35.5 × 46 cm)', '4 cajas de 12 = 48 piezas', '$4,408 MXN', 'Total: 4 cajas, 48 piezas', 'Nombre: Ana & Luis', 'Notas: ¿Entrega el lunes?']) assert.ok(m.includes(s), s);
     await p.locator('#quote-drawer [data-copy]').click(); await p.waitForFunction(() => document.querySelector('#toast span').textContent === 'Selección copiada'); assert.match(await p.evaluate(() => navigator.clipboard.readText()), /48 piezas/);
     assert.match(await p.locator('#quote-drawer [data-mail]').getAttribute('href'), /^mailto:polymarts\.mty@gmail\.com\?subject=/);
+  }],
+  ['PDF oficial: se descarga completo desde el catálogo y el pie', async () => {
+    const p = await open('/catalogo/'); const file = 'PolyMart-Catalogo-Charolas-2026.pdf';
+    for (const a of ['#pdf a[download]', 'footer a[download]']) { const [d] = await Promise.all([p.waitForEvent('download'), p.locator(a).click()]); assert.equal(d.suggestedFilename(), file); assert.ok(readFileSync(await d.path()).equals(readFileSync(`public/catalogo/${file}`))); }
+    const r = await p.request.get(`${URL_}/catalogo/${file}`); assert.equal(r.headers()['content-type'], 'application/pdf'); assert.equal((await r.body()).subarray(0, 5).toString(), '%PDF-');
   }],
   ['paquetes: agregan sus cajas en el color elegido', async () => {
     const p = await open('/soluciones/paquetes/'); assert.equal(await p.locator('[data-package]').count(), 8);

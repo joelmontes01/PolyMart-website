@@ -7,9 +7,11 @@ Salida:   src/assets/trays/<color>.png  (1200x900, fondo transparente)
 Uso: npm run photos     (requiere: pip install pillow numpy scipy)
 
 Qué hace: endereza la perspectiva, recorta la charola y quita fondo y sombra.
-Los tonos se conservan, salvo dos correcciones documentadas en ASSET_SOURCES.md:
+Los tonos se conservan, salvo tres correcciones documentadas en ASSET_SOURCES.md:
   - gris:   la foto de catálogo sale casi negra; se iguala al gris de
             originals/real-gris-frontal.jpg (foto real sin retoque).
+  - café:   sale rojizo; se lleva al café de las fotos en servicio
+            (originals/catalogo-*-cafe.jpg).
   - blanco: se corrige la exposición, porque sale gris medio.
 """
 import json, pathlib
@@ -78,7 +80,7 @@ def main():
         'rojo': (red, corners(color_mask(red)), None),
         'azul': (load('charola-mediana-azul.jpg'), q_blue, None),
         'negro': (load('charola-mediana-negro.jpg'), q_brown, None),
-        'cafe': (load('charola-mediana-cafe.jpg'), q_brown, None),
+        'cafe': (load('charola-mediana-cafe.jpg'), q_brown, (104, 53, 31)),
         'gris': (white, q_blue, gray),
         'blanco': (white, q_blue, (238, 238, 235)),
         'beige': (load('charola-mediana-beige.jpg'), q_blue, None),

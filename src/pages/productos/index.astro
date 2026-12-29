@@ -9,7 +9,7 @@ import { COLORS, SIZES, cmLabel, inchesLabel, mxn } from '../../lib/catalog';
 ---
 <Layout title="Charolas de plástico: medidas, colores y precios" description="Charolas de plástico antideslizantes y apilables de 10 × 14, 12 × 16 y 14 × 18 pulgadas, en siete colores. Medidas, piezas por caja y precios de referencia." crumbs={[['Inicio', '/'], ['Productos']]}>
   <section class="wrap">
-    <div class="page-head"><h1>Charolas para el trabajo diario</h1><p class="lead">Antideslizantes, resistentes, apilables, fáciles de limpiar y ligeras.</p></div>
+    <div class="page-head"><h1>Charolas para el trabajo diario</h1><p class="lead">Antiderrapantes, resistentes, apilables, fáciles de limpiar y ligeras, pensadas para uso continuo.</p></div>
     <h2 class="sr">Tamaños</h2>
     <SizeScale />
   </section>
@@ -22,9 +22,9 @@ import { COLORS, SIZES, cmLabel, inchesLabel, mxn } from '../../lib/catalog';
     <div><h2>Superficie que ayuda a que todo llegue en su lugar</h2><dl>{FEATURES.map((f) => <div><dt>{f.title}</dt><dd class="muted">{f.text}</dd></div>)}</dl></div></section>
   <section class="section wrap">
     <div class="head"><h2>Tabla comparativa</h2></div>
-    <div class="scroll" tabindex="0" role="region" aria-label="Tabla comparativa de tamaños"><table class="nums"><thead><tr><th scope="col">Tamaño</th><th scope="col">Pulgadas</th><th scope="col">Centímetros</th><th scope="col">Piezas por caja</th><th scope="col">Por pieza</th><th scope="col">Por caja</th></tr></thead>
+    <div class="scroll" tabindex="0" role="region" aria-label="Tabla comparativa de tamaños"><table class="nums"><thead><tr><th scope="col">Tamaño</th><th scope="col">Pulgadas</th><th scope="col">Centímetros</th><th scope="col">Piezas por caja</th><th scope="col">Por pieza (aprox.)</th><th scope="col">Por caja</th></tr></thead>
       <tbody>{SIZES.map((s) => <tr><th scope="row">{s.name}</th><td>{inchesLabel(s)}</td><td>{cmLabel(s)}</td><td>{s.piecesPerBox}</td><td>{s.piecePrice} MXN</td><td>{mxn(s.boxPrice)}</td></tr>)}</tbody></table></div>
-    <p class="small muted note">{PRICE_NOTE} Venta sujeta a cantidad mínima por tamaño. Las imágenes de los tamaños chica y grande son ilustrativas.</p>
+    <p class="small muted note">{PRICE_NOTE} Las imágenes de los tamaños chica y grande son ilustrativas.</p>
   </section>
   <Closing where="productos" />
 </Layout>

@@ -9,7 +9,7 @@ const groups = [...new Set(PACKAGES.map((p) => p.group))];
 <Layout title="Paquetes de charolas y precios de referencia" description="Ocho paquetes de charolas para reposición, operación diaria y comedor industrial, desde 12 hasta 360 piezas. Precios de referencia con IVA incluido." crumbs={[['Inicio', '/'], ['Soluciones', '/soluciones/'], ['Paquetes']]}>
   <section class="wrap page-head"><h1>Paquetes, de una caja a 360 piezas</h1><p class="lead">Elige un color y agrega el paquete a tu lista. Después puedes cambiar cajas y colores.</p></section>
   {groups.map((g) => <section class="wrap group"><h2>{g}</h2><div class="grid">{PACKAGES.filter((p) => p.group === g).map((pkg) => <PackageCard pkg={pkg} />)}</div></section>)}
-  <section class="wrap scale"><div><h2>Escalable</h2><p class="lead">Configura la combinación que necesita tu operación. Las piezas se surten por caja completa.</p><a class="btn" href="/catalogo/#configurador">Armar mi combinación</a></div>
+  <section class="wrap scale"><div><h2>Escalable PolyMart</h2><p class="lead">Configura la combinación que necesita tu operación. Las piezas se surten por caja completa.</p><a class="btn" href="/catalogo/#configurador">Armar mi combinación</a></div>
     <dl class="nums">{SIZES.map((s) => <div><dt>{s.name}s</dt><dd>Múltiplos de {s.piecesPerBox}</dd></div>)}</dl></section>
   <p class="wrap small muted note">{PRICE_NOTE}</p>
   <Closing title="¿Requieres cientos de piezas?" text="Preparamos cotizaciones especiales por volumen, desde reposición programada hasta comedores industriales." where="paquetes" />

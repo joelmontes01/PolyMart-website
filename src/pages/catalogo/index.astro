@@ -1,8 +1,11 @@
 ---
+import { Image } from 'astro:assets';
 import Closing from '../../components/Closing.astro';
 import Configurator from '../../components/Configurator.astro';
+import Icon from '../../components/Icon.astro';
 import PackageCard from '../../components/PackageCard.astro';
 import SizeScale from '../../components/SizeScale.astro';
+import { PHOTOS } from '../../data/media';
 import { CATALOG_PDF, PRICE_NOTE, SPECIAL_NOTE } from '../../data/site';
 import Layout from '../../layouts/Layout.astro';
 import { PACKAGES } from '../../lib/catalog';
@@ -18,10 +21,15 @@ import { PACKAGES } from '../../lib/catalog';
     <div class="head"><h2>Paquetes listos para agregar</h2><p class="lead">Cada paquete entra a tu lista como cajas que puedes ajustar una por una.</p></div>
     <div class="grid">{PACKAGES.filter((p) => p.group !== 'Paquetes base').map((pkg) => <PackageCard pkg={pkg} />)}</div>
   </div></section>
-  {CATALOG_PDF && <section class="section wrap pdf"><div><h2>Catálogo 2026 en PDF</h2><p class="lead">Tamaños, colores, aplicaciones y paquetes en un documento para compartir.</p></div><a class="btn" href={CATALOG_PDF} download data-track="catalog_download" data-where="catalogo">Descargar catálogo</a></section>}
+  {CATALOG_PDF && <section class="section wrap pdf" id="pdf">
+    <a class="cover" href={CATALOG_PDF.href} target="_blank" rel="noopener" data-track="catalog_open" data-where="catalogo-portada" aria-label="Abrir el Catálogo 2026 en PDF"><Image src={PHOTOS.portada} alt="Portada del Catálogo Comercial PolyMart 2026" widths={[320, 640]} sizes="(min-width: 800px) 320px, 60vw" /></a>
+    <div><h2>Llévate el catálogo 2026</h2><p class="lead">Tamaños, colores, aplicaciones y paquetes en un documento listo para compartir con tu equipo o con compras.</p>
+      <div class="row"><a class="btn" href={CATALOG_PDF.href} download data-track="catalog_download" data-where="catalogo"><Icon name="image" />Descargar PDF</a><a class="btn line" href={CATALOG_PDF.href} target="_blank" rel="noopener" data-track="catalog_open" data-where="catalogo">Abrir en el navegador</a></div>
+      <p class="small muted">13 páginas, {CATALOG_PDF.size}</p></div></section>}
   <Closing title="¿Necesitas otra combinación?" text="Cuéntanos tamaños, colores y cantidades, y preparamos una propuesta para tu operación." where="catalogo" />
 </Layout>
 <style>
   .note { margin-top: 2rem; max-width: 90ch; } .packs { background: var(--sand); } .grid { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); }
-  .pdf { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: space-between; align-items: end; } .pdf div { display: grid; gap: .8rem; }
+  .pdf { display: grid; gap: 2.5rem; align-items: center; } .pdf > div { display: grid; gap: 1.1rem; justify-items: start; } .cover { justify-self: start; width: min(60vw, 320px); border-radius: 6px; overflow: hidden; box-shadow: 14px 14px 0 var(--sand), 0 18px 34px rgb(16 24 30 / .22); transition: transform .5s var(--ease); } .cover:hover { transform: translateY(-6px); }
+  @media (min-width: 800px) { .pdf { grid-template-columns: 320px 1fr; gap: clamp(3rem, 7vw, 7rem); } }
 </style>

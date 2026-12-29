@@ -22,7 +22,7 @@ const first = F.restaurantes;
     {Array.from({ length: 12 }, (_, i) => { const t = first[i]; return <img src={t ? urls.cafe : urls.blanco} alt="" width="480" height="360" loading="lazy" style={t ? `--x:${t[0]};--y:${t[1]};--w:${t[2]};--r:${t[3]}deg` : 'opacity:0'} />; })}
   </div></div>
   <ol>
-    {APPLICATIONS.map((a) => <li data-step={a.id}><h3>{a.name}</h3><p class="lead">{a.text}</p><a class="link" href={`/soluciones/#${a.id}`}>Ver configuración<span class="sr"> para {a.name.toLowerCase()}</span></a></li>)}
+    {APPLICATIONS.map((a) => <li data-step={a.id}><h3>{a.name}</h3><p class="lead">{a.text}</p><a class="link" href={`/soluciones/#${a.id}`}>Ver sugerencia<span class="sr"> para {a.name.toLowerCase()}</span></a></li>)}
   </ol>
 </div>
 <style>
