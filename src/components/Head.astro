@@ -1,4 +1,5 @@
 ---
+import font from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import { getImage } from 'astro:assets';
 import icon from '../assets/brand/icon.png';
 import { TRAY_HEX } from '../data/media';
@@ -28,6 +29,8 @@ const vars = Object.entries(TRAY_HEX).map(([k, v]) => `--tray-${k}:${v}`).join('
 {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
 {VERIFICATION.google && <meta name="google-site-verification" content={VERIFICATION.google} />}
 {VERIFICATION.bing && <meta name="msvalidate.01" content={VERIFICATION.bing} />}
+{/* Evita que el texto salte cuando llega la tipografía. */}
+<link rel="preload" as="font" type="font/woff2" href={font} crossorigin />
 <link rel="icon" type="image/png" sizes="32x32" href={i32.src} />
 <link rel="apple-touch-icon" href={i180.src} />
 <meta property="og:type" content="website" /><meta property="og:locale" content="es_MX" /><meta property="og:site_name" content="PolyMart" />
