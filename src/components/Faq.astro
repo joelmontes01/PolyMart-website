@@ -1,0 +1,5 @@
+---
+import { FAQ } from '../data/site';
+interface Props { limit?: number }
+---
+<div class="faq">{FAQ.slice(0, Astro.props.limit).map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>

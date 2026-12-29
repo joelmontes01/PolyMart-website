@@ -1,0 +1,48 @@
+---
+import { trayUrls } from '../data/media';
+import { COLORS, SIZES, mxn, plural, type Package } from '../lib/catalog';
+interface Props { pkg: Package }
+const { pkg } = Astro.props;
+const thumbs = await trayUrls(260);
+const parts = SIZES.filter((s) => pkg.boxes[s.id]).map((s) => ({ s, pieces: pkg.boxes[s.id]! * s.piecesPerBox }));
+---
+<article data-package={pkg.id} id={pkg.id} data-thumbs={JSON.stringify(thumbs)}>
+  <div class="art" aria-hidden="true">{parts.map(({ s }) => <img src={thumbs.azul} alt="" width={s.inches[1] * 6} height={s.inches[0] * 6} loading="lazy" />)}</div>
+  <h3>{pkg.name}</h3>
+  <p class="price nums">{mxn(pkg.price)}</p>
+  <ul class="nums">{parts.map(({ s, pieces }) => <li>{plural(pieces, `charola ${s.name.toLowerCase()}`, `charolas ${s.name.toLowerCase()}s`)}</li>)}<li class="muted">{pkg.colors}, IVA incluido</li></ul>
+  <p class="muted small why">{pkg.ideal}</p>
+  <fieldset>
+    <legend class="small">Color: <span data-name>Azul</span></legend>
+    <div class="dots">{COLORS.map((c) => <label title={c.name}><input type="radio" name={`c-${pkg.id}`} value={c.id} data-label={c.name} checked={c.id === 'azul'} aria-label={c.name} /><span style={`--c:var(--tray-${c.id})`}></span></label>)}</div>
+  </fieldset>
+  <button type="button" class="btn full">Agregar a mi cotización</button>
+</article>
+<style>
+  article { display: grid; grid-template-rows: 84px auto auto auto 1fr auto auto; gap: .7rem; padding: 1.5rem; background: #fff; border-radius: var(--r-lg); scroll-margin-top: 6rem; }
+  .art { display: flex; align-items: flex-end; } .art img { filter: drop-shadow(0 4px 5px rgb(16 24 30 / .28)); } .art img + img { margin-left: -34px; }
+  .price { font-size: 1.75rem; font-weight: 750; letter-spacing: -.02em; line-height: 1.1; }
+  .dots { display: flex; justify-content: space-between; margin: .3rem -.35rem 0; max-width: 20rem; }
+  label { position: relative; display: grid; place-items: center; width: 40px; height: 44px; } input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  label span { width: 28px; height: 28px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .22); } label:has(:checked) span { outline: 2.5px solid var(--ink); outline-offset: 2.5px; } label:has(:focus-visible) { outline: 3px solid var(--brand); border-radius: 8px; }
+</style>
+<script>
+  import { PACKAGES, type StockColorId } from '../lib/catalog';
+  import { packageLines } from '../lib/quote';
+  import { quote } from '../scripts/quote-store';
+  import { openQuote } from '../scripts/quote-ui';
+  import { toast } from '../scripts/toast';
+  document.querySelectorAll<HTMLElement>('[data-package]').forEach((card) => {
+    const picked = () => card.querySelector<HTMLInputElement>('input:checked')!;
+    card.addEventListener('change', () => {
+      card.querySelector('[data-name]')!.textContent = picked().dataset.label!;
+      card.querySelectorAll<HTMLImageElement>('.art img').forEach((m) => { m.src = JSON.parse(card.dataset.thumbs!)[picked().value]; });
+    });
+    card.querySelector('button')!.addEventListener('click', () => {
+      const pkg = PACKAGES.find((p) => p.id === card.dataset.package)!;
+      quote.add(packageLines(pkg, picked().value as StockColorId));
+      window.pm?.track('add_to_quote', { package: pkg.id, color: picked().value });
+      toast(`${pkg.name} agregado en ${picked().dataset.label!.toLowerCase()}`, { label: 'Ver lista', run: openQuote });
+    });
+  });
+</script>

@@ -1,0 +1,64 @@
+---
+/** Las mismas doce charolas se reacomodan para ilustrar cada tipo de operación. */
+import { trayUrls } from '../data/media';
+import { APPLICATIONS } from '../data/site';
+import { COLORS } from '../lib/catalog';
+const urls = await trayUrls(480);
+// [x %, y %, ancho %, rotación, color]
+type T = [number, number, number, number, string];
+const ids = COLORS.map((c) => c.id);
+const F: Record<string, T[]> = {
+  restaurantes: [[50, 50, 74, -9, 'cafe']],
+  cafeterias: [[36, 30, 50, -14, 'beige'], [62, 50, 50, 8, 'cafe'], [38, 73, 50, -5, 'blanco']],
+  'food-courts': Array.from({ length: 12 }, (_, i): T => [20 + (i % 3) * 30, 14 + Math.floor(i / 3) * 24, 27, 0, ids[(i * 3 + 1) % 7]]),
+  'comedores-industriales': Array.from({ length: 12 }, (_, i): T => [50, 74 - i * 4.4, 66, 0, 'azul']),
+  'hospitales-universidades': Array.from({ length: 12 }, (_, i): T => [20 + (i % 3) * 30, 14 + Math.floor(i / 3) * 24, 27, 0, 'blanco']),
+  'catering-eventos': ([[22, 20], [54, 13], [82, 26], [36, 42], [70, 48], [18, 64], [50, 70], [84, 74], [32, 88], [66, 90]] as const).map(([x, y], i): T => [x, y, 33, [-24, 12, 31, 8, -16, 18, -9, 24, -14, 7][i], ids[(i * 2) % 7]]),
+};
+const first = F.restaurantes;
+---
+<div class="story" data-story data-formations={JSON.stringify(F)} data-urls={JSON.stringify(urls)}>
+  <div class="view" aria-hidden="true"><div class="board">
+    {Array.from({ length: 12 }, (_, i) => { const t = first[i]; return <img src={t ? urls.cafe : urls.blanco} alt="" width="480" height="360" loading="lazy" style={t ? `--x:${t[0]};--y:${t[1]};--w:${t[2]};--r:${t[3]}deg` : 'opacity:0'} />; })}
+  </div></div>
+  <ol>
+    {APPLICATIONS.map((a) => <li data-step={a.id}><h3>{a.name}</h3><p class="lead">{a.text}</p><a class="link" href={`/soluciones/#${a.id}`}>Ver configuración<span class="sr"> para {a.name.toLowerCase()}</span></a></li>)}
+  </ol>
+</div>
+<style>
+  .story { display: grid; }
+  .view { position: sticky; top: var(--header); z-index: 2; height: 44svh; margin-inline: calc(var(--pad) * -1); background: var(--deep); display: grid; place-items: center; overflow: hidden; }
+  .board { position: relative; height: 94%; aspect-ratio: 1; }
+  img { position: absolute; left: calc(var(--x, 50) * 1%); top: calc(var(--y, 50) * 1%); width: calc(var(--w, 30) * 1%); height: auto; transform: translate(-50%, -50%) rotate(var(--r, 0deg)); filter: drop-shadow(0 7px 8px rgb(0 0 0 / .42)); transition: left .9s var(--ease), top .9s var(--ease), width .9s var(--ease), transform .9s var(--ease), opacity .4s; transition-delay: calc(var(--n, 0) * 22ms); }
+  li { min-height: 44svh; display: grid; align-content: center; justify-items: start; gap: .8rem; padding-block: 2rem; opacity: .45; transition: opacity .4s; } li.on, :global(html:not(.js)) li { opacity: 1; }
+  h3 { font-size: clamp(1.8rem, 4vw, 3.3rem); line-height: 1.03; letter-spacing: -.025em; }
+  @media (min-width: 900px) {
+    .story { grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 6vw, 7rem); }
+    .view { top: calc(var(--header) + 1.5rem); height: calc(100svh - var(--header) - 3rem); max-height: 760px; margin: 0; border-radius: var(--r-lg); } .board { height: auto; width: min(88%, 620px); }
+    li { min-height: 64svh; }
+  }
+</style>
+<script>
+  const story = document.querySelector<HTMLElement>('[data-story]');
+  if (story) {
+    const forms = JSON.parse(story.dataset.formations!), urls = JSON.parse(story.dataset.urls!);
+    const trays = [...story.querySelectorAll<HTMLImageElement>('.board img')], steps = [...story.querySelectorAll<HTMLElement>('[data-step]')];
+    let now = '';
+    const show = (id: string) => {
+      if (id === now) return; now = id;
+      steps.forEach((s) => s.classList.toggle('on', s.dataset.step === id));
+      trays.forEach((t, i) => {
+        const f = forms[id][i];
+        t.style.setProperty('--n', String(i));
+        if (!f) { t.style.opacity = '0'; return; }
+        t.style.opacity = '1';
+        if (t.getAttribute('src') !== urls[f[4]]) t.src = urls[f[4]];
+        (['--x', '--y', '--w'] as const).forEach((k, j) => t.style.setProperty(k, String(f[j])));
+        t.style.setProperty('--r', `${f[3]}deg`);
+      });
+    };
+    const io = new IntersectionObserver((list) => list.forEach((x) => { if (x.isIntersecting) show((x.target as HTMLElement).dataset.step!); }), { rootMargin: matchMedia('(min-width: 900px)').matches ? '-50% 0px -50%' : '-72% 0px -28%' });
+    steps.forEach((s) => io.observe(s));
+    show(steps[0].dataset.step!);
+  }
+</script>

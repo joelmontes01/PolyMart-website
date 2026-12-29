@@ -1,0 +1,27 @@
+---
+import { CONTACT, NAV, NAV_MORE, PRICE_NOTE, waLink } from '../data/site';
+import Logo from './Logo.astro';
+---
+<footer class="on-dark">
+  <div class="wrap grid">
+    <div class="about"><Logo light /><p class="muted">Charolas plásticas para restaurantes, cafeterías y comedores industriales.</p></div>
+    <nav aria-label="Pie de página"><ul>{[...NAV, ...NAV_MORE].map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul></nav>
+    <ul>
+      <li><a href={waLink()} target="_blank" rel="noopener" data-track="whatsapp_click" data-where="footer">WhatsApp {CONTACT.phoneDisplay}</a></li>
+      <li><a href={`tel:${CONTACT.phoneIntl}`} data-track="phone_click" data-where="footer">Llamar</a></li>
+      <li><a href={`mailto:${CONTACT.email}`} data-track="email_click" data-where="footer">{CONTACT.email}</a></li>
+      <li><a href={CONTACT.facebook} target="_blank" rel="noopener">Facebook</a></li>
+      <li class="muted">{CONTACT.city}</li>
+    </ul>
+  </div>
+  <p class="wrap small muted end">© {new Date().getFullYear()} PolyMart. {PRICE_NOTE}</p>
+</footer>
+<style>
+  footer { padding-block: clamp(3rem, 6vw, 5rem) 2rem; }
+  .grid { display: grid; gap: 2.5rem; }
+  .about { display: grid; gap: 1rem; align-content: start; max-width: 24rem; }
+  nav ul { columns: 2; gap: 2rem; }
+  li a, li.muted { display: inline-block; padding: .38rem 0; } li a { text-decoration: none; } li a:hover { text-decoration: underline; }
+  .end { margin-top: 3rem; padding-top: 1.5rem; }
+  @media (min-width: 860px) { .grid { grid-template-columns: 1.2fr 1.2fr 1fr; gap: 4rem; } }
+</style>

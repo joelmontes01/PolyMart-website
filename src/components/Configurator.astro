@@ -1,0 +1,125 @@
+---
+import { COLORS, MAX_BOXES, SIZES, SPECIAL_MIN_PIECES, cmLabel, inchesLabel } from '../lib/catalog';
+import { COLOR_NOTE } from '../data/site';
+import Icon from './Icon.astro';
+import Scene from './Scene.astro';
+interface Props { syncUrl?: boolean }
+---
+<div class="cfg" id="configurador" data-configurator data-sync-url={Astro.props.syncUrl}>
+  <div class="stage" data-stage>
+    <Scene />
+    <p class="tag"><span class="dot" aria-hidden="true"></span><span data-o="name">Mediana, rojo</span></p>
+    <button type="button" class="share" data-share><Icon name="image" size={18} /><span>Guardar imagen</span></button>
+  </div>
+  <form novalidate>
+    <fieldset>
+      <legend>Tamaño</legend>
+      <div class="sizes">
+        {SIZES.map((s) => (
+          <label>
+            <input type="radio" name="size" value={s.id} checked={s.id === 'mediana'} />
+            <span class="outline" style={`width:${s.inches[1] * 3.1}px;height:${s.inches[0] * 3.1}px`} aria-hidden="true"></span>
+            <strong>{s.name}</strong><span class="nums">{inchesLabel(s)}</span><span class="small muted nums">{cmLabel(s)}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Color: <span data-o="color">Rojo</span></legend>
+      <div class="colors">
+        {COLORS.map((c, i) => (
+          <label title={c.name}>
+            <input type="radio" name="color" value={c.id} checked={i === 0} />
+            <span class="ring"><span style={`--c:var(--tray-${c.id})`}></span></span><span class="cname">{c.name.split(' ')[0]}</span>
+          </label>
+        ))}
+        <label title="Color especial">
+          <input type="radio" name="color" value="especial" />
+          <span class="ring"><span class="esp"></span></span><span class="cname">Especial</span>
+        </label>
+      </div>
+      <div class="special" data-special hidden>
+        <label class="field">¿Qué color necesitas?
+          <input name="custom" maxlength="60" placeholder="Ej. verde bosque o código Pantone" aria-describedby="custom-error" autocomplete="off" />
+        </label>
+        <p class="error small" id="custom-error" data-custom-error role="alert" hidden>Escribe el color para agregarlo a tu lista.</p>
+        <p class="small">Bajo pedido a partir de {SPECIAL_MIN_PIECES} piezas, sujeto a confirmación. Para este tamaño: <span data-o="special-min"></span>.</p>
+      </div>
+      <p class="small muted">{COLOR_NOTE}</p>
+    </fieldset>
+    <fieldset>
+      <legend>Cajas <span class="muted" data-o="per">24 piezas por caja</span></legend>
+      <div class="qty">
+        <div class="stepper">
+          <button type="button" data-dec aria-label="Quitar una caja">−</button>
+          <input type="number" name="boxes" inputmode="numeric" min="1" max={MAX_BOXES} value="1" aria-label="Número de cajas" />
+          <button type="button" data-inc aria-label="Agregar una caja">+</button>
+        </div>
+        <div class="quick">{[5, 10, 25].map((n) => <button type="button" data-boxes={n} aria-pressed="false" aria-label={`${n} cajas`}>{n}</button>)}</div>
+      </div>
+    </fieldset>
+    <div class="summary" data-summary>
+      <dl class="nums">
+        <div><dt data-o="math">1 caja × 24</dt><dd><b data-o="pieces">24</b> piezas</dd></div>
+        <div><dt data-o="price-note">IVA incluido, de referencia</dt><dd data-o="price">$1,740 MXN</dd></div>
+      </dl>
+      <button class="btn full" type="submit">Agregar a mi cotización</button>
+    </div>
+    <p class="sr" aria-live="polite" data-live></p>
+  </form>
+  <div class="bar" data-bar>
+    <p class="nums"><span class="small" data-o="name">Mediana, rojo</span><br /><strong><span data-o="pieces">24</span> pzas · <span data-o="price">$1,740 MXN</span></strong></p>
+    <button type="button" class="btn" data-add>Agregar</button>
+  </div>
+</div>
+<script>import '../scripts/configurator';</script>
+<style>
+  .cfg { display: grid; gap: 1.75rem; scroll-margin-top: calc(var(--header) + .75rem); }
+  .stage { position: sticky; top: var(--header); z-index: 5; margin-inline: calc(var(--pad) * -1); padding: .5rem var(--pad) .6rem; overflow: hidden; --c: var(--tray-rojo);
+    background: radial-gradient(circle at 50% 35%, color-mix(in oklab, var(--c) 10%, #f3efe6), color-mix(in oklab, var(--c) 8%, #ddd6c6) 75%); transition: --c .5s; }
+  .stage :global(svg[data-scene]) { max-height: 44svh; margin-inline: auto; }
+  .tag { position: absolute; left: var(--pad); top: .7rem; display: flex; align-items: center; gap: .45rem; font-weight: 660; font-size: .9rem; padding: .3rem .7rem .3rem .5rem; background: rgb(255 255 255 / .82); border-radius: 99px; }
+  .share { position: absolute; right: calc(var(--pad) - .4rem); top: .35rem; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border: 0; background: transparent; font-weight: 620; font-size: .9rem; border-radius: 8px; }
+  .share:hover span { text-decoration: underline; }
+  form { display: grid; gap: 1.9rem; }
+  legend { font-weight: 700; font-size: 1.1rem; margin-bottom: .8rem; padding: 0; } legend .muted, legend [data-o] { font-weight: 450; } legend .muted { font-size: .92rem; margin-left: .35rem; }
+  input[type='radio'] { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+
+  .sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+  .sizes label { position: relative; display: grid; justify-items: center; align-content: end; gap: .1rem; padding: .85rem .3rem .75rem; border: 1.5px solid #a9a89f; border-radius: var(--r); background: #fff; text-align: center; line-height: 1.35; transition: border-color .2s, box-shadow .2s; }
+  .sizes label:hover { border-color: var(--ink); }
+  .outline { display: block; border: 1.8px solid var(--ink-2); border-radius: 12%/16%; margin-bottom: .5rem; transition: background .2s; }
+  .sizes label:has(:checked) { border-color: var(--brand); box-shadow: inset 0 0 0 1.5px var(--brand); } .sizes label:has(:checked) .outline { background: var(--brand); border-color: var(--brand); }
+  label:has(:focus-visible) { outline: 3px solid var(--brand); outline-offset: 3px; border-radius: var(--r); }
+
+  .colors { display: grid; grid-template-columns: repeat(4, 1fr); gap: .7rem .3rem; margin-bottom: .7rem; }
+  .colors label { position: relative; display: grid; justify-items: center; gap: .3rem; }
+  .ring { width: 52px; height: 52px; padding: 5px; border-radius: 50%; border: 2.5px solid transparent; transition: border-color .2s, transform .2s var(--ease); }
+  .ring > span { display: block; height: 100%; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .2), inset 0 -5px 9px rgb(0 0 0 / .1); }
+  .ring .esp { background: conic-gradient(var(--tray-rojo), var(--tray-beige), var(--tray-gris), var(--tray-azul), var(--tray-cafe), var(--tray-rojo)); }
+  .colors label:hover .ring { transform: scale(1.06); } .colors label:has(:checked) .ring { border-color: var(--ink); } .colors label:has(:checked) .cname { font-weight: 700; }
+  .cname { font-size: .84rem; line-height: 1.2; }
+  .special { display: grid; gap: .6rem; background: var(--sand-2); border-radius: var(--r); padding: 1rem; margin-bottom: .8rem; }
+  .special input[aria-invalid] { border-color: var(--error); } .error { color: var(--error); font-weight: 620; }
+
+  .qty { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
+  .quick { display: flex; gap: .4rem; }
+  .quick button { min-width: 48px; min-height: 48px; border: 1.5px solid #a9a89f; border-radius: 10px; background: transparent; font-weight: 640; } .quick button:hover:not(:disabled) { border-color: var(--ink); }
+  .quick [aria-pressed='true'] { background: var(--ink); color: #fff; border-color: var(--ink); } .quick :disabled { opacity: .4; cursor: not-allowed; }
+
+  .summary { display: grid; gap: 1rem; border-top: 1.5px solid var(--ink); padding-top: 1rem; }
+  .summary dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; } dt { color: var(--ink-2); } dd { font-weight: 640; } dd b, dd[data-o='price'] { font-size: 1.6rem; font-weight: 750; letter-spacing: -.01em; }
+
+  .bar { position: fixed; z-index: 20; inset: auto 0 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .65rem var(--pad) calc(.65rem + env(safe-area-inset-bottom)); background: var(--deep); color: #fff; line-height: 1.3; transform: translateY(110%); visibility: hidden; transition: transform .35s var(--ease), visibility .35s; }
+  .bar.show { transform: none; visibility: visible; } .bar .btn { background: #fff; color: var(--deep); }
+
+  @media (max-width: 899px) { .tag { display: none; } .share span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+  @media (max-width: 899px) and (max-height: 620px) { .stage { position: relative; top: 0; } }
+  @media (min-width: 480px) { .colors { grid-template-columns: repeat(8, 1fr); } }
+  @media (min-width: 900px) {
+    .cfg { grid-template-columns: minmax(0, 1.35fr) minmax(370px, 1fr); gap: clamp(2rem, 4vw, 4.5rem); align-items: start; }
+    .stage { top: calc(var(--header) + 1rem); margin: 0; padding: 3.6rem 2rem 1.6rem; border-radius: var(--r-lg); } .stage :global(svg[data-scene]) { max-height: calc(100svh - 190px); }
+    .tag { left: 1.4rem; top: 1.2rem; font-size: 1rem; padding: .4rem .9rem .4rem .7rem; } .share { right: 1.2rem; top: 1.05rem; padding-inline: .6rem; }
+    .colors { grid-template-columns: repeat(4, 1fr); gap: .9rem .3rem; } .bar { display: none; }
+  }
+</style>

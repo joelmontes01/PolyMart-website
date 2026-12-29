@@ -1,0 +1,76 @@
+---
+import { Image } from 'astro:assets';
+import AppsStory from '../components/AppsStory.astro';
+import Closing from '../components/Closing.astro';
+import Configurator from '../components/Configurator.astro';
+import Faq from '../components/Faq.astro';
+import HeroStack from '../components/HeroStack.astro';
+import Icon from '../components/Icon.astro';
+import PackageCard from '../components/PackageCard.astro';
+import SizeScale from '../components/SizeScale.astro';
+import { PHOTOS } from '../data/media';
+import { FEATURES, PRICE_NOTE, waLink } from '../data/site';
+import Layout from '../layouts/Layout.astro';
+import { PACKAGES } from '../lib/catalog';
+const featured = PACKAGES.filter((p) => ['operacion-mixto', 'operacion-total', 'comedor-industrial'].includes(p.id));
+---
+<Layout title="Charolas de plástico para restaurantes y comedores | PolyMart Monterrey" description="Charolas de plástico para restaurantes, cafeterías y comedores industriales en Monterrey. Tres tamaños, siete colores. Arma tu selección y cotiza por WhatsApp.">
+  <section class="on-dark hero">
+    <div class="wrap hero-in">
+      <div class="copy">
+        <h1>Charolas para el ritmo de tu operación</h1>
+        <p class="lead">Tres tamaños y siete colores para restaurantes, cafeterías y comedores industriales. Venta por caja, con factura, desde Monterrey.</p>
+        <div class="row"><a class="btn light" href="#configurador">Armar mi selección<Icon name="arrow" /></a><a class="btn line" href={waLink()} target="_blank" rel="noopener" data-track="whatsapp_click" data-where="hero"><Icon name="wa" />WhatsApp</a></div>
+      </div>
+      <div class="art"><HeroStack /></div>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <div class="head"><h2>Arma tu pedido y míralo antes de cotizar</h2><p class="lead">Elige tamaño, color y cajas. La imagen y el total de piezas cambian contigo.</p></div>
+    <Configurator />
+  </section>
+
+  <section class="on-dark texture">
+    <Image src={PHOTOS.texturaCafe} alt="Acercamiento a la textura tejida de una charola" widths={[800, 1400, 2400]} sizes="100vw" quality={70} />
+    <div class="wrap">
+      <h2>La textura que sostiene el servicio</h2>
+      <ul>{FEATURES.map((f) => <li data-reveal><h3>{f.title}</h3><p>{f.text}</p></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <div class="head"><h2>Tres tamaños, a la misma escala</h2></div>
+    <SizeScale link />
+    <p class="small muted note">Imágenes ilustrativas a partir de la charola mediana, ajustadas a la proporción de cada medida. {PRICE_NOTE}</p>
+  </section>
+
+  <section class="apps">
+    <div class="wrap"><div class="head"><h2>Una charola, seis formas de operar</h2></div><AppsStory /></div>
+  </section>
+
+  <section class="packs section">
+    <div class="wrap">
+      <div class="head"><h2>¿Prefieres empezar con un paquete?</h2><p class="lead">Configuraciones del catálogo que puedes agregar completas y ajustar después.</p></div>
+      <div class="grid">{featured.map((pkg) => <PackageCard pkg={pkg} />)}</div>
+      <p class="more"><a class="link" href="/soluciones/paquetes/">Ver los ocho paquetes</a></p>
+    </div>
+  </section>
+
+  <section class="section wrap faqs"><h2>Antes de cotizar</h2><div><Faq limit={5} /><p class="more"><a class="link" href="/preguntas-frecuentes/">Ver todas las preguntas</a></p></div></section>
+  <Closing where="home-cierre" />
+</Layout>
+<style>
+  .hero { overflow: hidden; background: radial-gradient(circle at 72% 45%, #17506f, var(--deep) 62%); }
+  .hero-in { display: grid; min-height: calc(100svh - var(--header)); grid-template-rows: auto 1fr; padding-block: clamp(2rem, 5vw, 4rem) 0; }
+  .copy { display: grid; gap: 1.25rem; align-content: center; justify-items: start; position: relative; z-index: 2; } h1 { font-size: var(--display); max-width: 11ch; line-height: .97; } .copy .lead { max-width: 40ch; } .copy .row { margin-top: .4rem; }
+  .art { min-height: 350px; } @media (max-width: 480px) { .copy .btn { padding-inline: 1.05rem; } .copy .row { flex-wrap: nowrap; } }
+  .texture { position: relative; isolation: isolate; padding-block: clamp(6rem, 14vw, 13rem) clamp(3rem, 6vw, 5rem); overflow: hidden; } .texture > :global(img) { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  .texture::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgb(14 8 6 / .93) 18%, rgb(14 8 6 / .62) 60%, rgb(14 8 6 / .22)); }
+  .texture h2 { font-size: var(--h1); max-width: 13ch; } .texture ul { display: grid; gap: 1.4rem 2rem; margin-top: clamp(2.5rem, 6vw, 5rem); } .texture li { display: grid; gap: .3rem; align-content: start; } .texture li p { color: #eadfd9; }
+  .note { margin-top: 2.5rem; max-width: 80ch; } .apps { background: var(--sand-2); padding-top: var(--section); }
+  .grid { display: grid; gap: 1.1rem; } .packs { background: var(--sand); } .more { margin-top: 1.5rem; } .faqs { display: grid; gap: 2rem; }
+  @media (min-width: 600px) { .texture ul { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 900px) { .texture ul { grid-template-columns: repeat(5, 1fr); } .grid { grid-template-columns: repeat(3, 1fr); } .faqs { grid-template-columns: 1fr 1.6fr; gap: 4rem; } }
+  @media (min-width: 1000px) { .hero-in { grid-template: 1fr / 1.05fr 1fr; padding-block: 2rem; min-height: min(calc(100svh - var(--header)), 860px); } }
+</style>

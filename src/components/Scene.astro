@@ -1,0 +1,38 @@
+---
+import { TRAY_HEX, trayUrls } from '../data/media';
+import { SIZES } from '../lib/catalog';
+const images = await trayUrls(1000);
+const K = 31, W = 496, H = 372;
+---
+<svg data-scene viewBox="0 0 800 730" role="img" aria-label="Vista de tu configuración" data-images={JSON.stringify(images)} data-hex={JSON.stringify(TRAY_HEX)}>
+  <defs>
+    <radialGradient id="sh"><stop offset="0" stop-color="#10181E" stop-opacity=".34" /><stop offset="1" stop-color="#10181E" stop-opacity="0" /></radialGradient>
+    <pattern id="hatch" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="11" height="22" fill="#10181E" fill-opacity=".07" /></pattern>
+  </defs>
+  <g data-s="ghosts" class="move" style="transform:translate(400px,270px)">{SIZES.map((s) => {
+    const w = s.inches[1] * K, h = s.inches[0] * K;
+    return <rect data-s={`ghost-${s.id}`} class="fade" style="opacity:0" x={-w / 2} y={-h / 2} width={w} height={h} rx={w * .118} fill="none" stroke="#10181E" stroke-opacity=".38" stroke-width="1.6" stroke-dasharray="3 7" stroke-linecap="round" />;
+  })}</g>
+  <ellipse data-s="shadow" rx="238" ry="26" fill="url(#sh)" transform="translate(400 430)" />
+  <g data-s="tray" class="move" style="transform:translate(400px,270px) scale(1,1)">
+    <g data-s="stack"></g>
+    <g data-s="images">
+      <image data-s="img0" class="fade" x={-W / 2} y={-H / 2} width={W} height={H} preserveAspectRatio="none" href={images.rojo} />
+      <image data-s="img1" class="fade" style="opacity:0" x={-W / 2} y={-H / 2} width={W} height={H} preserveAspectRatio="none" />
+    </g>
+    <g data-s="special" class="fade" style="opacity:0">
+      <rect x={-W / 2 + 4} y={-H / 2 + 4} width={W - 8} height={H - 8} rx={W * .115} fill="url(#hatch)" />
+      <text data-s="special-text" text-anchor="middle" y="6" font-size="24" font-weight="700" fill="#10181E">Color por confirmar</text>
+    </g>
+  </g>
+  {['dim-w', 'dim-h'].map((d) => <g data-s={d}><path fill="none" stroke="#10181E" stroke-width="1.8" /><text text-anchor="middle" font-size="22" font-weight="650" fill="#10181E" /></g>)}
+  <g data-s="boxes"></g>
+  <g data-s="more" class="fade" style="opacity:0"><text data-s="more-text" x="400" y="724" text-anchor="middle" font-size="22" font-weight="700" fill="#10181E" /></g>
+</svg>
+<style is:global>
+  [data-scene] { width: 100%; height: auto; font-family: var(--font); overflow: visible; }
+  [data-scene] .fade { transition: opacity .45s ease; }
+  [data-scene] .move { transition: transform .6s var(--ease); }
+  [data-scene] .drop { animation: drop .5s var(--ease) backwards; }
+  @keyframes drop { from { transform: translateY(-46px); opacity: 0; } }
+</style>

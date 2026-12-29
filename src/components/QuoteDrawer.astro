@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro';
+import QuoteList from './QuoteList.astro';
+---
+<dialog id="quote-drawer" aria-labelledby="quote-title">
+  <div class="panel">
+    <div class="top"><h2 id="quote-title">Mi cotización</h2><button type="button" data-close-quote aria-label="Cerrar lista"><Icon name="close" size={24} /></button></div>
+    <div class="body"><QuoteList where="panel" /></div>
+  </div>
+</dialog>
+<style>
+  dialog { width: min(480px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; background: var(--paper); color: var(--ink); }
+  dialog::backdrop { background: rgb(6 22 33 / .55); }
+  dialog[open] { animation: slide .42s var(--ease); }
+  @keyframes slide { from { transform: translateX(100%); } }
+  .panel { display: flex; flex-direction: column; height: 100%; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); } .top h2 { font-size: 1.45rem; }
+  .top button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; } .top button:hover { background: var(--sand-2); }
+  .body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 1.1rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom)); }
+</style>

@@ -1,0 +1,22 @@
+---
+import { Image } from 'astro:assets';
+import Closing from '../../components/Closing.astro';
+import { PHOTOS } from '../../data/media';
+import Layout from '../../layouts/Layout.astro';
+const how = [
+  ['Atención personalizada', 'Te ayudamos a definir la configuración adecuada para tu operación.'],
+  ['Pedidos de volumen', 'Experiencia atendiendo requerimientos de cientos de piezas para comedor industrial.'],
+  ['Suministro a la medida', 'Una propuesta de acuerdo con las necesidades de cada operación, desde reposición programada.'],
+  ['Facturación', 'Disponible para operaciones comerciales.'],
+];
+---
+<Layout title="Nosotros: charolas para operaciones en Monterrey" description="PolyMart es una empresa de Monterrey enfocada en charolas para restaurantes, cafeterías y comedores industriales, con factura y atención para pedidos de volumen." crumbs={[['Inicio', '/'], ['Nosotros']]}>
+  <section class="wrap intro"><div class="page-head"><h1>Una solución simple para un servicio que no se detiene</h1><p class="lead">PolyMart es una empresa de Monterrey enfocada en una cosa: charolas para negocios de servicio de alimentos. Atendemos restaurantes, cafeterías y comedores industriales con distintos tamaños, colores y opciones de volumen.</p></div>
+    <Image src={PHOTOS.azulMesa} alt="Charola azul sobre una mesa" widths={[480, 760]} sizes="(min-width: 900px) 40vw, 100vw" loading="eager" /></section>
+  <section class="section wrap how"><h2>Cómo trabajamos</h2><dl>{how.map(([t, d]) => <div data-reveal><dt>{t}</dt><dd>{d}</dd></div>)}</dl></section>
+  <Closing where="nosotros" />
+</Layout>
+<style>
+  .intro { display: grid; gap: 1rem; } .intro > :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-lg); } .how { display: grid; gap: 2rem; } dl div { display: grid; gap: .3rem; padding: 1.4rem 0; border-top: 1px solid var(--line); } dt { font-size: 1.35rem; font-weight: 700; } dd { color: var(--ink-2); }
+  @media (min-width: 900px) { .intro { grid-template-columns: 1.3fr 1fr; align-items: center; gap: 4rem; padding-top: 1.5rem; } .how { grid-template-columns: 1fr 1.6fr; gap: 4rem; } dl div { grid-template-columns: 1fr 1.3fr; gap: 2rem; } }
+</style>

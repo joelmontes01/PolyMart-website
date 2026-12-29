@@ -1,0 +1,21 @@
+---
+import Closing from '../../../components/Closing.astro';
+import PackageCard from '../../../components/PackageCard.astro';
+import { PRICE_NOTE } from '../../../data/site';
+import Layout from '../../../layouts/Layout.astro';
+import { PACKAGES, SIZES } from '../../../lib/catalog';
+const groups = [...new Set(PACKAGES.map((p) => p.group))];
+---
+<Layout title="Paquetes de charolas y precios de referencia" description="Ocho paquetes de charolas para reposición, operación diaria y comedor industrial, desde 12 hasta 360 piezas. Precios de referencia con IVA incluido." crumbs={[['Inicio', '/'], ['Soluciones', '/soluciones/'], ['Paquetes']]}>
+  <section class="wrap page-head"><h1>Paquetes, de una caja a 360 piezas</h1><p class="lead">Elige un color y agrega el paquete a tu lista. Después puedes cambiar cajas y colores.</p></section>
+  {groups.map((g) => <section class="wrap group"><h2>{g}</h2><div class="grid">{PACKAGES.filter((p) => p.group === g).map((pkg) => <PackageCard pkg={pkg} />)}</div></section>)}
+  <section class="wrap scale"><div><h2>Escalable</h2><p class="lead">Configura la combinación que necesita tu operación. Las piezas se surten por caja completa.</p><a class="btn" href="/catalogo/#configurador">Armar mi combinación</a></div>
+    <dl class="nums">{SIZES.map((s) => <div><dt>{s.name}s</dt><dd>Múltiplos de {s.piecesPerBox}</dd></div>)}</dl></section>
+  <p class="wrap small muted note">{PRICE_NOTE}</p>
+  <Closing title="¿Requieres cientos de piezas?" text="Preparamos cotizaciones especiales por volumen, desde reposición programada hasta comedores industriales." where="paquetes" />
+</Layout>
+<style>
+  .page-head + .group { margin-top: 0; } .group { margin-bottom: clamp(3rem, 6vw, 5rem); } .group h2 { font-size: var(--h3); margin-bottom: 1.2rem; } .grid { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); } .group :global(article) { background: #fff; }
+  .scale { display: grid; gap: 2rem; padding-top: 2.5rem; } .scale > div { display: grid; gap: 1rem; justify-items: start; } dl div { display: flex; justify-content: space-between; padding: 1rem 0; border-top: 1px solid var(--line); font-size: 1.15rem; } dd { font-weight: 660; } .note { margin-block: 2.5rem clamp(4rem, 8vw, 7rem); }
+  @media (min-width: 860px) { .scale { grid-template-columns: 1fr 1fr; gap: 5rem; } }
+</style>

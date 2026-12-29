@@ -1,0 +1,34 @@
+---
+/** Los tres tamaños a la misma escala. La foto es de la charola mediana, ajustada a cada medida. */
+import { Image } from 'astro:assets';
+import { TRAYS } from '../data/media';
+import { SIZES, cmLabel, inchesLabel, mxn } from '../lib/catalog';
+interface Props { link?: boolean }
+const colors = ['beige', 'azul', 'rojo'] as const;
+---
+<ul class="scale">
+  {SIZES.map((s, i) => (
+    <li id={Astro.props.link ? undefined : s.id} data-reveal>
+      <div class="pic"><Image src={TRAYS[colors[i]]} alt={`Charola ${s.name.toLowerCase()} de ${inchesLabel(s)}`} widths={[360, 640, 1000]} sizes="(min-width: 760px) 36vw, 90vw" format="webp" style={`aspect-ratio:${s.inches[1]}/${s.inches[0]};--w:${s.inches[1] / 18}`} /></div>
+      <h3>{s.name}</h3>
+      <p class="inches nums">{inchesLabel(s)}</p>
+      <dl class="nums">
+        <div><dt>Medida</dt><dd>{cmLabel(s)}</dd></div>
+        <div><dt>Caja</dt><dd>{s.piecesPerBox} piezas</dd></div>
+        <div><dt>Referencia</dt><dd>{s.piecePrice} por pieza<br />{mxn(s.boxPrice)} por caja</dd></div>
+      </dl>
+      <p class="muted">{s.ideal}</p>
+      <a class="btn line" href={`/catalogo/?tamano=${s.id}#configurador`} data-configure={s.id} data-color={colors[i]}>Configurar {s.name.toLowerCase()}</a>
+    </li>
+  ))}
+</ul>
+<style>
+  .scale { display: grid; gap: 3rem; scroll-margin-top: 5rem; }
+  li { display: grid; gap: .7rem; justify-items: start; align-content: start; }
+  .pic { width: 100%; display: flex; align-items: flex-end; margin-bottom: .6rem; }
+  .pic :global(img) { width: calc(var(--w) * 100%); height: auto; object-fit: fill; filter: drop-shadow(0 16px 14px rgb(16 24 30 / .24)); }
+  h3 { font-size: 1.5rem; } .inches { font-size: clamp(1.9rem, 3vw, 2.7rem); font-weight: 760; font-stretch: 116%; letter-spacing: -.03em; line-height: 1; }
+  dl { width: 100%; } dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-top: 1px solid var(--line); } dt { color: var(--ink-2); } dd { text-align: right; font-weight: 580; }
+  @media (max-width: 759px) { .pic :global(img) { max-width: 340px; width: calc(var(--w) * 88%); } }
+  @media (min-width: 760px) { .scale { grid-template-columns: 14fr 16fr 18fr; gap: clamp(1.5rem, 3vw, 3rem); align-items: end; } li { align-content: end; } .pic :global(img) { width: 100%; } li { grid-template-rows: subgrid; grid-row: span 6; } }
+</style>

@@ -1,0 +1,11 @@
+---
+import Closing from '../../components/Closing.astro';
+import Faq from '../../components/Faq.astro';
+import Layout from '../../layouts/Layout.astro';
+---
+<Layout title="Preguntas frecuentes sobre charolas" description="Piezas por caja, colores especiales, precios, factura, entrega en Monterrey y formas de pago para charolas PolyMart." crumbs={[['Inicio', '/'], ['Preguntas frecuentes']]}>
+  <section class="wrap page-head"><h1>Preguntas frecuentes</h1></section>
+  <div class="wrap list"><Faq /></div><div class="section"></div>
+  <Closing title="¿Quedó alguna duda?" text="Escríbenos y te respondemos directamente." where="faq" />
+</Layout>
+<style>.list > :global(.faq) { max-width: 56rem; }</style>

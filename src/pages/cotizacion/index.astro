@@ -1,0 +1,44 @@
+---
+import Icon from '../../components/Icon.astro';
+import QuoteList from '../../components/QuoteList.astro';
+import { CONTACT, waLink } from '../../data/site';
+import Layout from '../../layouts/Layout.astro';
+---
+<Layout title="Cotizar charolas" description="Revisa tu lista de charolas y envíala por WhatsApp o correo, o escríbenos directamente. Atención desde Monterrey y factura disponible." crumbs={[['Inicio', '/'], ['Cotización']]}>
+  <section class="wrap page-head"><h1>Pide tu cotización</h1><p class="lead">Revisa tu selección y envíala por WhatsApp. El mensaje ya lleva medidas, colores, cajas y piezas.</p></section>
+  <div class="wrap grid">
+    <section class="card" aria-labelledby="lista"><h2 id="lista">Tu lista</h2><QuoteList where="cotizacion" /></section>
+    <aside>
+      <section><h2>Contacto directo</h2><ul>
+        <li><a class="btn wa full" href={waLink()} target="_blank" rel="noopener" data-track="whatsapp_click" data-where="cotizacion-contacto"><Icon name="wa" />WhatsApp {CONTACT.phoneDisplay}</a></li>
+        <li><a class="btn line full" href={`tel:${CONTACT.phoneIntl}`} data-track="phone_click" data-where="cotizacion">Llamar</a></li>
+        <li><a class="btn line full" href={`mailto:${CONTACT.email}`} data-track="email_click" data-where="cotizacion">{CONTACT.email}</a></li></ul></section>
+      <section id="formulario" data-hs><h2>¿Prefieres un formulario?</h2><p class="muted">Déjanos tus datos y te contactamos. El formulario lo procesa HubSpot.</p>
+        <button type="button" class="btn line" data-hs-open>Abrir formulario</button>
+        <div data-hs-target hidden></div><p data-hs-error role="alert" hidden>El formulario no cargó. Escríbenos por <a href={waLink()} target="_blank" rel="noopener">WhatsApp</a> o a <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>.</p></section>
+    </aside>
+  </div>
+  <div class="section"></div>
+</Layout>
+<style>
+  .grid { display: grid; gap: 2.5rem; } .card { background: #fff; border-radius: var(--r-lg); padding: clamp(1.25rem, 3vw, 2.5rem); scroll-margin-top: 6rem; } h2 { font-size: 1.5rem; margin-bottom: 1.2rem; } aside { display: grid; gap: 2.5rem; align-content: start; } aside li + li { margin-top: .7rem; } aside p { margin-bottom: 1rem; } .btn { overflow-wrap: anywhere; }
+  @media (min-width: 960px) { .grid { grid-template-columns: 1.6fr 1fr; gap: 4rem; } }
+</style>
+<script>
+  // Mismo formulario que usaba el sitio original. Solo se carga si la persona lo pide.
+  const PORTAL = '49454233', FORM = '7f1675fc-d2d3-4870-a2f0-c3f5f9a1a3ca';
+  const box = document.querySelector<HTMLElement>('[data-hs]')!, target = box.querySelector<HTMLElement>('[data-hs-target]')!;
+  const button = box.querySelector<HTMLButtonElement>('[data-hs-open]')!, error = box.querySelector<HTMLElement>('[data-hs-error]')!;
+  button.addEventListener('click', () => {
+    button.disabled = true; button.textContent = 'Cargando…'; error.hidden = true; target.hidden = false;
+    target.innerHTML = `<div class="hs-form-frame" data-region="na1" data-form-id="${FORM}" data-portal-id="${PORTAL}"></div>`;
+    window.pm?.track('quote_start', { location: 'hubspot' });
+    const fail = () => { clearTimeout(timer); ready.disconnect(); target.hidden = true; error.hidden = false; button.disabled = false; button.textContent = 'Intentar de nuevo'; script.remove(); };
+    const ready = new MutationObserver(() => { if (target.querySelector('iframe, form')) { clearTimeout(timer); ready.disconnect(); button.hidden = true; } });
+    ready.observe(target, { childList: true, subtree: true });
+    const timer = setTimeout(fail, 10000);
+    const script = document.createElement('script');
+    script.src = `https://js.hsforms.net/forms/embed/${PORTAL}.js`; script.onerror = fail; document.body.append(script);
+  });
+  window.addEventListener('hs-form-event:on-submission:success', () => { window.pm?.track('quote_success', { location: 'hubspot' }); location.href = '/gracias/'; });
+</script>

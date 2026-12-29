@@ -1,0 +1,17 @@
+---
+import { Image } from 'astro:assets';
+import symbol from '../assets/brand/symbol.png';
+import word from '../assets/brand/wordmark.png';
+import wordLight from '../assets/brand/wordmark-light.png';
+interface Props { light?: boolean }
+---
+<a href="/" class="logo" aria-label="PolyMart, inicio">
+  <Image src={symbol} alt="" width={114} loading="eager" />
+  <Image src={Astro.props.light ? wordLight : word} alt="" width={244} loading="eager" />
+</a>
+<style>
+  .logo { display: inline-flex; align-items: center; gap: .55rem; flex: none; }
+  .logo img:first-child { height: 42px; width: auto; }
+  .logo img:last-child { height: 25px; width: auto; margin-top: 5px; }
+  @media (max-width: 380px) { .logo img:first-child { height: 36px; } .logo img:last-child { height: 21px; } }
+</style>

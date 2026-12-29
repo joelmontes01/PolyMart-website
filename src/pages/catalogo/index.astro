@@ -1,0 +1,27 @@
+---
+import Closing from '../../components/Closing.astro';
+import Configurator from '../../components/Configurator.astro';
+import PackageCard from '../../components/PackageCard.astro';
+import SizeScale from '../../components/SizeScale.astro';
+import { CATALOG_PDF, PRICE_NOTE, SPECIAL_NOTE } from '../../data/site';
+import Layout from '../../layouts/Layout.astro';
+import { PACKAGES } from '../../lib/catalog';
+---
+<Layout title="Catálogo interactivo de charolas" description="Elige tamaño, color y cajas, mira tu charola al momento y envía tu lista de cotización por WhatsApp. Precios de referencia con IVA incluido." crumbs={[['Inicio', '/'], ['Catálogo interactivo']]}>
+  <section class="wrap">
+    <div class="page-head"><h1>Arma tu cotización</h1><p class="lead">Elige tamaño, color y cajas. Agrega las configuraciones que necesites y envíalas juntas por WhatsApp.</p></div>
+    <Configurator syncUrl />
+    <p class="small muted note">Vista ilustrativa: usa la fotografía de la charola mediana ajustada a cada medida, y el tono puede variar en pantalla. {SPECIAL_NOTE} {PRICE_NOTE}</p>
+  </section>
+  <section class="section wrap"><div class="head"><h2>Fichas de producto</h2></div><SizeScale /></section>
+  <section class="packs section"><div class="wrap">
+    <div class="head"><h2>Paquetes listos para agregar</h2><p class="lead">Cada paquete entra a tu lista como cajas que puedes ajustar una por una.</p></div>
+    <div class="grid">{PACKAGES.filter((p) => p.group !== 'Paquetes base').map((pkg) => <PackageCard pkg={pkg} />)}</div>
+  </div></section>
+  {CATALOG_PDF && <section class="section wrap pdf"><div><h2>Catálogo 2026 en PDF</h2><p class="lead">Tamaños, colores, aplicaciones y paquetes en un documento para compartir.</p></div><a class="btn" href={CATALOG_PDF} download data-track="catalog_download" data-where="catalogo">Descargar catálogo</a></section>}
+  <Closing title="¿Necesitas otra combinación?" text="Cuéntanos tamaños, colores y cantidades, y preparamos una propuesta para tu operación." where="catalogo" />
+</Layout>
+<style>
+  .note { margin-top: 2rem; max-width: 90ch; } .packs { background: var(--sand); } .grid { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); }
+  .pdf { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: space-between; align-items: end; } .pdf div { display: grid; gap: .8rem; }
+</style>

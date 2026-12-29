@@ -1,0 +1,28 @@
+---
+import { TRAYS } from '../data/media';
+import { Image } from 'astro:assets';
+// De abajo hacia arriba; la distancia entre charolas se cierra con el scroll.
+const order = ['negro', 'cafe', 'gris', 'blanco', 'beige', 'azul', 'rojo'] as const;
+---
+<div class="scene" aria-hidden="true">
+  <div class="iso">
+    {order.map((id, i) => <Image src={TRAYS[id]} alt="" widths={[420, 720, 1000]} sizes="(min-width: 1000px) 40vw, 72vw" format="webp" quality={82} loading="eager" fetchpriority={id === 'rojo' ? 'high' : 'auto'} style={`--i:${i}`} />)}
+  </div>
+</div>
+<style>
+  .scene { perspective: 2400px; display: grid; place-items: center; height: 100%; --gap: 1; }
+  .iso { position: relative; width: min(74%, 560px); aspect-ratio: 4/3; transform-style: preserve-3d; transform: translateY(24%) rotateX(56deg) rotateZ(-34deg); }
+  .iso :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; transform: translateZ(calc(var(--i) * (9px + var(--gap) * var(--step, 50px)))); filter: drop-shadow(-10px 14px 12px rgb(2 12 20 / .42)); }
+  @media (max-width: 999px) { .scene { --step: 25px; } .iso { width: min(66%, 380px); transform: translateY(27%) rotateX(56deg) rotateZ(-34deg); } }
+  @media (prefers-reduced-motion: no-preference) { .iso :global(img) { animation: open 1.5s var(--ease) backwards; } @keyframes open { from { transform: translateZ(calc(var(--i) * 6px)); } } }
+</style>
+<script>
+  const scene = document.querySelector<HTMLElement>('.scene');
+  if (scene && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let busy = false;
+    addEventListener('scroll', () => {
+      if (busy) return; busy = true;
+      requestAnimationFrame(() => { scene.style.setProperty('--gap', String(Math.max(0, 1 - scrollY / (innerHeight * .75)))); busy = false; });
+    }, { passive: true });
+  }
+</script>

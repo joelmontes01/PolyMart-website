@@ -1,0 +1,55 @@
+---
+import { CONTACT, PRICE_NOTE } from '../data/site';
+import Icon from './Icon.astro';
+interface Props { where: string }
+const { where } = Astro.props;
+---
+<div class="quote" data-quote={where} data-phone={CONTACT.whatsapp} data-email={CONTACT.email}>
+  <div class="q-empty" data-empty>
+    <span class="mini" style="--c:var(--sand)" aria-hidden="true"></span>
+    <p><strong>Tu lista está vacía.</strong><br />Elige tamaño, color y cajas, y agrégalos para cotizarlos juntos.</p>
+    <a class="btn" href="/catalogo/#configurador" data-close-quote>Armar mi selección</a>
+  </div>
+  <div class="q-full" data-full hidden>
+    <ul class="q-lines" data-lines></ul>
+    <form data-contact class="q-contact">
+      <details>
+        <summary>Agregar mis datos <span class="muted">(opcional)</span></summary>
+        <div>
+          <label class="field">Nombre<input name="name" autocomplete="name" maxlength="80" /></label>
+          <label class="field">Empresa<input name="company" autocomplete="organization" maxlength="80" /></label>
+          <label class="field">Notas para tu cotización<textarea name="notes" maxlength="400" rows="3"></textarea></label>
+        </div>
+      </details>
+    </form>
+    <div class="q-end">
+      <dl class="nums">
+        <div><dt>Cajas</dt><dd data-t-boxes></dd></div>
+        <div><dt>Piezas</dt><dd data-t-pieces></dd></div>
+        <div class="big"><dt>Estimado</dt><dd data-t-estimate></dd></div>
+      </dl>
+      <p class="small muted" data-t-special hidden>El estimado no incluye los colores especiales.</p>
+      <a class="btn wa full" data-wa target="_blank" rel="noopener"><Icon name="wa" />Enviar por WhatsApp</a>
+      <div class="q-alt">
+        <a class="link" data-mail>Enviar por correo</a>
+        <button type="button" class="link" data-copy>Copiar texto</button>
+        <button type="button" class="link" data-clear>Vaciar lista</button>
+      </div>
+      <p class="small muted">{PRICE_NOTE} La lista se guarda solo en este navegador.</p>
+    </div>
+  </div>
+</div>
+<style is:global>
+  .q-empty { display: grid; justify-items: start; gap: 1.1rem; padding-block: 1.5rem; } .q-empty .mini { width: 92px; }
+  .q-line { display: grid; grid-template-columns: 56px 1fr 40px; gap: .8rem .9rem; padding-block: 1.15rem; border-bottom: 1px solid var(--line); }
+  .q-line:first-child { padding-top: .25rem; }
+  .q-main { display: grid; gap: .3rem; justify-items: start; min-width: 0; overflow-wrap: anywhere; } .q-main h3 { font-size: 1.08rem; }
+  .q-color { font-weight: 600; font-size: .95rem; max-width: 100%; }
+  .q-color select { min-height: 40px; max-width: 100%; border: 1.5px solid #8b8f8c; border-radius: 8px; background: #fff; padding: 0 .5rem; font-weight: 580; }
+  .q-del { width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: transparent; border-radius: 8px; color: var(--ink-2); } .q-del:hover { background: var(--sand-2); color: var(--error); }
+  .q-foot { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 1rem; } .q-foot p { text-align: right; line-height: 1.35; }
+  .q-contact summary { padding: 1.1rem 0; font-weight: 640; cursor: pointer; } .q-contact summary .muted { font-weight: 400; } .q-contact div { display: grid; gap: .9rem; padding-bottom: 1.3rem; }
+  .q-end { border-top: 1.5px solid var(--ink); padding-top: 1.1rem; display: grid; gap: .85rem; }
+  .q-end dl div { display: flex; justify-content: space-between; align-items: baseline; padding: .15rem 0; } .q-end dd { font-weight: 660; } .q-end .big dd { font-size: 1.5rem; font-weight: 740; }
+  .q-alt { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; } .q-alt .link { font-size: .94rem; min-height: 40px; display: inline-flex; align-items: center; }
+</style>

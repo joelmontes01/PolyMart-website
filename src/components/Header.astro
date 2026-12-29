@@ -1,0 +1,58 @@
+---
+import { NAV, NAV_MORE, waLink } from '../data/site';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+const path = Astro.url.pathname;
+const current = (href: string) => (path === href ? 'page' : undefined);
+---
+<header class="site-header">
+  <div class="wrap bar-in">
+    <Logo />
+    <nav class="desk" aria-label="Principal">
+      <ul>{NAV.map((n) => <li><a href={n.href} aria-current={current(n.href)}>{n.label}</a></li>)}</ul>
+    </nav>
+    <button type="button" class="list-btn" data-open-quote aria-label="Abrir lista de cotización" aria-haspopup="dialog">
+      <Icon name="list" size={22} /><span class="txt">Mi cotización</span><span class="count nums" data-quote-count hidden>0</span>
+    </button>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Menú">
+      <span class="i-open"><Icon name="menu" size={26} /></span><span class="i-close"><Icon name="close" size={26} /></span>
+    </button>
+  </div>
+  <nav id="menu" class="menu" aria-label="Menú móvil" hidden>
+    <ul class="wrap">
+      {[...NAV, ...NAV_MORE].map((n) => <li><a href={n.href} aria-current={current(n.href)}>{n.label}</a></li>)}
+      <li class="menu-wa"><a class="btn wa full" href={waLink()} target="_blank" rel="noopener" data-track="whatsapp_click" data-where="menu"><Icon name="wa" />Escribir por WhatsApp</a></li>
+    </ul>
+  </nav>
+</header>
+<style>
+  .site-header { position: sticky; top: 0; z-index: 30; background: var(--paper); border-bottom: 1px solid var(--line); }
+  .bar-in { height: var(--header); display: flex; align-items: center; gap: .6rem; }
+  .desk { margin-inline: auto; display: none; }
+  .desk ul { display: flex; gap: clamp(1rem, 2vw, 2rem); }
+  .desk a { display: block; padding: .6rem 0; text-decoration: none; font-weight: 580; font-size: .96rem; border-bottom: 2px solid transparent; }
+  .desk a:hover, .desk a[aria-current] { border-color: var(--brand); }
+  .list-btn { position: relative; margin-left: auto; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 .75rem; border: 1.5px solid var(--ink); background: transparent; border-radius: 10px; font-weight: 640; font-size: .94rem; }
+  .list-btn:hover { background: var(--ink); color: #fff; }
+  .count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: var(--brand); color: #fff; font-size: .78rem; font-weight: 720; }
+  .menu-btn { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; margin-right: -.5rem; }
+  .i-close, [aria-expanded='true'] .i-open { display: none; } [aria-expanded='true'] .i-close { display: block; }
+  .menu { position: absolute; inset: 100% 0 auto; height: calc(100dvh - var(--header)); overflow-y: auto; background: var(--paper); padding-block: .75rem 2rem; }
+  .menu li:not(.menu-wa) { border-bottom: 1px solid var(--line); }
+  .menu li:not(.menu-wa) a { display: block; padding: .82rem 0; font-size: 1.22rem; font-weight: 680; text-decoration: none; }
+  .menu a[aria-current] { color: var(--brand); }
+  .menu-wa { margin-top: 1.5rem; }
+  @media (max-width: 519px) { .txt { display: none; } .list-btn { padding: 0 .6rem; } }
+  @media (min-width: 1000px) { .desk { display: block; } .menu-btn, .menu { display: none; } .list-btn { margin-left: 0; } }
+</style>
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.menu-btn')!, menu = document.getElementById('menu')!;
+  const set = (open: boolean) => {
+    btn.setAttribute('aria-expanded', String(open)); menu.hidden = !open;
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+  btn.addEventListener('click', () => set(menu.hidden));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { set(false); btn.focus(); } });
+  matchMedia('(min-width: 1000px)').addEventListener('change', () => set(false));
+  document.querySelector('.list-btn')!.addEventListener('click', () => set(false));
+</script>
