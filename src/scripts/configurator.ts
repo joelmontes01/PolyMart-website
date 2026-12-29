@@ -51,7 +51,7 @@ function init(root: HTMLElement) {
     if (syncUrl && started) {
       const p = new URLSearchParams(location.search);
       p.set('tamano', l.size); p.set('color', l.color); p.set('cajas', String(l.boxes));
-      history.replaceState(null, '', `?${p}${location.hash}`);
+      try { history.replaceState(null, '', `?${p}${location.hash}`); } catch { /* vista incrustada: la URL no cambia */ }
     }
   }
 
