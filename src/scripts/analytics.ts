@@ -1,4 +1,5 @@
 /** Google Analytics solo después de aceptar, y solo en el dominio real. */
+import { INFORMATIVA } from '../lib/mode';
 import { GA_ID, decide, safeEvent, safeUrl, type Choice } from '../lib/analytics';
 
 const KEY = 'polymart-medicion-v1';
@@ -13,7 +14,7 @@ export const choice = () => decide(stored(), (navigator as { globalPrivacyContro
 function gtag(..._: unknown[]) { window.dataLayer!.push(arguments); }
 
 function start() {
-  if (!REAL) return;
+  if (INFORMATIVA || !REAL) return;
   w[`ga-disable-${GA_ID}`] = false;
   window.pm = { track(name, params) { const e = safeEvent(name, params); if (e) try { gtag('event', ...e); } catch { /* la medición nunca detiene el sitio */ } } };
   if (loaded) return;
@@ -37,7 +38,7 @@ function stop() {
   }
 }
 
-const bar = document.querySelector<HTMLElement>('[data-consent]');
+const bar = INFORMATIVA ? null : document.querySelector<HTMLElement>('[data-consent]');
 function show(open: boolean) {
   if (!bar) return;
   bar.hidden = !open;
@@ -56,10 +57,12 @@ export function choose(c: Choice) {
   apply();
 }
 
-document.addEventListener('click', (e) => {
-  const b = (e.target as Element).closest<HTMLElement>('[data-measure]');
-  if (b) choose(b.dataset.measure as Choice);
-});
-window.addEventListener('storage', (e) => { if (e.key === KEY || e.key === null) { memory = null; apply(); } });
-window.addEventListener('resize', () => { if (bar && !bar.hidden) show(true); });
-apply();
+if (!INFORMATIVA) {
+  document.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('[data-measure]');
+    if (b) choose(b.dataset.measure as Choice);
+  });
+  window.addEventListener('storage', (e) => { if (e.key === KEY || e.key === null) { memory = null; apply(); } });
+  window.addEventListener('resize', () => { if (bar && !bar.hidden) show(true); });
+  apply();
+}

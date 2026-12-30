@@ -1,0 +1,23 @@
+{
+  "schema": "polymart.quote-request",
+  "version": "1.0",
+  "id": "3f2b8c14-7a5d-4e21-9c36-5b1f0a7d2e48",
+  "reference": "PM-7K2QX",
+  "revision": 1,
+  "idempotencyKey": "3f2b8c14-7a5d-4e21-9c36-5b1f0a7d2e48:1",
+  "createdAt": "2027-01-15T16:30:00.000Z",
+  "channel": "whatsapp",
+  "status": "initiated",
+  "source": { "site": "polymarts.com", "page": "/cotizacion/", "placement": "cotizacion" },
+  "contact": { "name": "Persona Ejemplo", "company": "Comedor Ficticio" },
+  "notes": "Entrega en la mañana",
+  "catalogVersion": "2026",
+  "currency": "MXN",
+  "taxIncluded": true,
+  "priceType": "reference",
+  "items": [
+    { "productId": "charola-mediana", "size": "mediana", "color": "azul", "customColor": null, "boxes": 3, "piecesPerBox": 24, "pieces": 72, "boxPrice": 1740, "estimate": 5220 },
+    { "productId": "charola-grande", "size": "grande", "color": "especial", "customColor": "Verde bosque", "boxes": 42, "piecesPerBox": 12, "pieces": 504, "boxPrice": null, "estimate": null }
+  ],
+  "totals": { "boxes": 45, "pieces": 576, "estimate": 5220, "hasUnpricedItems": true }
+}

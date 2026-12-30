@@ -2,11 +2,13 @@
 import { CONTACT, PRIVACY_DATE, mailLink } from '../../data/site';
 import Layout from '../../layouts/Layout.astro';
 import { legalProblems, readLegal } from '../../lib/legal';
+import { INFORMATIVA } from '../../lib/mode';
 // Llegan de los secretos de GitHub al publicar. Sin ellos la página sale como borrador.
-const legal = readLegal(process.env), ready = !legalProblems(legal).length;
+const legal = readLegal(process.env), ready = !INFORMATIVA && !legalProblems(legal).length;
+const status = INFORMATIVA ? 'provisional' : ready ? 'completo' : 'borrador';
 const arco = mailLink('Datos personales: solicitud', ['Nombre completo:', 'Medio para responderte:', 'Qué solicitas (acceso, rectificación, cancelación, oposición o retirar tu consentimiento):', 'Datos a los que se refiere:', '', 'Adjunta un documento que acredite tu identidad o la de quien te representa.']);
 const uses: [string, string][] = [
-  ['Preparar tu cotización y dar seguimiento', 'Nombre, empresa, teléfono, correo, productos, cantidades, colores, notas, lugar y fecha de entrega.'],
+  ['Preparar tu cotización y dar seguimiento', INFORMATIVA ? 'Tu teléfono o correo, los productos, cantidades y colores, y lo que nos cuentes para cotizar, como lugar y fecha de entrega.' : 'Nombre, empresa, teléfono, correo, productos, cantidades, colores, notas, lugar y fecha de entrega.'],
   ['Atender tu pedido', 'Datos de contacto y entrega, y comprobante de pago. No pedimos datos de tarjetas.'],
   ['Emitir tu factura, si la solicitas', 'Los datos fiscales que exige el comprobante.'],
   ['Responder dudas, aclaraciones y solicitudes sobre tus datos', 'Tus datos de contacto y el contenido de la conversación.'],
@@ -14,38 +16,40 @@ const uses: [string, string][] = [
 const places: [string, string][] = [
   ['WhatsApp', 'Al enviar el mensaje, recibimos tu número, el nombre de tu perfil y lo que escribas. WhatsApp, de Meta, presta el servicio con sus propias condiciones. El sitio solo prepara el texto: tú decides si lo envías.'],
   ['Correo electrónico', 'Recibimos tu dirección y el contenido del mensaje en una cuenta de Gmail, de Google.'],
-  ['Tu navegador', 'Tu lista, los datos opcionales, la referencia de la solicitud y tu decisión sobre la medición se guardan en tu dispositivo hasta que los borres. No los recibimos mientras no envíes la lista.'],
+  ['Tu navegador', INFORMATIVA ? 'Tu lista y la referencia de la solicitud se guardan en tu dispositivo hasta que las borres. El sitio no te pide nombre, empresa ni otros datos personales.' : 'Tu lista, los datos opcionales, la referencia de la solicitud y tu decisión sobre la medición se guardan en tu dispositivo hasta que los borres. No los recibimos mientras no envíes la lista.'],
   ['Alojamiento del sitio', 'GitHub, que aloja las páginas, puede registrar datos técnicos de la conexión, como la dirección IP, por seguridad.'],
 ];
 ---
-<Layout title="Aviso de privacidad" description="Qué datos personales trata PolyMart al cotizar por WhatsApp o correo, para qué los usa, cómo solicitar su corrección o eliminación y cómo decidir sobre la medición." noindex crumbs={[['Inicio', '/'], ['Aviso de privacidad']]}>
-  <article class="wrap legal" data-legal={ready ? 'completo' : 'borrador'}>
+<Layout title="Aviso de privacidad" description="Qué datos personales trata PolyMart al cotizar por WhatsApp o correo, para qué los usa y cómo solicitar su corrección, eliminación o que dejemos de usarlos." noindex crumbs={[['Inicio', '/'], ['Aviso de privacidad']]}>
+  <article class="wrap legal" data-legal={status}>
     <header class="page-head"><h1>Aviso de privacidad</h1><p class="lead">Usamos tus datos para cotizar y atender tu pedido. No los vendemos ni los usamos para publicidad.</p><p class="small muted">Última actualización: {PRIVACY_DATE}</p></header>
-    {!ready && <p class="draft"><strong>Borrador.</strong> Faltan la identidad o el domicilio para notificaciones del responsable. El sitio no se puede publicar así.</p>}
+    {status === 'borrador' && <p class="draft"><strong>Borrador.</strong> Faltan la identidad o el domicilio para notificaciones del responsable. La versión completa no se puede publicar así.</p>}
+    {status === 'provisional' && <p class="draft"><strong>Versión provisional.</strong> Este aviso está en preparación: faltan la identidad completa y el domicilio para notificaciones del responsable. No sustituye al aviso definitivo.</p>}
 
     <section><h2>Quién es responsable</h2><div>
       {ready
         ? <p><strong>{legal.name}</strong>, persona física que opera el nombre comercial PolyMart, con domicilio para recibir notificaciones en {legal.address}, es responsable del tratamiento de tus datos personales.</p>
-        : <p><mark>[Nombre legal, se agrega al publicar]</mark>, persona física que opera el nombre comercial PolyMart, con domicilio para recibir notificaciones en <mark>[domicilio pendiente]</mark>, es responsable del tratamiento de tus datos personales.</p>}
-      <p>Ese domicilio es para notificaciones. No es un punto de venta ni de entrega.</p>
+        : <p>PolyMart, nombre comercial de una persona física con ubicación comercial en {CONTACT.city}, es responsable del tratamiento de tus datos personales. <mark>Pendiente: nombre legal y domicilio para recibir notificaciones.</mark></p>}
+      <p>{ready ? 'Ese domicilio es para notificaciones. No es un punto de venta ni de entrega.' : 'Monterrey es la ubicación comercial. No es un domicilio para notificaciones ni un punto de venta.'}</p>
       <p>Contacto para privacidad: <a href={arco}>{CONTACT.email}</a>.</p></div></section>
 
     <section><h2>Qué datos usamos y para qué</h2><div>
       <dl>{uses.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
-      <p>Estas finalidades son necesarias para la relación que solicitas. No requerimos datos sensibles, como los de salud, creencias u origen; te pedimos no incluirlos en las notas.</p>
-      <p>La única finalidad opcional es medir el uso del sitio, y solo ocurre si la aceptas.</p></div></section>
+      <p>Estas finalidades son necesarias para la relación que solicitas. No requerimos datos sensibles, como los de salud, creencias u origen; te pedimos no incluirlos en tus mensajes.</p>
+      <p>{INFORMATIVA ? 'No hay finalidades opcionales: el sitio no mide visitas ni usa tus datos para publicidad.' : 'La única finalidad opcional es medir el uso del sitio, y solo ocurre si la aceptas.'}</p></div></section>
 
     <section><h2>Dónde pasan tus datos</h2><div>
       <dl>{places.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl></div></section>
 
-    <section id="medicion"><h2>Medición con Google Analytics</h2><div>
+    <section id="medicion"><h2>{INFORMATIVA ? 'Medición y datos en tu navegador' : 'Medición con Google Analytics'}</h2><div>
+      {INFORMATIVA ? <p>Esta versión del sitio no usa Google Analytics, cookies ni otras herramientas de medición.</p> : <>
       <p>No se carga hasta que la aceptas. Si la rechazas, el sitio funciona igual.</p>
-      <p>Al aceptarla, Google recibe las páginas que visitas, acciones como elegir un tamaño o abrir WhatsApp, la ubicación aproximada, el tipo de dispositivo y un identificador guardado en las cookies <code>_ga</code>, que pueden durar hasta dos años. No enviamos a Analytics tu nombre, empresa, notas, mensajes, correo, teléfono ni la referencia de tu solicitud, y desactivamos sus funciones publicitarias.</p>
+      <p>Al aceptarla, Google recibe las páginas que visitas, acciones como elegir un tamaño o abrir WhatsApp, la ubicación aproximada, el tipo de dispositivo y un identificador guardado en las cookies <code>_ga</code>, que pueden durar hasta dos años. No enviamos a Analytics tu nombre, empresa, notas, mensajes, correo, teléfono ni la referencia de tu solicitud, y desactivamos sus funciones publicitarias.</p></>}
       <div class="box" data-privacy>
-        <p role="status"><strong>Medición:</strong> <span data-state>requiere JavaScript, por ahora no se mide nada.</span></p>
-        <div class="row"><button type="button" class="btn line" data-measure="no">Rechazar</button><button type="button" class="btn line" data-measure="si">Aceptar</button></div>
-        <p>También puedes borrar de este navegador tu lista, tus datos opcionales y la referencia. Lo que ya enviaste por WhatsApp o correo no se borra así.</p>
-        <button type="button" class="link" data-wipe>Borrar mi lista y mis datos</button><p class="small" role="status" data-wiped></p>
+        {!INFORMATIVA && <p role="status"><strong>Medición:</strong> <span data-state>requiere JavaScript, por ahora no se mide nada.</span></p>}
+        {!INFORMATIVA && <div class="row"><button type="button" class="btn line" data-measure="no">Rechazar</button><button type="button" class="btn line" data-measure="si">Aceptar</button></div>}
+        <p>{INFORMATIVA ? 'Puedes borrar de este navegador tu lista y la referencia.' : 'También puedes borrar de este navegador tu lista, tus datos opcionales y la referencia.'} Lo que ya enviaste por WhatsApp o correo no se borra así.</p>
+        <button type="button" class="link" data-wipe>{INFORMATIVA ? 'Borrar mi lista' : 'Borrar mi lista y mis datos'}</button><p class="small" role="status" data-wiped></p>
       </div></div></section>
 
     <section><h2>Con quién los compartimos</h2><div>
@@ -66,17 +70,18 @@ const places: [string, string][] = [
   </article>
 </Layout>
 <script>
-  import '../../scripts/analytics';
+  import { INFORMATIVA } from '../../lib/mode';
   import { choice } from '../../scripts/analytics';
   import { quote } from '../../scripts/quote-store';
-  const state = document.querySelector<HTMLElement>('[data-state]')!, buttons = document.querySelectorAll<HTMLElement>('[data-privacy] [data-measure]');
+  const state = document.querySelector<HTMLElement>('[data-state]'), buttons = document.querySelectorAll<HTMLElement>('[data-privacy] [data-measure]');
   const paint = () => {
+    if (INFORMATIVA || !state) return;
     const c = choice();
     state.textContent = c === 'si' ? 'aceptada en este navegador.' : c === 'no' ? 'rechazada en este navegador.' : 'sin respuesta. No se mide nada.';
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.measure === c)));
   };
   paint(); document.addEventListener('medicion', paint);
-  document.querySelector('[data-wipe]')!.addEventListener('click', () => { quote.forget(); document.querySelector('[data-wiped]')!.textContent = 'Listo. Borramos tu lista, tus datos y la referencia de este navegador.'; });
+  document.querySelector('[data-wipe]')!.addEventListener('click', () => { quote.forget(); document.querySelector('[data-wiped]')!.textContent = 'Listo. Ya no queda nada de tu lista en este navegador.'; });
 </script>
 <style>
   .legal { padding-bottom: var(--section); } header { display: grid; gap: .9rem; } h2 { font-size: 1.5rem; }

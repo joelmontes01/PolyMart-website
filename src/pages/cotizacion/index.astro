@@ -1,7 +1,7 @@
 ---
 import Icon from '../../components/Icon.astro';
 import QuoteList from '../../components/QuoteList.astro';
-import { CONTACT, corporateMail, waLink } from '../../data/site';
+import { CONTACT, CORPORATE_FIELDS, corporateMail, waLink } from '../../data/site';
 import Layout from '../../layouts/Layout.astro';
 ---
 <Layout title="Cotizar charolas por WhatsApp o correo" description="Cotiza charolas de plástico por WhatsApp con tu lista de tamaños, colores y cajas. Para compras de empresa, usa el correo con los datos listos para llenar." crumbs={[['Inicio', '/'], ['Cotización']]}>
@@ -12,7 +12,7 @@ import Layout from '../../layouts/Layout.astro';
       <section class="on-dark wa-box"><Icon name="wa" size={34} /><h2>¿Prefieres platicarlo?</h2><p class="muted">Escríbenos sin armar la lista. Ayuda si nos dices qué sirves, cuántas personas atiendes y para cuándo las necesitas.</p>
         <a class="btn light full" href={waLink()} target="_blank" rel="noopener" data-track="whatsapp_click" data-where="cotizacion-contacto">WhatsApp {CONTACT.phoneDisplay}</a>
         <a class="link" href={`tel:${CONTACT.phoneIntl}`} data-track="phone_click" data-where="cotizacion">O llámanos al mismo número</a></section>
-      <section class="corp"><h2>Compras de empresa</h2><p class="muted">Abre un correo con los campos para cotizar: empresa, tamaños, piezas, color, lugar, fecha y factura.</p>
+      <section class="corp"><h2>Compras de empresa</h2><p class="muted">Abre un correo con los campos para cotizar: {CORPORATE_FIELDS}.</p>
         <a class="btn line full" href={corporateMail} data-track="email_click" data-where="cotizacion-empresa">Solicitar por correo</a><p class="small muted">{CONTACT.email}<br /><a href="/aviso-de-privacidad/">Aviso de privacidad</a></p></section>
     </aside>
   </div>

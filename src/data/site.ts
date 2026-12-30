@@ -1,4 +1,5 @@
 import { existsSync, statSync } from 'node:fs';
+import { INFORMATIVA } from '../lib/mode';
 
 /** Contacto y textos generales. Precios, medidas y paquetes: src/lib/catalog.ts */
 export const CONTACT = {
@@ -17,12 +18,20 @@ export const waLink = (text = 'Hola, PolyMart. Me interesa cotizar charolas para
 export const mailLink = (subject: string, lines: string[]) =>
   `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\r\n'))}`;
 /** Correo para áreas de compras, con los campos que hacen falta para cotizar. */
-export const corporateMail = mailLink('Solicitud de cotización corporativa de charolas', [
+export const corporateMail = mailLink('Solicitud de cotización corporativa de charolas', INFORMATIVA ? [
+  'Hola, PolyMart. Solicito una cotización con estos datos:', '',
+  'Tamaños (chica 10 × 14, mediana 12 × 16, grande 14 × 18):', 'Colores:', 'Número de piezas o cajas:', 'Fecha en que se necesitan:', '¿Requiere factura? (sí / no):',
+] : [
   'Hola, PolyMart. Solicito una cotización con estos datos:', '',
   'Empresa:', 'Nombre y puesto:', 'Teléfono:', '',
   'Tamaños (chica 10 × 14, mediana 12 × 16, grande 14 × 18):', 'Colores:', 'Número de piezas o cajas:', '',
   'Lugar de entrega:', 'Fecha en que se necesitan:', '¿Requiere factura? (sí / no):', 'Comentarios:',
 ]);
+
+/** Lo que pide ese correo, para describirlo en las páginas. */
+export const CORPORATE_FIELDS = INFORMATIVA ? 'tamaños, piezas, color, fecha y factura' : 'empresa, tamaños, piezas, color, lugar, fecha y factura';
+/** Cómo pedir factura. En la versión informativa no se invita a mandar datos fiscales. */
+export const INVOICE = INFORMATIVA ? 'Te pediremos los datos necesarios al confirmar tu pedido.' : 'Comparte tus datos fiscales por WhatsApp o correo.';
 
 /**
  * Códigos de verificación por etiqueta HTML. Pega solo el valor de `content`
@@ -60,7 +69,7 @@ export const LANDINGS = [
 ];
 
 /** Fecha visible del aviso de privacidad. Cámbiala con cada modificación. */
-export const PRIVACY_DATE = '29 de diciembre de 2026';
+export const PRIVACY_DATE = '30 de diciembre de 2026';
 
 export const PRICE_NOTE = 'Precios de referencia con IVA incluido. Venta sujeta a cantidad mínima por tamaño. El precio final depende de cotización, disponibilidad, volumen y configuración del pedido.';
 export const COLOR_NOTE = 'Disponibilidad de colores sujeta a inventario.';
@@ -89,7 +98,7 @@ export const FAQ = [
   { q: '¿Cuántas piezas trae cada caja?', a: 'Las charolas chica y mediana se manejan en cajas de 24 piezas. La grande, en cajas de 12.' },
   { q: '¿Se pueden pedir colores especiales?', a: 'Sí, bajo pedido a partir de 504 piezas, sujeto a confirmación y a las condiciones comerciales vigentes.' },
   { q: '¿Los precios publicados son finales?', a: 'Son precios de referencia con IVA incluido. El precio final depende de la cotización, la disponibilidad, el volumen y la configuración de tu pedido.' },
-  { q: '¿Generan factura?', a: 'Sí. Compártenos tus datos fiscales por WhatsApp o correo para hacértela llegar.' },
+  { q: '¿Generan factura?', a: `Sí. ${INVOICE}` },
   { q: '¿Entregan el mismo día?', a: 'Por el momento no. En Monterrey, la entrega mínima es de un día después de la compra para pedidos realizados antes de las 2:00 p. m., según el inventario disponible.' },
   { q: '¿Cuál es el tiempo de entrega?', a: 'Depende del volumen del pedido y de la disponibilidad de inventario. Escríbenos para confirmarlo.' },
   { q: '¿Qué formas de pago aceptan?', a: 'Transferencia bancaria y efectivo. Confírmalo al momento de hacer tu pedido.' },

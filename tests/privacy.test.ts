@@ -31,9 +31,14 @@ test('datos legales: completos, sin claves fiscales y sin repetir el valor', () 
 test('el candado detiene la publicación y no muestra los datos', () => {
   const run = (env: Record<string, string>) => { const r = spawnSync(process.execPath, ['scripts/check-release.mjs'], { env: { PATH: process.env.PATH!, ...env }, encoding: 'utf8' }); return { code: r.status, out: r.stdout + r.stderr }; };
   assert.equal(run({}).code, 1);
-  assert.equal(run({ AVISO_NOMBRE: NAME, CONFIRMAR: 'PUBLICAR' }).code, 1);
-  assert.equal(run({ AVISO_NOMBRE: NAME, AVISO_DOMICILIO: ADDRESS, CONFIRMAR: 'publicar' }).code, 1);
-  const ok = run({ AVISO_NOMBRE: NAME, AVISO_DOMICILIO: ADDRESS, CONFIRMAR: 'PUBLICAR' }); assert.equal(ok.code, 0); assert.ok(!ok.out.includes('Ficticia') && !ok.out.includes('Inventada'));
+  assert.equal(run({ PUBLIC_MODO_SITIO: 'informativa', CONFIRMAR: 'PUBLICAR' }).code, 0);
+  assert.equal(run({ PUBLIC_MODO_SITIO: 'informativa' }).code, 1);
+  // Sin versión elegida no se publica, aunque los datos estén completos.
+  assert.equal(run({ AVISO_NOMBRE: NAME, AVISO_DOMICILIO: ADDRESS, CONFIRMAR: 'PUBLICAR' }).code, 1);
+  const full = { PUBLIC_MODO_SITIO: 'completa' };
+  assert.equal(run({ ...full, AVISO_NOMBRE: NAME, CONFIRMAR: 'PUBLICAR' }).code, 1);
+  assert.equal(run({ AVISO_NOMBRE: NAME, AVISO_DOMICILIO: ADDRESS, CONFIRMAR: 'publicar', ...full }).code, 1);
+  const ok = run({ ...full, AVISO_NOMBRE: NAME, AVISO_DOMICILIO: ADDRESS, CONFIRMAR: 'PUBLICAR' }); assert.equal(ok.code, 0); assert.ok(!ok.out.includes('Ficticia') && !ok.out.includes('Inventada'));
 });
 
 test('ninguna imagen ni PDF del repositorio lleva autor o etiquetas de cuenta', () => {

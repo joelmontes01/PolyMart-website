@@ -1,6 +1,7 @@
 // Revisión SEO del sitio compilado. Uso: npm run build && npm run test:seo
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { verify } from '../scripts/verify-live.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
@@ -91,15 +92,19 @@ test('sin HubSpot, sin afirmar fabricación y sin datos privados', () => {
   assert.doesNotMatch(text, /\bRFC\b|\bCURP\b|\bCLABE\b|\b[A-ZÑ&]{4}\d{6}[A-Z0-9]{3}\b|(?<![\d.])\d{4}([ -]?)\d{4}\1\d{4}\1\d{4}\b/);
 });
 
+const INFO = process.env.PUBLIC_MODO_SITIO === 'informativa', STATUS = INFO ? 'provisional' : process.env.AVISO_DOMICILIO ? 'completo' : 'borrador';
+
 test('aviso de privacidad: completo, enlazado, sin indexar y sin datos personales en el repositorio', () => {
   assert.ok(notice.includes('name="robots" content="noindex"') && !notice.includes('rel="canonical"')); assert.ok(!readFileSync('dist/sitemap.xml', 'utf8').includes(NOTICE)); assert.ok(!/Disallow: .*aviso/.test(readFileSync('dist/robots.txt', 'utf8')));
   for (const p of paths) assert.ok(html[p].includes(`href="${NOTICE}"`), p);
   for (const w of ['WhatsApp', 'Gmail', 'Google Analytics', 'Tu navegador', 'GitHub', '20 días hábiles', '15 días hábiles', 'Secretaría Anticorrupción y Buen Gobierno', 'retirar tu consentimiento', 'domicilio para recibir notificaciones']) assert.ok(strip(notice).includes(w), w);
-  assert.match(notice, process.env.AVISO_DOMICILIO ? /data-legal="completo"/ : /data-legal="borrador"/);
+  assert.ok(notice.includes(`data-legal="${STATUS}"`));
+  if (STATUS !== 'completo') assert.ok(strip(notice).includes('ubicación comercial en Monterrey, Nuevo León, México') && /Pendiente: nombre legal y domicilio/.test(strip(notice)));
+  assert.doesNotMatch(strip(notice), /cumple con (todos|la ley)|conforme a la ley/i);
 });
 
 test('Analytics no viene en el HTML: se carga solo después de aceptar', () => {
-  for (const h of [...Object.values(html), notice]) { assert.doesNotMatch(h, /<script[^>]+googletagmanager/); assert.match(h, /data-consent hidden/); }
+  for (const h of [...Object.values(html), notice]) { assert.doesNotMatch(h, /<script[^>]+googletagmanager/); assert.equal(/data-consent hidden/.test(h), !INFO); }
 });
 
 test('la revisión del sitio publicado aprueba este build y detecta fallas', async () => {
@@ -117,11 +122,23 @@ test('la revisión del sitio publicado aprueba este build y detecta fallas', asy
   assert.equal(bad.errors.length, 3);
 });
 
+test('versión informativa: sin Analytics, campos personales ni conectores', () => {
+  const text = readdirSync('dist', { recursive: true }).filter((f) => /\.(html|js)$/.test(f)).map((f) => readFileSync(`dist/${f}`, 'utf8')).join('\n');
+  // Ninguna versión envía solicitudes a un sistema externo mientras no exista la dirección del CRM.
+  assert.doesNotMatch(text, /idempotency-key/i);
+  for (const re of [/googletagmanager/, /G-B2K4V624GN/, /name="company"/, /data-forget/, /Comparte tus datos fiscales/, /Nombre%20y%20puesto/]) assert.equal(re.test(text), !INFO, String(re));
+  for (const re of [/wa\.me\/52/, /mailto:/, /PolyMart-Catalogo-Charolas-2026\.pdf/, /data-wa/]) assert.match(text, re);
+  const run = (env) => spawnSync('node', ['scripts/check-release.mjs', '--dist'], { encoding: 'utf8', env: { PATH: process.env.PATH, CONFIRMAR: 'PUBLICAR', ...env } });
+  assert.equal(run({ PUBLIC_MODO_SITIO: 'informativa' }).status, INFO ? 0 : 1);
+  for (const env of [{ PUBLIC_MODO_SITIO: 'completa' }, {}, { PUBLIC_MODO_SITIO: 'informativa', CONFIRMAR: 'si' }]) assert.equal(run(env).status, 1);
+});
+
 test('el workflow solo publica a mano, desde main y con datos legales', () => {
   const yml = readFileSync('.github/workflows/deploy.yml', 'utf8'), jobs = Object.fromEntries(yml.split('\njobs:\n')[1].split(/^  (?=\w+:$)/m).filter(Boolean).map((j) => [j.match(/^\w+/)[0], j]));
   assert.deepEqual(Object.keys(jobs), ['probar', 'compilar', 'publicar', 'verificar']);
   for (const [name, j] of Object.entries(jobs)) { assert.match(j, /if: github\.ref == 'refs\/heads\/main'/); if (name !== 'probar') assert.match(j, /&& github\.event_name == 'workflow_dispatch'/); }
   assert.doesNotMatch(jobs.probar, /secrets\.|upload|deploy-pages/); assert.ok(jobs.compilar.indexOf('check-release.mjs\n') < jobs.compilar.indexOf('npm run build')); assert.match(jobs.compilar, /check-release\.mjs --dist/);
+  assert.match(yml, /options: \[informativa, completa\], default: informativa/); for (const m of jobs.compilar.matchAll(/\$\{\{([^}]*secrets\.[^}]*)\}\}/g)) assert.match(m[1], /inputs\.version == 'completa' &&/);
   assert.match(jobs.publicar, /needs: compilar/); assert.doesNotMatch(yml.replace(/env:[\s\S]*?run:/g, ''), /secrets\.|inputs\./); assert.match(yml, /^permissions: \{\}$/m); assert.doesNotMatch(yml, /pull_request|schedule/);
   assert.deepEqual(readdirSync('.github/workflows'), ['deploy.yml']);
 });

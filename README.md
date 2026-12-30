@@ -1,6 +1,6 @@
 # PolyMart
 
-Sitio de [polymarts.com](https://polymarts.com): catálogo interactivo de charolas con lista de cotización por WhatsApp. Es un sitio estático hecho con [Astro](https://astro.build); no tiene servidor, base de datos ni variables de entorno.
+Sitio de [polymarts.com](https://polymarts.com): catálogo interactivo de charolas con lista de cotización por WhatsApp. Es un sitio estático hecho con [Astro](https://astro.build); no tiene servidor ni base de datos. Se compila en dos versiones, `informativa` y `completa`: ver [Publicación](#publicación).
 
 ## Uso local
 
@@ -11,7 +11,8 @@ npm install
 npm run dev        # http://localhost:4321
 npm test           # reglas de precios, piezas y mensaje de WhatsApp
 npm run check      # tipos
-npm run build      # genera dist/
+npm run build      # genera dist/ (versión completa, con el aviso en borrador)
+PUBLIC_MODO_SITIO=informativa npm run build   # versión informativa
 npm run test:e2e   # pruebas de navegador sobre dist/ (necesita Playwright con Chromium)
 ```
 
@@ -54,9 +55,11 @@ Astro genera las versiones WebP y los tamaños al compilar.
 
 Enlaces directos: `/catalogo/?tamano=mediana&color=azul&cajas=3`. Tamaños: `chica`, `mediana`, `grande`. Colores: `rojo`, `azul`, `negro`, `cafe`, `gris`, `blanco`, `beige`, `especial`.
 
-**Solicitudes:** `src/scripts/lead.ts` es el punto único por el que pasa cada cotización. Le da una referencia `PM-XXXXX`, la mide y la entrega a los conectores de `src/integrations/index.ts`, donde hoy no hay ninguno. Para conectar el CRM: [docs/CRM-INTEGRATION.md](docs/CRM-INTEGRATION.md).
+**Solicitudes:** `src/scripts/lead.ts` es el punto único por el que pasa cada cotización. Le da una referencia `PM-XXXXX`, la mide y la entrega a los conectores de `src/integrations/index.ts`, donde hoy no hay ninguno activo.
 
-**Google Analytics** (`G-B2K4V624GN`), solo en polymarts.com y solo si la persona acepta: `quote_start`, `product_view`, `add_to_quote`, `whatsapp_click`, `email_click`, `phone_click`, `quote_copy`, `catalog_download`, `catalog_open`. Miden intención, no cotizaciones recibidas; ver [docs/LANZAMIENTO.md](docs/LANZAMIENTO.md).
+**CRM:** `integrations/crm/` es código para el servidor del CRM, no para el sitio: lee los mensajes de WhatsApp y correo, guarda solicitudes sin duplicarlas y recibe envíos firmados. Contrato en [docs/CRM-INTEGRATION.md](docs/CRM-INTEGRATION.md) y conexión en [docs/CRM-CONEXION.md](docs/CRM-CONEXION.md). Si cambias `quoteMessage`, corre `npm test`: el lector depende de ese formato.
+
+**Google Analytics** (`G-B2K4V624GN`), solo en la versión completa, en polymarts.com y si la persona acepta: `quote_start`, `product_view`, `add_to_quote`, `whatsapp_click`, `email_click`, `phone_click`, `quote_copy`, `catalog_download`, `catalog_open`. Miden intención, no cotizaciones recibidas; ver [docs/LANZAMIENTO.md](docs/LANZAMIENTO.md).
 
 **SEO:** los textos de cada tamaño están en `src/data/size-pages.ts`. Toda página nueva en `src/pages` entra sola a `/sitemap.xml`; agrégala a `LANDINGS` en `src/data/site.ts` para enlazarla desde el pie. `npm run test:seo` revisa títulos, enlaces, datos estructurados y contenido repetido.
 
@@ -64,7 +67,7 @@ Enlaces directos: `/catalogo/?tamano=mediana&color=azul&cajas=3`. Tamaños: `chi
 
 ## Publicación
 
-`.github/workflows/deploy.yml` prueba cada cambio en `main`, pero **solo publica a mano**: Actions → Publicar sitio → Run workflow → `PUBLICAR`. Se detiene si faltan los datos legales. Pasos en [docs/LANZAMIENTO.md](docs/LANZAMIENTO.md).
+`.github/workflows/deploy.yml` prueba cada cambio en `main`, pero **solo publica a mano**: Actions → Publicar sitio → Run workflow → versión → `PUBLICAR`. La `informativa` no capta datos ni usa Analytics; la `completa` se detiene si faltan los datos legales. Pasos en [docs/LANZAMIENTO.md](docs/LANZAMIENTO.md).
 
 **Privacidad:** el nombre y el domicilio del aviso son secretos de GitHub, nunca texto del repositorio: [docs/AVISO-PRIVACIDAD.md](docs/AVISO-PRIVACIDAD.md). Un dato nuevo para Analytics debe agregarse a `src/lib/analytics.ts`; lo demás se descarta.
 

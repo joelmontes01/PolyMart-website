@@ -1,6 +1,11 @@
 # Aviso de privacidad: pendientes y configuración
 
-La página está en `/aviso-de-privacidad/`. El texto es un borrador basado en la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (DOF, 20 de marzo de 2025). **Pide a un abogado que lo revise antes de publicar.**
+La página está en `/aviso-de-privacidad/`. El texto es un borrador basado en la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (DOF, 20 de marzo de 2025). **Pide a un abogado que lo revise.**
+
+| Versión del sitio | Qué muestra el aviso |
+|---|---|
+| `informativa` | Provisional: "Monterrey, Nuevo León, México" solo como ubicación comercial, y la nota de que faltan identidad y domicilio. No aparece tu nombre ni afirma cumplir la ley |
+| `completa` | Definitivo, con los dos secretos de abajo. Sin ellos no se publica |
 
 > No escribas aquí, ni en ningún archivo, commit, incidencia o comentario, el nombre legal ni el domicilio. El repositorio es público.
 
@@ -15,7 +20,7 @@ La clave fiscal, el régimen y los datos bancarios no son requisito del aviso. N
 
 **Para registrarlos:** GitHub → repositorio → **Settings → Secrets and variables → Actions → pestaña Secrets → New repository secret**. No uses la pestaña *Variables*: su contenido aparece en los registros, que son públicos.
 
-`AVISO_DOMICILIO` va en una línea: calle, número, colonia, código postal, municipio y estado. Si falta algo, la publicación se detiene.
+`AVISO_DOMICILIO` va en una línea: calle, número, colonia, código postal, municipio y estado. Si falta algo, la publicación de la versión completa se detiene.
 
 ## Qué domicilio usar
 
@@ -59,4 +64,4 @@ Analytics recibe solo los datos de la lista cerrada de `src/lib/analytics.ts`: t
 - Eliminar conversaciones y cotizaciones que ya no necesites.
 - Compartir con quien entrega o lleva la contabilidad solo lo necesario.
 
-Si alguno no es cierto, cambia el texto antes de publicar. Con cada cambio actualiza `PRIVACY_DATE` en `src/data/site.ts`. Antes de conectar el CRM, agrégalo al aviso.
+Valen también para la versión informativa. Si alguno no es cierto, cambia el texto antes de publicar. Con cada cambio actualiza `PRIVACY_DATE` en `src/data/site.ts`. Antes de conectar el CRM, agrégalo al aviso.

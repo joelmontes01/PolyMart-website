@@ -3,7 +3,7 @@ import Closing from '../../components/Closing.astro';
 import PageHero from '../../components/PageHero.astro';
 import Qa from '../../components/Qa.astro';
 import { PHOTOS } from '../../data/media';
-import { PRICE_NOTE, corporateMail } from '../../data/site';
+import { INVOICE, PRICE_NOTE, corporateMail } from '../../data/site';
 import { sizePage } from '../../data/size-pages';
 import Layout from '../../layouts/Layout.astro';
 import { PACKAGES, SIZES, SPECIAL_MIN_PIECES, inchesLabel, mxn, num, plural } from '../../lib/catalog';
@@ -14,7 +14,7 @@ const faq = [
   { q: '¿Cuál es la compra mínima?', a: 'Una caja completa por tamaño: 24 piezas en chica o mediana y 12 en grande.' },
   { q: '¿El precio baja con el volumen?', a: 'Los precios publicados son de referencia. Para pedidos de cientos de piezas preparamos una cotización especial, donde se confirma el precio final.' },
   { q: '¿Se pueden mezclar tamaños y colores?', a: 'Sí, siempre por caja completa y según el inventario disponible.' },
-  { q: '¿Generan factura?', a: 'Sí, hay facturación para operaciones comerciales. Comparte tus datos fiscales por WhatsApp o correo.' },
+  { q: '¿Generan factura?', a: `Sí, hay facturación para operaciones comerciales. ${INVOICE}` },
 ];
 ---
 <Layout title="Charolas de plástico por mayoreo" description="Venta de charolas de plástico por mayoreo: cajas de 12 y 24 piezas, tabla de cajas por volumen, paquetes de hasta 360 piezas y colores especiales desde 504." crumbs={[['Inicio', '/'], ['Mayoreo']]}>

@@ -1,5 +1,6 @@
 import { COLORS, MAX_BOXES, cmLabel, inchesLabel, minBoxes, mxn, num, plural, sizeById, type ColorId } from '../lib/catalog';
 import { clampBoxes, lineColorLabel, lineEstimate, lineKey, linePieces, quoteMessage, totals, type Line } from '../lib/quote';
+import { INFORMATIVA } from '../lib/mode';
 import { submitLead } from './lead';
 import { quote } from './quote-store';
 import { toast } from './toast';
@@ -70,7 +71,7 @@ function mount(root: HTMLElement) {
     $('[data-t-estimate]').textContent = t.hasPriced ? mxn(t.estimate) : 'Por cotizar';
     $('[data-t-special]').hidden = !(t.hasSpecial && t.hasPriced);
     $('[data-ref]').textContent = identity.reference;
-    if (!contact.name && !contact.company && !contact.notes) form.reset();
+    if (!contact.name && !contact.company && !contact.notes) form?.reset();
   });
 
   const lineOf = (el: Element) => {
@@ -96,10 +97,13 @@ function mount(root: HTMLElement) {
     else quote.update(lineKey(line), { boxes: clampBoxes(el.value, line.size, line.color) });
   });
 
-  const { contact } = quote.get();
-  for (const name of ['name', 'company', 'notes'] as const) (form.elements.namedItem(name) as HTMLInputElement).value = contact[name] ?? '';
-  form.addEventListener('submit', (e) => e.preventDefault());
-  form.addEventListener('input', () => { quote.setContact(Object.fromEntries(new FormData(form))); });
+  if (!INFORMATIVA) {
+    const { contact } = quote.get();
+    for (const name of ['name', 'company', 'notes'] as const) (form.elements.namedItem(name) as HTMLInputElement).value = contact[name] ?? '';
+    form.addEventListener('submit', (e) => e.preventDefault());
+    form.addEventListener('input', () => { quote.setContact(Object.fromEntries(new FormData(form))); });
+    $('[data-forget]').addEventListener('click', () => { quote.setContact({}); toast('Datos borrados de este navegador'); });
+  }
 
   wa.addEventListener('click', (e) => {
     e.preventDefault();
@@ -112,7 +116,6 @@ function mount(root: HTMLElement) {
     try { await navigator.clipboard.writeText(message().replace(/\*/g, '')); toast('Selección copiada'); submitLead('copy', where); }
     catch { toast('No se pudo copiar. Usa WhatsApp o correo.'); }
   });
-  $('[data-forget]').addEventListener('click', () => { quote.setContact({}); toast('Datos borrados de este navegador'); });
   $('[data-clear]').addEventListener('click', () => {
     const before = quote.get();
     quote.clear();

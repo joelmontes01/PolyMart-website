@@ -4,7 +4,7 @@ import PackageCard from '../../../components/PackageCard.astro';
 import PageHero from '../../../components/PageHero.astro';
 import Qa from '../../../components/Qa.astro';
 import { PHOTOS } from '../../../data/media';
-import { PRICE_NOTE, corporateMail } from '../../../data/site';
+import { CORPORATE_FIELDS, PRICE_NOTE, corporateMail } from '../../../data/site';
 import Layout from '../../../layouts/Layout.astro';
 import { PACKAGES } from '../../../lib/catalog';
 const pkg = PACKAGES.find((p) => p.id === 'comedor-industrial')!;
@@ -27,7 +27,7 @@ const faq = [
     <div class="txt"><h2>360 charolas medianas, listas para cotizar</h2><p class="lead">El paquete Comedor Industrial del catálogo reúne 15 cajas en un solo color. Estandarizar tamaño y color facilita el control, el apilado y la reposición.</p><p class="lead">¿Tu comedor necesita otra cantidad? Agrégalo a tu lista y cambia el número de cajas.</p><p class="small muted">{PRICE_NOTE}</p></div>
     <PackageCard pkg={pkg} />
   </div></section>
-  <section class="on-dark"><div class="wrap buy"><h2>Para el área de compras</h2><div><p class="lead">Abre un correo con los campos que necesitamos para cotizar: empresa, tamaños, piezas, color, lugar, fecha y factura.</p><a class="btn light" href={corporateMail} data-track="email_click" data-where="comedores">Solicitar por correo</a><p class="small muted"><a href="/aviso-de-privacidad/">Aviso de privacidad</a></p></div></div></section>
+  <section class="on-dark"><div class="wrap buy"><h2>Para el área de compras</h2><div><p class="lead">Abre un correo con los campos que necesitamos para cotizar: {CORPORATE_FIELDS}.</p><a class="btn light" href={corporateMail} data-track="email_click" data-where="comedores">Solicitar por correo</a><p class="small muted"><a href="/aviso-de-privacidad/">Aviso de privacidad</a></p></div></div></section>
   <Qa items={faq} title="Preguntas de comedores" />
   <p class="wrap more">Más opciones: <a class="link" href="/charolas-por-mayoreo/">charolas por mayoreo</a> y <a class="link" href="/productos/charola-mediana-12x16/">ficha de la charola mediana</a>.</p>
   <Closing title="Platiquemos de tu comedor." text="Dinos cuántas personas atiendes por turno, qué tamaño usas y cada cuánto repones." where="comedores-cierre" message="Hola, PolyMart. Quiero planear las charolas de un comedor industrial." />

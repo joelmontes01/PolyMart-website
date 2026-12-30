@@ -1,3 +1,4 @@
+import { INFORMATIVA } from '../lib/mode';
 import { newIdentity, nextIdentity, normalizeIdentity, type QuoteIdentity } from '../lib/lead';
 import { addLines, lineKey, normalizeLines, removeLine, updateLine, type Contact, type Line } from '../lib/quote';
 
@@ -10,7 +11,7 @@ const listeners = new Set<Listener>();
 function read(): State {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}');
-    const c = raw?.contact ?? {};
+    const c = (!INFORMATIVA && raw?.contact) || {};
     const text = (v: unknown) => (typeof v === 'string' ? v : '');
     return { lines: normalizeLines(raw?.lines), contact: { name: text(c.name), company: text(c.company), notes: text(c.notes) }, identity: normalizeIdentity(raw?.identity) ?? newIdentity() };
   } catch { return { lines: [], contact: {}, identity: newIdentity() }; }

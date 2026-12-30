@@ -1,5 +1,6 @@
 ---
 import { CONTACT, PRICE_NOTE } from '../data/site';
+import { INFORMATIVA } from '../lib/mode';
 import Icon from './Icon.astro';
 interface Props { where: string }
 const { where } = Astro.props;
@@ -12,7 +13,7 @@ const { where } = Astro.props;
   </div>
   <div class="q-full" data-full hidden>
     <ul class="q-lines" data-lines></ul>
-    <form data-contact class="q-contact">
+    {!INFORMATIVA && <form data-contact class="q-contact">
       <details>
         <summary>Agregar mis datos <span class="muted">(opcional)</span></summary>
         <div>
@@ -23,7 +24,7 @@ const { where } = Astro.props;
           <button type="button" class="link" data-forget>Borrar estos datos</button>
         </div>
       </details>
-    </form>
+    </form>}
     <div class="q-end">
       <dl class="nums">
         <div><dt>Solicitud</dt><dd data-ref></dd></div>

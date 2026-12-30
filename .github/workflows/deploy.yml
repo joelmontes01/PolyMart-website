@@ -1,12 +1,13 @@
-# main: prueba y compila, sin publicar.
-# Publicar: Actions → Publicar sitio → Run workflow → main → escribir PUBLICAR.
-# Requiere: Settings → Pages → Source: GitHub Actions, y los secretos
-# AVISO_NOMBRE y AVISO_DOMICILIO. Ver docs/LANZAMIENTO.md
+# main: prueba y compila las dos versiones, sin publicar.
+# Publicar: Actions → Publicar sitio → Run workflow → main → versión → escribir PUBLICAR.
+# Requiere: Settings → Pages → Source: GitHub Actions. La versión completa exige además
+# los secretos AVISO_NOMBRE y AVISO_DOMICILIO. Ver docs/LANZAMIENTO.md
 name: Publicar sitio
 on:
   push: { branches: [main] }
   workflow_dispatch:
     inputs:
+      version: { description: 'Versión del sitio', required: true, type: choice, options: [informativa, completa], default: informativa }
       confirmar: { description: 'Escribe PUBLICAR para poner el sitio en línea', required: true, type: string }
 permissions: {}
 concurrency: { group: 'pages-${{ github.event_name }}', cancel-in-progress: false }
@@ -15,6 +16,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions: { contents: read }
+    strategy: { matrix: { version: [informativa, completa] } }
+    env: { PUBLIC_MODO_SITIO: '${{ matrix.version }}' }
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
@@ -36,12 +39,14 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      # Los secretos solo existen en este paso. GitHub los oculta en los registros.
-      - name: Comprobar datos legales y compilar
+      # Los secretos solo existen en este paso y solo en la versión completa.
+      # GitHub los oculta en los registros.
+      - name: Comprobar requisitos y compilar
         env:
           CONFIRMAR: ${{ inputs.confirmar }}
-          AVISO_NOMBRE: ${{ secrets.AVISO_NOMBRE }}
-          AVISO_DOMICILIO: ${{ secrets.AVISO_DOMICILIO }}
+          PUBLIC_MODO_SITIO: ${{ inputs.version }}
+          AVISO_NOMBRE: ${{ inputs.version == 'completa' && secrets.AVISO_NOMBRE || '' }}
+          AVISO_DOMICILIO: ${{ inputs.version == 'completa' && secrets.AVISO_DOMICILIO || '' }}
         run: |
           node scripts/check-release.mjs
           npm run build
@@ -66,4 +71,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node scripts/verify-live.mjs
+      - name: Revisar el sitio en línea
+        env:
+          PUBLIC_MODO_SITIO: ${{ inputs.version }}
+        run: node scripts/verify-live.mjs

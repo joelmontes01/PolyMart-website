@@ -1,0 +1,22 @@
+{
+  "schema": "polymart.quote-request",
+  "version": "1.0",
+  "id": "3f2b8c14-7a5d-4e21-9c36-5b1f0a7d2e48",
+  "reference": "PM-7K2QX",
+  "revision": 2,
+  "idempotencyKey": "3f2b8c14-7a5d-4e21-9c36-5b1f0a7d2e48:2",
+  "createdAt": "2027-01-15T16:42:10.000Z",
+  "channel": "email",
+  "status": "initiated",
+  "source": { "site": "polymarts.com", "page": "/catalogo/", "placement": "panel" },
+  "contact": null,
+  "notes": null,
+  "catalogVersion": "2026",
+  "currency": "MXN",
+  "taxIncluded": true,
+  "priceType": "reference",
+  "items": [
+    { "productId": "charola-chica", "size": "chica", "color": "rojo", "customColor": null, "boxes": 2, "piecesPerBox": 24, "pieces": 48, "boxPrice": 1392, "estimate": 2784 }
+  ],
+  "totals": { "boxes": 2, "pieces": 48, "estimate": 2784, "hasUnpricedItems": false }
+}

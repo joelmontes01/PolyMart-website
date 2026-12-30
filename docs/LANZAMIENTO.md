@@ -4,15 +4,29 @@ Nada de esto está hecho todavía. Todo es gratuito y requiere tus cuentas.
 
 ## 1. Publicar
 
-Integrar la rama a `main` **no publica**: solo corre las pruebas. El sitio sale cuando lo ejecutas a mano.
+Los cambios en `main` **no publican**: solo corren las pruebas. El sitio sale cuando lo ejecutas a mano.
 
-1. Registra los secretos `AVISO_NOMBRE` y `AVISO_DOMICILIO` y pide la revisión legal: [AVISO-PRIVACIDAD.md](AVISO-PRIVACIDAD.md).
-2. En **Settings → Environments → github-pages**, deja solo `main` como rama permitida. Opcional y gratuito: agrégate en **Required reviewers** para aprobar cada publicación.
-3. Integra la rama a `main` y espera a que **Actions → Publicar sitio → probar** quede en verde.
-4. **Actions → Publicar sitio → Run workflow**, rama `main`, escribe `PUBLICAR`.
-5. El proceso comprueba los datos legales, prueba, compila, publica y revisa el sitio real: HTTPS, páginas, sitemap, robots, 404, PDF y aviso. Si falla antes de `publicar`, el sitio anterior sigue en línea.
+1. **Actions → Publicar sitio → Run workflow**.
+2. Rama `main`, versión `informativa`, y escribe `PUBLICAR`.
+3. El proceso prueba, compila, publica y revisa el sitio real: HTTPS, páginas, sitemap, robots, 404, PDF y aviso. Si falla antes de `publicar`, el sitio anterior sigue en línea.
 
-Para repetir la revisión: `node scripts/verify-live.mjs`.
+| | `informativa` | `completa` |
+|---|---|---|
+| Catálogo, lista, WhatsApp, correo, PDF y SEO | Sí | Sí |
+| Nombre, empresa y notas en la lista | No | Opcionales |
+| Correo para empresas | Productos, piezas, fecha y factura | También empresa, contacto y lugar |
+| Google Analytics | No existe en el código | Solo si la persona acepta |
+| Conexión automática con el CRM | Nunca | Cuando se active |
+| Aviso de privacidad | Provisional | Definitivo |
+| Secretos legales | No hacen falta | Obligatorios |
+
+**La informativa no resuelve el aviso.** El sitio no capta datos, pero quien te escribe por WhatsApp o correo te da su teléfono o dirección. La obligación de tener el aviso completo sigue pendiente para esos datos. Consúltalo con tu abogado y publica la `completa` en cuanto tengas domicilio.
+
+**Pasar a la completa:** registra `AVISO_NOMBRE` y `AVISO_DOMICILIO` ([AVISO-PRIVACIDAD.md](AVISO-PRIVACIDAD.md)), pide la revisión legal y repite los pasos con `completa`. No hay que cambiar código.
+
+En **Settings → Environments → github-pages**, deja solo `main` como rama permitida. Opcional y gratuito: agrégate en **Required reviewers**.
+
+Para repetir la revisión: `PUBLIC_MODO_SITIO=informativa node scripts/verify-live.mjs`.
 
 **Volver atrás:** si ya publicaste con este proceso, revierte el cambio en `main` y vuelve a ejecutarlo. Para regresar al sitio original (`3a47e17`), revierte la integración completa y cambia Pages a **Deploy from a branch → main**.
 
@@ -21,7 +35,8 @@ Para repetir la revisión: `node scripts/verify-live.mjs`.
 - [ ] `https://polymarts.com/`, `/sitemap.xml` y `/robots.txt` abren. `http://` y `www.` llevan al mismo sitio con HTTPS.
 - [ ] `/Gracias.html` lleva a `/cotizacion/` y una dirección inventada muestra la página 404.
 - [ ] Desde un celular: arma una lista, envíala por WhatsApp y confirma que llega con su referencia `PM-XXXXX`.
-- [ ] Abre el sitio en una ventana privada: Rechazar no debe crear cookies `_ga`; Aceptar sí debe aparecer en Analytics.
+- [ ] Versión informativa: no aparece la barra de medición y no se crean cookies.
+- [ ] Versión completa, en una ventana privada: Rechazar no debe crear cookies `_ga`; Aceptar sí debe aparecer en Analytics.
 - [ ] Prueba el correo de empresa y la descarga del PDF.
 - [ ] [Prueba de resultados enriquecidos](https://search.google.com/test/rich-results) con una charola. Puede avisar que falta `offers`, `review` o `aggregateRating`: es intencional, porque los precios son de referencia y no hay reseñas.
 - [ ] [PageSpeed Insights](https://pagespeed.web.dev/) en inicio, catálogo y una charola.
@@ -29,7 +44,7 @@ Para repetir la revisión: `node scripts/verify-live.mjs`.
 ## 3. Google Search Console
 
 1. En [Search Console](https://search.google.com/search-console) agrega la propiedad **Prefijo de URL** `https://polymarts.com/`. No requiere tocar el DNS.
-2. Elige **Etiqueta HTML**, copia solo el valor de `content` en `VERIFICATION.google` (`src/data/site.ts`) y publica. Si tu cuenta administra Analytics, prueba primero ese método.
+2. Elige **Etiqueta HTML**, copia solo el valor de `content` en `VERIFICATION.google` (`src/data/site.ts`) y publica. En la versión informativa el método de Analytics no funciona, porque el sitio no lo carga.
 3. **Sitemaps:** envía `sitemap.xml`. Es la misma dirección del sitio anterior; si ya estaba registrada, vuelve a enviarla.
 4. **Inspección de URLs:** solicita indexar inicio, catálogo, las tres charolas, restaurantes, comedores, mayoreo y Monterrey.
 5. Revisa si existe un ajuste para aparecer en funciones de IA generativa y confirma que esté permitido.
@@ -55,6 +70,8 @@ Mantén los mismos datos en Facebook y agrega ahí el enlace al sitio.
 
 ## 7. Analytics: un clic no es una cotización
 
+Solo aplica a la versión completa.
+
 | Evento | Qué significa |
 |---|---|
 | `quote_start`, `product_view`, `add_to_quote` | Usó el catálogo |
@@ -74,7 +91,7 @@ Solo se mide a quien acepta, así que las cifras serán menores que las visitas 
 
 **Contar las recibidas:** cada mensaje llega con su referencia `PM-XXXXX`. En WhatsApp Business usa etiquetas (Nueva, Cotizada, Ganada, Perdida) y anota en una hoja privada: fecha, referencia, canal, piezas, estado e importe final. La referencia no se envía a Analytics, para no relacionar la navegación con una persona. Compara totales por semana. No guardes esa hoja en este repositorio.
 
-El CRM podrá hacerlo después: [CRM-INTEGRATION.md](CRM-INTEGRATION.md).
+El CRM podrá hacerlo al importar cada mensaje: [CRM-CONEXION.md](CRM-CONEXION.md).
 
 ## 8. Pendientes que dependen de ti
 

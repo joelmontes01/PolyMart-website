@@ -60,8 +60,8 @@ test('referencias legibles, válidas y variadas', () => {
 });
 
 test('sin conectores no se entrega nada', async () => {
-  const { connectors } = await import('../src/integrations/index.ts');
-  assert.deepEqual(connectors, []); assert.deepEqual(await createDispatcher(connectors)(make()), []);
+  assert.deepEqual(await createDispatcher([])(make()), []);
+  assert.match(readFileSync('src/integrations/index.ts', 'utf8'), /!INFORMATIVA && endpoint\.startsWith\('https:\/\/'\) \? \[crm\(endpoint\)\] : \[\]/);
 });
 
 test('conectores: duplicados, fallas, tiempo agotado y datos personales', async () => {

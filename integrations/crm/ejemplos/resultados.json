@@ -1,0 +1,186 @@
+{
+ "whatsapp-lista.txt": [
+  {
+   "kind": "lista",
+   "reference": "PM-7K2QX",
+   "lines": [
+    {
+     "size": "mediana",
+     "color": "azul",
+     "boxes": 3
+    },
+    {
+     "size": "grande",
+     "color": "especial",
+     "custom": "Verde bosque",
+     "boxes": 42
+    }
+   ],
+   "totals": {
+    "boxes": 45,
+    "pieces": 576,
+    "estimate": 5220,
+    "hasUnpricedItems": true
+   },
+   "contact": {},
+   "hints": {
+    "phones": [
+     "8155550101"
+    ],
+    "emails": []
+   },
+   "details": {},
+   "extra": [],
+   "issues": [],
+   "ready": true,
+   "contentKey": "grande|especial|verde bosque|42;mediana|azul||3"
+  }
+ ],
+ "correo-lista.txt": [
+  {
+   "kind": "lista",
+   "reference": "PM-3MXWT",
+   "lines": [
+    {
+     "size": "chica",
+     "color": "rojo",
+     "boxes": 2
+    }
+   ],
+   "totals": {
+    "boxes": 2,
+    "pieces": 48,
+    "estimate": 2784,
+    "hasUnpricedItems": false
+   },
+   "contact": {
+    "name": "Persona Ejemplo",
+    "company": "Comedor Ficticio",
+    "notes": "Entrega en la mañana"
+   },
+   "hints": {
+    "phones": [],
+    "emails": [
+     "persona@ejemplo.invalid"
+    ]
+   },
+   "details": {},
+   "extra": [],
+   "issues": [],
+   "ready": true,
+   "contentKey": "chica|rojo||2"
+  }
+ ],
+ "correo-empresa.txt": [
+  {
+   "kind": "empresa",
+   "reference": null,
+   "lines": [
+    {
+     "size": "mediana",
+     "color": "gris",
+     "boxes": 20
+    }
+   ],
+   "totals": {
+    "boxes": 20,
+    "pieces": 480,
+    "estimate": 34800,
+    "hasUnpricedItems": false
+   },
+   "contact": {
+    "name": "Persona Ejemplo, compras",
+    "company": "Comedor Ficticio"
+   },
+   "hints": {
+    "phones": [
+     "8155550101"
+    ],
+    "emails": [
+     "compras@ejemplo.invalid"
+    ]
+   },
+   "details": {
+    "lugar": "Zona de ejemplo",
+    "fecha": "15 de febrero",
+    "factura": "sí"
+   },
+   "extra": [],
+   "issues": [
+    "Correo de empresa: confirma las partidas con el cliente."
+   ],
+   "ready": false,
+   "contentKey": "mediana|gris||20"
+  }
+ ],
+ "whatsapp-alterado.txt": [
+  {
+   "kind": "lista",
+   "reference": "PM-9HJ4T",
+   "lines": [
+    {
+     "size": "mediana",
+     "color": "azul",
+     "boxes": 3
+    }
+   ],
+   "totals": {
+    "boxes": 3,
+    "pieces": 72,
+    "estimate": 5220,
+    "hasUnpricedItems": false
+   },
+   "contact": {},
+   "hints": {
+    "phones": [],
+    "emails": []
+   },
+   "details": {},
+   "extra": [
+    "¿Me lo dejan en ese precio?"
+   ],
+   "issues": [
+    "Partida 1: el importe del mensaje no coincide con el precio público. Se usa el recalculado.",
+    "El estimado del mensaje no coincide con el precio público. Se usa el recalculado."
+   ],
+   "ready": false,
+   "contentKey": "mediana|azul||3"
+  }
+ ],
+ "whatsapp-libre.txt": [
+  {
+   "kind": "libre",
+   "reference": null,
+   "lines": [
+    {
+     "size": "mediana",
+     "color": "azul",
+     "boxes": 10
+    },
+    {
+     "size": "grande",
+     "color": "negro",
+     "boxes": 5
+    }
+   ],
+   "totals": {
+    "boxes": 15,
+    "pieces": 300,
+    "estimate": 22910,
+    "hasUnpricedItems": false
+   },
+   "contact": {},
+   "hints": {
+    "phones": [],
+    "emails": []
+   },
+   "details": {},
+   "extra": [],
+   "issues": [
+    "Texto libre: confirma las partidas con el cliente."
+   ],
+   "ready": false,
+   "contentKey": "grande|negro||5;mediana|azul||10"
+  }
+ ]
+}

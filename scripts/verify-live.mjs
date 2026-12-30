@@ -1,11 +1,13 @@
-// Revisa el sitio ya publicado. Uso: node scripts/verify-live.mjs
+// Revisa el sitio ya publicado, en la versión de PUBLIC_MODO_SITIO (completa si no se indica).
+// Uso: node scripts/verify-live.mjs
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const SITE = 'https://polymarts.com', PDF = '/catalogo/PolyMart-Catalogo-Charolas-2026.pdf';
 
 /** Devuelve { errors, warnings }. `get` permite probarlo sin internet. */
-export async function verify(get = fetch) {
+export async function verify(get = fetch, mode = process.env.PUBLIC_MODO_SITIO) {
+  const informative = mode === 'informativa';
   const errors = [], warnings = [];
   const check = async (name, fn, list = errors) => { try { const bad = await fn(); if (bad) list.push(`${name}: ${bad}`); } catch (e) { list.push(`${name}: ${e.cause?.code ?? e.message}`); } };
   const page = async (path) => { const r = await get(SITE + path, { redirect: 'manual' }); return { status: r.status, type: r.headers.get('content-type') ?? '', body: await r.text() }; };
@@ -17,11 +19,11 @@ export async function verify(get = fetch) {
   });
   await Promise.all(paths.map((u) => check(u, async () => {
     const r = await page(u.replace(SITE, '')); if (r.status !== 200) return r.status;
-    return !r.body.includes(`rel="canonical" href="${u}"`) ? 'canónica incorrecta' : /content="noindex"/.test(r.body) ? 'tiene noindex' : r.body.includes('googletagmanager.com/gtag/js?id=') && 'carga Analytics sin permiso';
+    return !r.body.includes(`rel="canonical" href="${u}"`) ? 'canónica incorrecta' : /content="noindex"/.test(r.body) ? 'tiene noindex' : r.body.includes('googletagmanager.com/gtag/js?id=') ? 'carga Analytics sin permiso' : r.body.includes('data-consent') === informative && 'no corresponde a la versión elegida';
   })));
   await Promise.all([
     check('robots.txt', async () => { const r = await page('/robots.txt'); return r.status !== 200 ? r.status : !r.body.includes(`Sitemap: ${SITE}/sitemap.xml`) && 'no apunta al sitemap'; }),
-    check('aviso de privacidad', async () => { const r = await page('/aviso-de-privacidad/'); return r.status !== 200 ? r.status : !r.body.includes('data-legal="completo"') && 'publicado como borrador'; }),
+    check('aviso de privacidad', async () => { const r = await page('/aviso-de-privacidad/'); return r.status !== 200 ? r.status : !r.body.includes(`data-legal="${informative ? 'provisional' : 'completo'}"`) && 'no corresponde a la versión elegida'; }),
     check('página 404', async () => { const r = await page('/no-existe-esta-pagina/'); return r.status !== 404 && r.status; }),
     check('Gracias.html', async () => { const r = await page('/Gracias.html'); return !(r.status === 200 && /url=\/cotizacion\//.test(r.body)) && 'no lleva a cotización'; }),
     check('catálogo PDF', async () => { const r = await get(SITE + PDF); return !(r.ok && /pdf/.test(r.headers.get('content-type') ?? '')) ? r.status : !Buffer.from(await r.arrayBuffer()).equals(readFileSync(`public${PDF}`)) && 'distinto al del repositorio'; }),

@@ -1,0 +1,16 @@
+De: Persona Ejemplo <compras@ejemplo.invalid>
+Asunto: Solicitud de cotización corporativa de charolas
+
+Hola, PolyMart. Solicito una cotización con estos datos:
+
+Empresa: Comedor Ficticio
+Nombre y puesto: Persona Ejemplo, compras
+Teléfono: 81 5555 0101
+
+Tamaños (chica 10 × 14, mediana 12 × 16, grande 14 × 18): mediana
+Colores: gris
+Número de piezas o cajas: 480 piezas
+Lugar de entrega: Zona de ejemplo
+Fecha en que se necesitan: 15 de febrero
+¿Requiere factura? (sí / no): sí
+Comentarios:

@@ -1,4 +1,5 @@
 // Pruebas de navegador sobre el build. Uso: npm run build && npm run test:e2e
+// Reconoce sola si dist/ tiene la versión informativa o la completa.
 // Necesita Playwright con Chromium (npx -y playwright install chromium).
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -20,6 +21,7 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(0, r));
 const URL_ = `http://localhost:${server.address().port}`;
 const browser = await chromium.launch();
+const INFO = readFileSync('dist/aviso-de-privacidad/index.html', 'utf8').includes('data-legal="provisional"');
 let failed = 0;
 
 async function open(path, viewport = { width: 1280, height: 860 }, extra = {}) {
@@ -96,13 +98,13 @@ const all = [
   ['WhatsApp: número, detalle, totales y datos del cliente', async () => {
     const p = await open('/catalogo/?tamano=grande&color=beige&cajas=4'); assert.equal(await out(p, 'pieces'), '48');
     await p.locator('[data-summary] button').click(); await p.locator('.list-btn').click();
-    await p.locator('#quote-drawer summary').click(); await p.locator('#quote-drawer [name=name]').fill('Ana & Luis'); await p.locator('#quote-drawer [name=notes]').fill('¿Entrega el lunes?');
+    if (!INFO) { await p.locator('#quote-drawer summary').click(); await p.locator('#quote-drawer [name=name]').fill('Ana & Luis'); await p.locator('#quote-drawer [name=notes]').fill('¿Entrega el lunes?'); }
     const u = await wa(p); assert.equal(u.origin + u.pathname, 'https://wa.me/528116835087');
-    const m = u.searchParams.get('text'); for (const s of ['Charola grande · Beige / crema', '14 × 18” (35.5 × 46 cm)', '4 cajas de 12 = 48 piezas', '$4,408 MXN', 'Total: 4 cajas, 48 piezas', 'Nombre: Ana & Luis', 'Notas: ¿Entrega el lunes?']) assert.ok(m.includes(s), s);
+    const m = u.searchParams.get('text'); for (const s of ['Charola grande · Beige / crema', '14 × 18” (35.5 × 46 cm)', '4 cajas de 12 = 48 piezas', '$4,408 MXN', 'Total: 4 cajas, 48 piezas', ...(INFO ? [] : ['Nombre: Ana & Luis', 'Notas: ¿Entrega el lunes?'])]) assert.ok(m.includes(s), s);
     await p.locator('#quote-drawer [data-copy]').click(); await p.waitForFunction(() => document.querySelector('#toast span').textContent === 'Selección copiada'); assert.match(await p.evaluate(() => navigator.clipboard.readText()), /48 piezas/);
     for (const [k, v] of [['wa', 'https://wa.me/528116835087'], ['mail', 'mailto:polymarts.mty@gmail.com']]) assert.equal(await p.locator(`#quote-drawer [data-${k}]`).getAttribute('href'), v);
     const cdp = await p.context().newCDPSession(p), sent = []; await cdp.send('Page.enable'); for (const e of ['Page.frameRequestedNavigation', 'Page.frameScheduledNavigation']) cdp.on(e, (x) => sent.push(x.url));
-    await p.locator('#quote-drawer [data-mail]').click(); await p.waitForTimeout(400); const mail = new URL(sent.find((x) => x.startsWith('mailto:'))); assert.match(mail.searchParams.get('subject'), /PM-/); assert.match(mail.searchParams.get('body'), /48 piezas[\s\S]*Ana & Luis/);
+    await p.locator('#quote-drawer [data-mail]').click(); await p.waitForTimeout(400); const mail = new URL(sent.find((x) => x.startsWith('mailto:'))); assert.match(mail.searchParams.get('subject'), /PM-/); assert.match(mail.searchParams.get('body'), INFO ? /48 piezas/ : /48 piezas[\s\S]*Ana & Luis/);
   }],
   ['PDF oficial: se descarga completo desde el catálogo y el pie', async () => {
     const p = await open('/catalogo/'); const file = 'PolyMart-Catalogo-Charolas-2026.pdf';
@@ -182,8 +184,20 @@ const all = [
     const p = await open('/catalogo/', { width: 390, height: 844 }, { hasTouch: true, isMobile: true }); await p.evaluate(() => document.querySelector('.sizes').scrollIntoView({ block: 'center' })); await p.waitForTimeout(600);
     const [c, b] = await Promise.all(['[data-consent]', '[data-bar]'].map((s) => p.locator(s).boundingBox())); assert.ok(c.y + c.height <= b.y, `${c.y + c.height} > ${b.y}`); await p.locator('[data-add]').tap(); assert.equal(await p.locator('[data-quote-count]').innerText(), '1');
   }],
+  ['informativa: no pide ni guarda datos personales y no contacta a nadie', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } }), outside = [], p = await ctx.newPage();
+    await ctx.route('**/*', (r) => { const u = new URL(r.request().url()); if (u.host === 'polymarts.com' && r.request().method() === 'GET') { const f = `dist${u.pathname}${u.pathname.endsWith('/') ? 'index.html' : ''}`; return r.fulfill({ body: readFileSync(f), contentType: TYPES[f.split('.').pop()] }); } outside.push(u.host); return r.fulfill({ body: '' }); });
+    await p.goto('https://polymarts.com/cotizacion/');
+    // Datos que hubiera dejado una versión anterior: no se muestran ni se envían.
+    await p.evaluate(() => { localStorage.setItem('polymart-medicion', 'si'); localStorage.setItem('polymart-cotizacion-v1', JSON.stringify({ lines: [{ size: 'mediana', color: 'azul', boxes: 3 }], contact: { name: 'Persona Ejemplo', notes: 'Nota ficticia' } })); });
+    for (const path of pages) { await p.goto(`https://polymarts.com${path}`); assert.equal(await p.locator('[data-consent], input:not([type=radio]):not([type=number]):not([type=checkbox]):not([name=custom]), textarea').count(), 0, path); }
+    await p.goto('https://polymarts.com/cotizacion/'); await p.evaluate(() => document.addEventListener('click', (e) => { if (e.target.closest('a[href^=mailto], a[href^=tel]')) e.preventDefault(); }));
+    const ref = await p.locator('main [data-ref]').innerText(), m = (await wa(p, 'main')).searchParams.get('text'); assert.match(m, /Solicitud PM-[\s\S]*72 piezas/); assert.doesNotMatch(m, /Persona|ficticia/);
+    assert.deepEqual([outside, await p.evaluate(() => [typeof window.dataLayer, typeof window.pm, document.cookie])], [[], ['undefined', 'undefined', '']]);
+    await p.goto('https://polymarts.com/aviso-de-privacidad/'); await p.locator('[data-wipe]').click(); assert.match(await p.locator('[data-wiped]').innerText(), /Listo/); assert.doesNotMatch(await p.evaluate(() => JSON.stringify({ ...localStorage })), new RegExp(`Persona|mediana|${ref}`));
+  }],
   ['cotización de empresa por correo y dirección antigua', async () => {
-    const p = await open('/cotizacion/'); const u = new URL(await p.locator('[data-where=cotizacion-empresa]').getAttribute('href')); assert.equal(u.protocol + u.pathname, 'mailto:polymarts.mty@gmail.com'); for (const f of ['Empresa:', 'Número de piezas', 'Fecha', 'factura']) assert.ok(u.searchParams.get('body').includes(f), f);
+    const p = await open('/cotizacion/'); const u = new URL(await p.locator('[data-where=cotizacion-empresa]').getAttribute('href')); assert.equal(u.protocol + u.pathname, 'mailto:polymarts.mty@gmail.com'); for (const f of ['Número de piezas', 'Fecha', 'factura']) assert.ok(u.searchParams.get('body').includes(f), f); for (const f of ['Empresa:', 'Nombre y puesto:', 'Teléfono:']) assert.equal(u.searchParams.get('body').includes(f), !INFO, f);
     await p.goto(URL_ + '/Gracias.html'); await p.waitForURL('**/cotizacion/'); for (const h of ['faq', 'contactanos']) { await p.goto(`${URL_}/#${h}`); assert.equal(await p.locator(`#${h}`).count(), 1); }
   }],
   ['almacenamiento corrupto y movimiento reducido', async () => {
@@ -209,7 +223,8 @@ const all = [
   }],
 ];
 const only = process.argv[2];
-const queue = all.filter(([n]) => !only || n.includes(only)); 
+const ONLY_FULL = /^(Analytics:|datos opcionales:|celular: el aviso de medición)/;
+const queue = all.filter(([n]) => (!only || n.includes(only)) && !(INFO ? ONLY_FULL : /^informativa:/).test(n)); 
 await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await t(...queue.shift()); }));
 await browser.close(); server.close();
 console.log(failed ? `\n${failed} con fallas` : '\nTodo correcto'); process.exit(failed ? 1 : 0);

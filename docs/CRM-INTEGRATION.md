@@ -1,6 +1,6 @@
 # Conexión del sitio con el CRM de PolyMart
 
-**Estado: preparado, no conectado.** El sitio arma y valida cada solicitud, pero no la envía a ningún sistema. Este documento es para quien implemente la conexión desde el CRM o desde n8n.
+**Estado: preparado, no conectado.** El sitio arma y valida cada solicitud, pero no la envía a ningún sistema. Este documento define el contrato. El reparto de tareas, el código listo para el CRM y las instrucciones están en [CRM-CONEXION.md](CRM-CONEXION.md).
 
 Todos los datos de los ejemplos son ficticios. No escribas aquí direcciones internas, claves, costos ni registros de clientes: el repositorio alimenta un sitio público.
 
@@ -103,7 +103,7 @@ En color `especial`, `boxPrice` y `estimate` son `null` y el mínimo es de 504 p
 
 ## Lo que debe hacer el punto de entrada
 
-El navegador no puede guardar secretos, así que **el sitio nunca debe llamar al CRM con una clave**. Hace falta un punto de entrada intermedio, en una API propia o en n8n, que guarde la credencial del CRM y cumpla esto:
+El navegador no puede guardar secretos, así que **el sitio nunca debe llamar al CRM con una clave**. Hace falta un punto de entrada intermedio que guarde la credencial y cumpla esto. `integrations/crm/receiver.ts` ya lo implementa:
 
 - `POST` por HTTPS, `application/json`, cuerpo máximo de 64 KB.
 - CORS solo para `https://polymarts.com` y para el encabezado `Idempotency-Key`. CORS no autentica: cualquiera puede llamar al punto de entrada.
@@ -130,7 +130,7 @@ El navegador no puede guardar secretos, así que **el sitio nunca debe llamar al
 
 ## Correspondencia propuesta con el CRM
 
-No se consultó el CRM para preparar esto. **Confirma los nombres reales de tablas y campos antes de programar.**
+No se consultó el CRM para preparar esto. **Confirma los nombres reales de tablas y campos antes de programar.** Lo que llega se guarda primero en una bandeja aparte (`integrations/crm/schema.sql`).
 
 | Área del CRM | Origen | Regla |
 |---|---|---|
@@ -145,30 +145,11 @@ Estados sugeridos: `iniciada` → `recibida` → `cotizada` → `ganada` o `perd
 
 ## Cómo registrar un conector
 
-1. Crea `src/integrations/crm.ts`. Esto es una **plantilla no funcional**; la dirección se define al implementar.
+El conector del CRM ya existe en `src/integrations/crm.ts` y está apagado. Se enciende al compilar la versión **completa** con `PUBLIC_CRM_ENDPOINT` (una dirección `https://`). En la informativa no se incluye aunque esa variable exista.
 
-   ```ts
-   import type { LeadConnector } from '../lib/lead-dispatch';
+Para otro sistema, crea su archivo con la interfaz `LeadConnector` y agrégalo a `src/integrations/index.ts`. No cambies el configurador ni la lista de cotización.
 
-   export const crm = (url: string): LeadConnector => ({
-     name: 'crm',
-     includeContact: false, // true solo con aviso de privacidad vigente
-     timeout: 5000,
-     async send(lead, { signal }) {
-       const res = await fetch(url, {
-         method: 'POST', signal, keepalive: true, credentials: 'omit',
-         headers: { 'content-type': 'application/json', 'idempotency-key': lead.idempotencyKey },
-         body: JSON.stringify(lead),
-       });
-       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-     },
-   });
-   ```
-
-2. Agrégalo a la lista de `src/integrations/index.ts`. No cambies el configurador ni la lista de cotización.
-3. Actualiza las dos pruebas que hoy exigen cero conectores y ningún servicio externo salvo Analytics.
-
-La dirección será visible en el navegador: debe ser la del punto de entrada, no la del CRM. Para apagar la conexión basta con vaciar la lista y volver a publicar.
+La dirección será visible en el navegador: debe ser la del punto de entrada, no la del CRM. Para apagar la conexión basta con quitar la variable y volver a publicar.
 
 Sin `includeContact`, el conector recibe `contact` y `notes` en `null`. El color especial sí viaja, porque forma parte del producto.
 
@@ -195,4 +176,4 @@ Sin `includeContact`, el conector recibe `contact` y `notes` en `null`. El color
 6. Con el punto de entrada apagado o lento, WhatsApp y correo abren igual.
 7. Texto con HTML o que empieza con `=` se muestra como texto.
 
-Del lado del sitio, `npm test` cubre esquema, duplicados, tiempo límite y fallas con conectores de prueba.
+`npm test` cubre las siete con datos ficticios y una base en memoria (`tests/crm.test.ts`). Repítelas en el CRM real, en un ambiente de prueba.

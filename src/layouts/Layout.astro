@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { INFORMATIVA } from '../lib/mode';
 import Consent from '../components/Consent.astro';
 import Footer from '../components/Footer.astro';
 import Head from '../components/Head.astro';
@@ -20,7 +21,7 @@ const { crumbs } = Astro.props;
     </main>
     <Footer />
     <QuoteDrawer />
-    <Consent />
+    {!INFORMATIVA && <Consent />}
     <div class="toast" id="toast" role="status"><span></span><button type="button" hidden></button></div>
     <script>
       import '../scripts/analytics';
