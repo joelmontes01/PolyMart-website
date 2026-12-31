@@ -25,7 +25,7 @@ import { COLORS, SIZES, cmLabel, inchesLabel, mxn } from '../../lib/catalog';
     <div class="head"><h2>Tabla comparativa</h2></div>
     <div class="scroll" tabindex="0" role="region" aria-label="Tabla comparativa de tamaños"><table class="nums"><thead><tr><th scope="col">Tamaño</th><th scope="col">Pulgadas</th><th scope="col">Centímetros</th><th scope="col">Piezas por caja</th><th scope="col">Por pieza (aprox.)</th><th scope="col">Por caja</th></tr></thead>
       <tbody>{SIZES.map((s) => <tr><th scope="row"><a href={sizePage(s.id).path}>{s.name}</a></th><td>{inchesLabel(s)}</td><td>{cmLabel(s)}</td><td>{s.piecesPerBox}</td><td>{s.piecePrice} MXN</td><td>{mxn(s.boxPrice)}</td></tr>)}</tbody></table></div>
-    <p class="small muted note">{PRICE_NOTE} Las imágenes de los tamaños chica y grande son ilustrativas.</p>
+    <p class="small muted note">{PRICE_NOTE}</p>
   </section>
   <Closing where="productos" />
 </Layout>
