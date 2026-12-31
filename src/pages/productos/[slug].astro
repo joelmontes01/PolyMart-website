@@ -28,8 +28,8 @@ const ld = [{
     <div class="page-head"><h1>{title}</h1>
       <p class="lead">Charola de plástico de {cmLabel(s)}, antiderrapante y apilable. Se vende en cajas de {s.piecesPerBox} piezas y en siete colores. Precio de referencia: {mxn(s.boxPrice)} por caja, con IVA incluido.</p>
       <div class="row"><a class="btn" href={`/catalogo/?tamano=${s.id}&color=${page.color}#configurador`}>Elegir color y cajas</a><a class="btn line" href={waLink(`Hola, PolyMart. Me interesa cotizar charolas ${name}s de ${s.inches.join(' × ')} pulgadas.`)} target="_blank" rel="noopener" data-track="whatsapp_click" data-where={`producto-${s.id}`}><Icon name="wa" />Cotizar por WhatsApp</a></div></div>
-    <figure><Image src={TRAYS[page.color]} alt={`Charola de plástico ${name} color ${COLORS.find((c) => c.id === page.color)!.name.toLowerCase()}, vista desde arriba`} widths={[400, 700, 1000]} sizes="(min-width: 900px) 44vw, 92vw" format="webp" loading="eager" fetchpriority="high" style={`aspect-ratio:${s.inches[1]}/${s.inches[0]};object-fit:fill`} />
-      {s.id !== 'mediana' && <figcaption class="small muted">Imagen ilustrativa: fotografía de la charola mediana ajustada a esta medida.</figcaption>}</figure>
+    <figure><Image src={TRAYS[page.color]} alt={`${s.id === 'mediana' ? 'Charola' : 'Representación de charola'} de plástico ${name} color ${COLORS.find((c) => c.id === page.color)!.name.toLowerCase()}, vista desde arriba`} widths={[400, 700, 1000]} sizes="(min-width: 900px) 44vw, 92vw" format="webp" loading="eager" fetchpriority="high" style={`aspect-ratio:${s.inches[1]}/${s.inches[0]};object-fit:fill`} />
+    </figure>
   </section>
 
   <section class="section wrap fit">
