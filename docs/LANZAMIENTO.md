@@ -59,7 +59,7 @@ En [Bing Webmaster Tools](https://www.bing.com/webmasters) importa el sitio desd
 Es lo que más ayuda en búsquedas como "charolas en Monterrey". En [Google Business](https://business.google.com/):
 
 - Regístrate como negocio con **área de servicio** y oculta la dirección.
-- Usa exactamente el nombre, teléfono y sitio publicados: PolyMart, 81 1683 5087, polymarts.com.
+- Usa exactamente el nombre, teléfono y sitio publicados: PolyMart, 81 2583 1960, polymarts.com.
 - Sube fotos propias y pide reseñas solo a clientes reales.
 
 Mantén los mismos datos en Facebook y agrega ahí el enlace al sitio.
