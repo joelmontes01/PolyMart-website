@@ -16,16 +16,14 @@ const s = sizeById(page.id), name = s.name.toLowerCase();
 const title = `Charola ${name} de ${inchesLabel(s)}`;
 const packs = page.packages.map((id) => PACKAGES.find((p) => p.id === id)!);
 const photo = await getImage({ src: TRAYS[page.color], width: 1000, format: 'webp' });
-const cm = (value: number) => ({ '@type': 'QuantitativeValue', value, unitCode: 'CMT' });
-// Sin `offers`: los precios son de referencia y se confirman al cotizar. Sin marca ni fabricante.
+// Los precios son indicativos; no se declara Product sin ofertas o reseñas verificadas.
 const ld = [{
-  '@type': 'Product', '@id': `${CONTACT.url}${page.path}#producto`, name: `Charola de plástico ${name} de ${s.inches.join(' × ')} pulgadas`, description: page.description,
-  url: CONTACT.url + page.path, image: CONTACT.url + photo.src, category: 'Charolas de plástico para servicio de alimentos', material: 'Plástico',
-  size: `${s.inches.join(' × ')} in (${cmLabel(s)})`, width: cm(s.cm[1]), depth: cm(s.cm[0]), color: COLORS.map((c) => c.name).join(', '),
-  additionalProperty: [{ '@type': 'PropertyValue', name: 'Piezas por caja', value: s.piecesPerBox }, { '@type': 'PropertyValue', name: 'Superficie', value: 'Antiderrapante' }, { '@type': 'PropertyValue', name: 'Apilable', value: 'Sí' }],
+  '@type': 'WebPage', '@id': `${CONTACT.url}${page.path}#webpage`, name: `Charola de plástico ${name} de ${s.inches.join(' × ')} pulgadas`, description: page.description,
+  url: CONTACT.url + page.path, primaryImageOfPage: { '@type': 'ImageObject', url: CONTACT.url + photo.src },
+  isPartOf: { '@id': `${CONTACT.url}/#website` },
 }];
 ---
-<Layout title={`Charola ${name} ${s.inches.join('×')}: medidas y precio`} description={page.description} crumbs={[['Inicio', '/'], ['Productos', '/productos/'], [`Charola ${name}`]]} ld={ld}>
+<Layout title={`Charola de plástico ${name} ${s.inches.join('×')} por caja`} description={page.description} crumbs={[['Inicio', '/'], ['Productos', '/productos/'], [`Charola ${name}`]]} ld={ld}>
   <section class="wrap hero">
     <div class="page-head"><h1>{title}</h1>
       <p class="lead">Charola de plástico de {cmLabel(s)}, antiderrapante y apilable. Se vende en cajas de {s.piecesPerBox} piezas y en siete colores. Precio de referencia: {mxn(s.boxPrice)} por caja, con IVA incluido.</p>
