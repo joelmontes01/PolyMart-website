@@ -99,10 +99,10 @@ const all = [
     const p = await open('/catalogo/?tamano=grande&color=beige&cajas=4'); assert.equal(await out(p, 'pieces'), '48');
     await p.locator('[data-summary] button').click(); await p.locator('.list-btn').click();
     if (!INFO) { await p.locator('#quote-drawer summary').click(); await p.locator('#quote-drawer [name=name]').fill('Ana & Luis'); await p.locator('#quote-drawer [name=notes]').fill('¿Entrega el lunes?'); }
-    const u = await wa(p); assert.equal(u.origin + u.pathname, 'https://wa.me/528116835087');
+    const u = await wa(p); assert.equal(u.origin + u.pathname, 'https://wa.me/528125831960');
     const m = u.searchParams.get('text'); for (const s of ['Charola grande · Beige / crema', '14 × 18” (35.5 × 46 cm)', '4 cajas de 12 = 48 piezas', '$4,408 MXN', 'Total: 4 cajas, 48 piezas', ...(INFO ? [] : ['Nombre: Ana & Luis', 'Notas: ¿Entrega el lunes?'])]) assert.ok(m.includes(s), s);
     await p.locator('#quote-drawer [data-copy]').click(); await p.waitForFunction(() => document.querySelector('#toast span').textContent === 'Selección copiada'); assert.match(await p.evaluate(() => navigator.clipboard.readText()), /48 piezas/);
-    for (const [k, v] of [['wa', 'https://wa.me/528116835087'], ['mail', 'mailto:polymarts.mty@gmail.com']]) assert.equal(await p.locator(`#quote-drawer [data-${k}]`).getAttribute('href'), v);
+    for (const [k, v] of [['wa', 'https://wa.me/528125831960'], ['mail', 'mailto:polymarts.mty@gmail.com']]) assert.equal(await p.locator(`#quote-drawer [data-${k}]`).getAttribute('href'), v);
     const cdp = await p.context().newCDPSession(p), sent = []; await cdp.send('Page.enable'); for (const e of ['Page.frameRequestedNavigation', 'Page.frameScheduledNavigation']) cdp.on(e, (x) => sent.push(x.url));
     await p.locator('#quote-drawer [data-mail]').click(); await p.waitForTimeout(400); const mail = new URL(sent.find((x) => x.startsWith('mailto:'))); assert.match(mail.searchParams.get('subject'), /PM-/); assert.match(mail.searchParams.get('body'), INFO ? /48 piezas/ : /48 piezas[\s\S]*Ana & Luis/);
   }],
