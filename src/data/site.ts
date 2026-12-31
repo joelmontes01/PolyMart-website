@@ -3,9 +3,9 @@ import { INFORMATIVA } from '../lib/mode';
 
 /** Contacto y textos generales. Precios, medidas y paquetes: src/lib/catalog.ts */
 export const CONTACT = {
-  phoneDisplay: '81 1683 5087',
-  phoneIntl: '+528116835087',
-  whatsapp: '528116835087',
+  phoneDisplay: '81 2583 1960',
+  phoneIntl: '+528125831960',
+  whatsapp: '528125831960',
   email: 'polymarts.mty@gmail.com',
   city: 'Monterrey, Nuevo León, México',
   facebook: 'https://www.facebook.com/61564820678386',

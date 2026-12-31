@@ -29,8 +29,8 @@ export interface Parsed {
   contentKey: string;
 }
 
-/** Correo y teléfono públicos de PolyMart, iguales a src/data/site.ts: aparecen en respuestas citadas y no son del cliente. */
-const OWN = { emails: ['polymarts.mty@gmail.com'], phones: ['8116835087'] };
+/** Correo y teléfonos propios de PolyMart (actual y anterior): aparecen en respuestas citadas y no son del cliente. */
+const OWN = { emails: ['polymarts.mty@gmail.com'], phones: ['8125831960', '8116835087'] };
 const REF = /\bPM-[2-9A-HJKMNP-Z]{5}\b/g;
 const START = /Hola,? PolyMart\./gi;
 const MAX_TEXT = 20_000;

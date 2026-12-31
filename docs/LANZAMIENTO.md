@@ -38,7 +38,7 @@ Para repetir la revisión: `PUBLIC_MODO_SITIO=informativa node scripts/verify-li
 - [ ] Versión informativa: no aparece la barra de medición y no se crean cookies.
 - [ ] Versión completa, en una ventana privada: Rechazar no debe crear cookies `_ga`; Aceptar sí debe aparecer en Analytics.
 - [ ] Prueba el correo de empresa y la descarga del PDF.
-- [ ] [Prueba de resultados enriquecidos](https://search.google.com/test/rich-results) con una charola. Puede avisar que falta `offers`, `review` o `aggregateRating`: es intencional, porque los precios son de referencia y no hay reseñas.
+- [ ] [Prueba de resultados enriquecidos](https://search.google.com/test/rich-results) con una charola. El sitio utiliza `WebPage` en las páginas de charolas: no declara `Product` mientras los precios sean de referencia y no existan ofertas ni reseñas verificadas. No debe aparecer el error de fragmentos de productos tras el nuevo rastreo; el resultado enriquecido de producto no es un objetivo de esta versión.
 - [ ] [PageSpeed Insights](https://pagespeed.web.dev/) en inicio, catálogo y una charola.
 
 ## 3. Google Search Console
@@ -59,7 +59,7 @@ En [Bing Webmaster Tools](https://www.bing.com/webmasters) importa el sitio desd
 Es lo que más ayuda en búsquedas como "charolas en Monterrey". En [Google Business](https://business.google.com/):
 
 - Regístrate como negocio con **área de servicio** y oculta la dirección.
-- Usa exactamente el nombre, teléfono y sitio publicados: PolyMart, 81 1683 5087, polymarts.com.
+- Usa exactamente el nombre, teléfono y sitio publicados: PolyMart, 81 2583 1960, polymarts.com.
 - Sube fotos propias y pide reseñas solo a clientes reales.
 
 Mantén los mismos datos en Facebook y agrega ahí el enlace al sitio.

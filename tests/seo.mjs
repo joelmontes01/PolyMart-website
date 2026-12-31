@@ -64,9 +64,15 @@ test('datos estructurados sin información inventada', () => {
     const graph = ld(html[p]), text = JSON.stringify(graph);
     assert.doesNotMatch(text, /"(offers|price|lowPrice|availability|aggregateRating|review|brand|manufacturer|award|streetAddress|gtin|mpn|sku)"/, p);
     assert.ok(graph.some((x) => x['@type'] === 'Organization') && !graph.some((x) => /LocalBusiness|Store/.test(x['@type'])), p);
-    const product = graph.find((x) => x['@type'] === 'Product');
-    assert.equal(!!product, /^\/productos\/charola/.test(p), p);
-    if (product) { assert.ok(existsSync(`dist${product.image.replace(SITE, '')}`)); assert.equal(product.url, SITE + p); for (const v of [product.width.value, product.depth.value]) assert.ok(strip(main(html[p])).includes(String(v))); }
+    assert.ok(!graph.some((x) => x['@type'] === 'Product'), p);
+    const page = graph.find((x) => x['@type'] === 'WebPage' && x['@id'] === SITE + p + '#webpage');
+    if (/^\/productos\/charola/.test(p)) {
+      assert.ok(page, p);
+      assert.equal(page.url, SITE + p);
+      assert.ok(existsSync(`dist${page.primaryImageOfPage.url.replace(SITE, '')}`), p);
+      const sizes = { 'charola-chica-10x14': [25, 35.5], 'charola-mediana-12x16': [30, 41], 'charola-grande-14x18': [35.5, 46] };
+      for (const v of sizes[p.split('/')[2]]) assert.ok(strip(main(html[p])).includes(String(v)), p);
+    }
     if (p !== '/') assert.ok(graph.some((x) => x['@type'] === 'BreadcrumbList'), p);
   }
 });
