@@ -1,7 +1,7 @@
 /**
  * Datos comerciales de PolyMart. Única fuente para precios, medidas y colores.
  *
- * Todo viene del Catálogo Comercial 2026 (información pública). No agregar aquí
+ * Todo viene del Catálogo Comercial 2027 (información pública). No agregar aquí
  * costos, márgenes ni precios internos: este archivo termina en el navegador.
  */
 
@@ -70,8 +70,8 @@ export const sizeById = (id: SizeId): TraySize => SIZES.find((s) => s.id === id)
 export const colorName = (id: ColorId): string => COLORS.find((c) => c.id === id)?.name ?? 'Color especial';
 export const inchesLabel = (s: TraySize): string => `${s.inches[0]} × ${s.inches[1]}”`;
 export const cmLabel = (s: TraySize): string => `${s.cm[0]} × ${s.cm[1]} cm`;
-export const minBoxes = (size: SizeId, color: ColorId): number =>
-  color === 'especial' ? Math.ceil(SPECIAL_MIN_PIECES / sizeById(size).piecesPerBox) : 1;
+/** Una caja completa por renglón; el mínimo de color especial se valida en toda la lista. */
+export const minBoxes = (_size: SizeId, _color: ColorId): number => 1;
 
 const group = (n: number): string => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 export const num = group;

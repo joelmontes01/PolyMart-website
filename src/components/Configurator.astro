@@ -43,7 +43,7 @@ interface Props { syncUrl?: boolean }
           <input name="custom" maxlength="60" placeholder="Ej. verde bosque o código Pantone" aria-describedby="custom-error" autocomplete="off" />
         </label>
         <p class="error small" id="custom-error" data-custom-error role="alert" hidden>Escribe el color para agregarlo a tu lista.</p>
-        <p class="small">Bajo pedido a partir de {SPECIAL_MIN_PIECES} piezas, sujeto a confirmación. Para este tamaño: <span data-o="special-min"></span>.</p>
+        <p class="small">Bajo pedido desde {SPECIAL_MIN_PIECES} piezas del mismo color especial, sujeto a confirmación. Puedes combinar tamaños en cajas completas; el mínimo se comprueba en tu lista.</p>
       </div>
       <p class="small muted">{COLOR_NOTE}</p>
     </fieldset>

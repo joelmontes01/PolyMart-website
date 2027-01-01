@@ -31,10 +31,10 @@ Todo `src/lib` y `src/data` termina en el navegador: no pongas costos, márgenes
 
 ### PDF del catálogo
 
-`public/catalogo/PolyMart-Catalogo-Charolas-2026.pdf` es el archivo oficial, sin modificar, y la fuente de los datos comerciales. Para actualizarlo, reemplaza el archivo con el mismo nombre, corrige `src/lib/catalog.ts` si cambió algún dato y regenera la portada:
+`public/catalogo/PolyMart-Catalogo-Charolas-2027.pdf` es el archivo oficial 2027, con metadatos de autor retirados sin cambiar el contenido, y la fuente de los datos comerciales. La versión para celular está en `public/catalogo/PolyMart-Catalogo-2027-WhatsApp.pdf`. El archivo con nombre 2026 es un alias del PDF 2027 para no romper enlaces anteriores. Para actualizarlo, reemplaza los PDF y el alias, corrige `src/lib/catalog.ts` si cambió algún dato y regenera la portada:
 
 ```bash
-pdftoppm -r 130 -f 1 -l 1 -jpeg -singlefile public/catalogo/PolyMart-Catalogo-Charolas-2026.pdf src/assets/photos/catalogo-portada
+pdftoppm -r 130 -f 1 -l 1 -jpeg -singlefile public/catalogo/PolyMart-Catalogo-Charolas-2027.pdf src/assets/photos/catalogo-portada
 ```
 
 Si el archivo no existe, los botones de descarga se ocultan solos. El número de páginas está escrito en `src/pages/catalogo/index.astro`.
@@ -63,7 +63,7 @@ Enlaces directos: `/catalogo/?tamano=mediana&color=azul&cajas=3`. Tamaños: `chi
 
 **SEO:** los textos de cada tamaño están en `src/data/size-pages.ts`. Toda página nueva en `src/pages` entra sola a `/sitemap.xml`; agrégala a `LANDINGS` en `src/data/site.ts` para enlazarla desde el pie. `npm run test:seo` revisa títulos, enlaces, datos estructurados y contenido repetido.
 
-**Contenido que no viene del Catálogo 2026:** entrega, formas de pago y factura por WhatsApp (sitio original), y el paquete sugerido para cada tipo de operación (`pkg` en `src/data/site.ts`, propuesta del sitio).
+**Contenido complementario al Catálogo 2027:** factura por WhatsApp (sitio original), y el paquete sugerido para cada tipo de operación (`pkg` en `src/data/site.ts`, propuesta del sitio).
 
 ## Publicación
 

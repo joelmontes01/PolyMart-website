@@ -17,7 +17,7 @@ test('el precio por pieza del catálogo corresponde al de la caja', () => {
   for (const s of SIZES) assert.ok(Math.abs(s.boxPrice / s.piecesPerBox - Number(s.piecePrice.replace('~$', ''))) < 0.01, s.id);
 });
 
-test('datos oficiales del Catálogo 2026', () => {
+test('datos oficiales del Catálogo 2027', () => {
   assert.deepEqual(SIZES.map((s) => [s.name, s.inches, s.cm, s.piecesPerBox, s.piecePrice]), [
     ['Chica', [10, 14], [25, 35.5], 24, '~$58'], ['Mediana', [12, 16], [30, 41], 24, '~$72.50'], ['Grande', [14, 18], [35.5, 46], 12, '~$91.83']]);
   assert.deepEqual(PACKAGES.map((p) => [p.name, p.price]), [
@@ -25,13 +25,23 @@ test('datos oficiales del Catálogo 2026', () => {
     ['Premium Operación Total', 4234], ['Premium Operación Extendida', 7366], ['Comedor Industrial', 26100]]);
 });
 
-test('color especial: mínimo de 504 piezas y sin precio', () => {
-  assert.deepEqual(SIZES.map((s) => minBoxes(s.id, 'especial')), [21, 21, 42]);
+test('color especial: una caja por renglón, mínimo 504 por color en la lista, sin precio', () => {
+  assert.deepEqual(SIZES.map((s) => minBoxes(s.id, 'especial')), [1, 1, 1]);
   for (const s of SIZES) {
     const l = q.normalizeLine(line(s.id, 'especial', 1, 'verde'))!;
-    assert.equal(q.linePieces(l), 504);
+    assert.equal(q.linePieces(l), s.piecesPerBox);
     assert.equal(q.lineEstimate(l), null);
+    assert.equal(q.specialRequirements([l])[0].missing, 504 - s.piecesPerBox);
   }
+  const a = line('chica', 'especial', 10, 'Verde bosque');
+  const b = line('mediana', 'especial', 11, '  verde   bosque  ');
+  assert.deepEqual(q.specialRequirements([a, b]), []);
+  const c = line('grande', 'especial', 42, 'Morado');
+  assert.deepEqual(q.specialRequirements([a, c]).map(g => g.missing), [264]);
+  assert.equal(q.specialRequirements([a, line('mediana', 'azul', 11)])[0].missing, 264);
+  assert.equal(q.specialRequirements([line('grande', 'especial', 42)])[0].name, '');
+  assert.deepEqual(q.specialRequirements([line('chica', 'especial', 21, 'Verde')]), []);
+  assert.deepEqual(q.specialRequirements([line('grande', 'especial', 42, 'Verde')]), []);
 });
 
 test('configuraciones iguales se suman; distintas no', () => {

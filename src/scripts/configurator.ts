@@ -41,7 +41,6 @@ function init(root: HTMLElement) {
     root.querySelectorAll('[data-o=price]').forEach((n) => { n.textContent = est === null ? 'Por cotizar' : mxn(est); });
     $('[data-o=price-note]').textContent = est === null ? 'Sujeto a confirmación' : 'IVA incluido, de referencia';
     $('[data-special]').hidden = !special;
-    $('[data-o=special-min]').textContent = `${min} cajas (${num(min * s.piecesPerBox)} piezas)`;
     $<HTMLElement>('[data-stage]').style.setProperty('--c', special ? '#b9b3a5' : `var(--tray-${l.color})`);
     root.querySelectorAll<HTMLButtonElement>('[data-boxes]').forEach((b) => {
       b.disabled = Number(b.dataset.boxes) < min;
@@ -74,7 +73,6 @@ function init(root: HTMLElement) {
       if (!special && wasSpecial) boxes.value = String(normalBoxes);
       wasSpecial = special;
     }
-    if (t.name === 'size' && wasSpecial) boxes.value = '0';
     if (t.name === 'size' || t.name === 'color') window.pm?.track('product_view', { [t.name]: t.value });
     changed();
   });

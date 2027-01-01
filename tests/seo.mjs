@@ -124,7 +124,7 @@ test('la revisión del sitio publicado aprueba este build y detecta fallas', asy
     return new Response(b, { headers: { 'content-type': TYPE[f.split('.').pop()] ?? 'text/html' } });
   };
   assert.deepEqual(await verify(fake()), { errors: [], warnings: [] });
-  const bad = await verify(fake({ [NOTICE]: new Response('data-legal="borrador"'), '/robots.txt': new Response('', { status: 404 }), '/catalogo/PolyMart-Catalogo-Charolas-2026.pdf': new Response('x', { headers: { 'content-type': 'application/pdf' } }) }));
+  const bad = await verify(fake({ [NOTICE]: new Response('data-legal="borrador"'), '/robots.txt': new Response('', { status: 404 }), '/catalogo/PolyMart-Catalogo-Charolas-2027.pdf': new Response('x', { headers: { 'content-type': 'application/pdf' } }) }));
   assert.equal(bad.errors.length, 3);
 });
 
@@ -133,7 +133,7 @@ test('versión informativa: sin Analytics, campos personales ni conectores', () 
   // Ninguna versión envía solicitudes a un sistema externo mientras no exista la dirección del CRM.
   assert.doesNotMatch(text, /idempotency-key/i);
   for (const re of [/googletagmanager/, /G-B2K4V624GN/, /name="company"/, /data-forget/, /Comparte tus datos fiscales/, /Nombre%20y%20puesto/]) assert.equal(re.test(text), !INFO, String(re));
-  for (const re of [/wa\.me\/52/, /mailto:/, /PolyMart-Catalogo-Charolas-2026\.pdf/, /data-wa/]) assert.match(text, re);
+  for (const re of [/wa\.me\/52/, /mailto:/, /PolyMart-Catalogo-Charolas-2027\.pdf/, /data-wa/]) assert.match(text, re);
   const run = (env) => spawnSync('node', ['scripts/check-release.mjs', '--dist'], { encoding: 'utf8', env: { PATH: process.env.PATH, CONFIRMAR: 'PUBLICAR', ...env } });
   assert.equal(run({ PUBLIC_MODO_SITIO: 'informativa' }).status, INFO ? 0 : 1);
   for (const env of [{ PUBLIC_MODO_SITIO: 'completa' }, {}, { PUBLIC_MODO_SITIO: 'informativa', CONFIRMAR: 'si' }]) assert.equal(run(env).status, 1);

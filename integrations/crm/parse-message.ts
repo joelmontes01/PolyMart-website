@@ -4,7 +4,7 @@
  * recalcula. Nada se da por bueno solo: `ready` indica si el texto cuadró por completo.
  */
 import { COLORS, MAX_BOXES, SIZES, minBoxes, sizeById, type ColorId, type SizeId } from '../../src/lib/catalog.ts';
-import { lineEstimate, totals, type Contact, type Line } from '../../src/lib/quote.ts';
+import { lineEstimate, specialRequirements, totals, type Contact, type Line } from '../../src/lib/quote.ts';
 
 /** lista: texto del sitio. empresa: correo con campos. libre: escrito por el cliente. */
 export type MessageKind = 'lista' | 'empresa' | 'libre';
@@ -96,6 +96,7 @@ function parseList(body: string, whole: string): Parsed {
     } else if (!/^(Hola,? PolyMart\.|\*?Solicitud PM-|Entiendo que el precio final|\d+ × \d+” \()/i.test(row)) extra.push(tidy(row, 400));
   }
   open();
+  for (const g of specialRequirements(lines)) issues.push(g.name ? `Color especial ${g.name}: faltan ${g.missing} piezas para 504.` : 'Falta el nombre del color especial.');
   if (!lines.length) issues.push('No se reconoció ninguna partida.');
   if (!statedTotal) issues.push('Falta el renglón de total: el mensaje puede estar incompleto.');
   const refs = uniq(body.match(REF) ?? []);

@@ -41,7 +41,7 @@ const ld = [{
   <section class="on-dark order"><div class="wrap in">
     <div><h2>Cajas, piezas y estimado</h2><p class="lead">{page.order}</p></div>
     <table class="nums"><thead><tr><th scope="col">Cajas</th><th scope="col">Piezas</th><th scope="col">Estimado con IVA</th></tr></thead>
-      <tbody>{page.boxes.map((n) => <tr><th scope="row">{n}</th><td>{num(n * s.piecesPerBox)}{n * s.piecesPerBox === SPECIAL_MIN_PIECES && <span class="small muted"> · mínimo para color especial</span>}</td><td>{mxn(n * s.boxPrice)}</td></tr>)}</tbody></table>
+      <tbody>{page.boxes.map((n) => <tr><th scope="row">{n}</th><td>{num(n * s.piecesPerBox)}{n * s.piecesPerBox === SPECIAL_MIN_PIECES && <span class="small muted"> · mínimo de piezas totales si compras solo este tamaño para color especial (precio por cotizar)</span>}</td><td>{mxn(n * s.boxPrice)}</td></tr>)}</tbody></table>
   </div></section>
 
   <section class="section wrap">

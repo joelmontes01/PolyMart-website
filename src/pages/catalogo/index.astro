@@ -6,7 +6,7 @@ import Icon from '../../components/Icon.astro';
 import PackageCard from '../../components/PackageCard.astro';
 import SizeScale from '../../components/SizeScale.astro';
 import { PHOTOS } from '../../data/media';
-import { CATALOG_PDF, PRICE_NOTE, SPECIAL_NOTE } from '../../data/site';
+import { CATALOG_PDF, CATALOG_MOBILE_PDF, PRICE_NOTE, SPECIAL_NOTE } from '../../data/site';
 import Layout from '../../layouts/Layout.astro';
 import { PACKAGES } from '../../lib/catalog';
 ---
@@ -22,10 +22,11 @@ import { PACKAGES } from '../../lib/catalog';
     <div class="grid">{PACKAGES.filter((p) => p.group !== 'Paquetes base').map((pkg) => <PackageCard pkg={pkg} />)}</div>
   </div></section>
   {CATALOG_PDF && <section class="section wrap pdf" id="pdf">
-    <a class="cover" href={CATALOG_PDF.href} target="_blank" rel="noopener" data-track="catalog_open" data-where="catalogo-portada" aria-label="Abrir el Catálogo 2026 en PDF"><Image src={PHOTOS.portada} alt="Portada del Catálogo Comercial PolyMart 2026" widths={[320, 640]} sizes="(min-width: 800px) 320px, 60vw" /></a>
-    <div><h2>Llévate el catálogo 2026</h2><p class="lead">Tamaños, colores, aplicaciones y paquetes en un documento listo para compartir con tu equipo o con compras.</p>
+    <a class="cover" href={CATALOG_PDF.href} target="_blank" rel="noopener" data-track="catalog_open" data-where="catalogo-portada" aria-label="Abrir el Catálogo 2027 en PDF"><Image src={PHOTOS.portada} alt="Portada del Catálogo Comercial PolyMart 2027" widths={[320, 640]} sizes="(min-width: 800px) 320px, 60vw" /></a>
+    <div><h2>Llévate el catálogo 2027</h2><p class="lead">Tamaños, colores, aplicaciones y paquetes en un documento listo para compartir con tu equipo o con compras.</p>
       <div class="row"><a class="btn" href={CATALOG_PDF.href} download data-track="catalog_download" data-where="catalogo"><Icon name="image" />Descargar PDF</a><a class="btn line" href={CATALOG_PDF.href} target="_blank" rel="noopener" data-track="catalog_open" data-where="catalogo">Abrir en el navegador</a></div>
-      <p class="small muted">13 páginas, {CATALOG_PDF.size}</p></div></section>}
+      <p class="small muted">12 páginas, {CATALOG_PDF.size}</p>
+      {CATALOG_MOBILE_PDF && <div><a class="btn line" href={CATALOG_MOBILE_PDF.href} download data-track="catalog_download" data-where="catalogo-whatsapp">Descargar versión para WhatsApp</a><p class="small muted">12 páginas, {CATALOG_MOBILE_PDF.size}</p></div>}</div></section>}
   <Closing title="¿Necesitas otra combinación?" text="Cuéntanos tamaños, colores y cantidades, y preparamos una propuesta para tu operación." where="catalogo" />
 </Layout>
 <style>

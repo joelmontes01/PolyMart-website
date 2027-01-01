@@ -73,15 +73,26 @@ const all = [
     await input.fill('-3'); await input.blur(); assert.equal(await input.inputValue(), '1');
     await input.fill(''); await input.blur(); assert.equal(await input.inputValue(), '1'); assert.ok(await p.locator('[data-dec]').isDisabled());
   }],
-  ['color especial: mínimo 504, requiere nombre y recupera la cantidad', async () => {
-    const p = await open('/catalogo/'); await p.locator('[data-boxes="5"]').click();
-    await pick(p, 'color', 'especial'); assert.equal(await p.locator('[name=boxes]').first().inputValue(), '21'); assert.equal(await out(p, 'pieces'), '504'); assert.equal(await out(p, 'price'), 'Por cotizar');
-    await pick(p, 'size', 'grande'); assert.equal(await p.locator('[name=boxes]').first().inputValue(), '42');
+  ['color especial: combina tamaños y requiere 504 piezas del mismo color', async () => {
+    const p = await open('/catalogo/'); const input = p.locator('[name=boxes]').first();
+    await p.locator('[data-boxes="5"]').click();
+    await pick(p, 'color', 'especial'); assert.equal(await input.inputValue(), '5'); assert.equal(await out(p, 'price'), 'Por cotizar');
     await p.locator('[data-summary] button').click(); assert.ok(await p.locator('[data-custom-error]').isVisible()); assert.ok(await p.locator('[data-quote-count]').isHidden());
+    await pick(p, 'size', 'chica'); await input.fill('10'); await input.blur();
     await p.locator('[name=custom]').fill('Verde <b>bosque</b>'); await p.locator('[data-summary] button').click();
-    await p.locator('.list-btn').click(); assert.match(await p.locator('#quote-drawer .q-line').innerText(), /Verde <b>bosque<\/b>/);
-    assert.match((await wa(p)).searchParams.get('text'), /504 piezas\nPrecio por cotizar, sujeto a confirmación/);
-    await p.locator('#quote-drawer .top button').click(); await pick(p, 'color', 'azul'); assert.equal(await p.locator('[name=boxes]').first().inputValue(), '5');
+    await p.locator('.list-btn').click();
+    const drawer = p.locator('#quote-drawer');
+    assert.match(await drawer.locator('.q-line').innerText(), /Verde <b>bosque<\/b>/);
+    assert.match(await drawer.locator('[data-special-warning]').innerText(), /264 piezas/);
+    assert.equal(await drawer.locator('[data-wa]').getAttribute('href'), null);
+    assert.ok(await drawer.locator('[data-copy]').isDisabled());
+    await drawer.locator('.top button').click();
+    await pick(p, 'size', 'mediana'); await input.fill('11'); await input.blur();
+    await p.locator('[name=custom]').fill('verde <b>bosque</b>'); await p.locator('[data-summary] button').click();
+    await p.locator('.list-btn').click();
+    assert.ok(await drawer.locator('[data-special-warning]').isHidden());
+    assert.match((await wa(p)).searchParams.get('text'), /Total: 21 cajas, 504 piezas/);
+    await drawer.locator('.top button').click(); await pick(p, 'color', 'azul'); assert.equal(await input.inputValue(), '5');
   }],
   ['lista: sumar, editar, cambiar color, eliminar, deshacer y persistir', async () => {
     const p = await open('/catalogo/'); const add = p.locator('[data-summary] button');
@@ -107,9 +118,15 @@ const all = [
     await p.locator('#quote-drawer [data-mail]').click(); await p.waitForTimeout(400); const mail = new URL(sent.find((x) => x.startsWith('mailto:'))); assert.match(mail.searchParams.get('subject'), /PM-/); assert.match(mail.searchParams.get('body'), INFO ? /48 piezas/ : /48 piezas[\s\S]*Ana & Luis/);
   }],
   ['PDF oficial: se descarga completo desde el catálogo y el pie', async () => {
-    const p = await open('/catalogo/'); const file = 'PolyMart-Catalogo-Charolas-2026.pdf';
-    for (const a of ['#pdf a[download]', 'footer a[download]']) { const [d] = await Promise.all([p.waitForEvent('download'), p.locator(a).click()]); assert.equal(d.suggestedFilename(), file); assert.ok(readFileSync(await d.path()).equals(readFileSync(`public/catalogo/${file}`))); }
+    const p = await open('/catalogo/'); const file = 'PolyMart-Catalogo-Charolas-2027.pdf';
+    for (const a of ['#pdf a[download][data-where="catalogo"]', 'footer a[download]']) { const [d] = await Promise.all([p.waitForEvent('download'), p.locator(a).click()]); assert.equal(d.suggestedFilename(), file); assert.ok(readFileSync(await d.path()).equals(readFileSync(`public/catalogo/${file}`))); }
     const r = await p.request.get(`${URL_}/catalogo/${file}`); assert.equal(r.headers()['content-type'], 'application/pdf'); assert.equal((await r.body()).subarray(0, 5).toString(), '%PDF-');
+    const mobile = 'PolyMart-Catalogo-2027-WhatsApp.pdf';
+    const [d] = await Promise.all([p.waitForEvent('download'), p.locator('#pdf a[download][data-where="catalogo-whatsapp"]').click()]);
+    assert.equal(d.suggestedFilename(), mobile);
+    assert.ok(readFileSync(await d.path()).equals(readFileSync(`public/catalogo/${mobile}`)));
+    const legacy = await p.request.get(`${URL_}/catalogo/PolyMart-Catalogo-Charolas-2026.pdf`);
+    assert.ok((await legacy.body()).equals(readFileSync(`public/catalogo/${file}`)));
   }],
   ['paquetes: agregan sus cajas en el color elegido', async () => {
     const p = await open('/soluciones/paquetes/'); assert.equal(await p.locator('[data-package]').count(), 8);

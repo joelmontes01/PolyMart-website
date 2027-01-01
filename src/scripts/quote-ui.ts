@@ -1,5 +1,5 @@
 import { COLORS, MAX_BOXES, cmLabel, inchesLabel, minBoxes, mxn, num, plural, sizeById, type ColorId } from '../lib/catalog';
-import { clampBoxes, lineColorLabel, lineEstimate, lineKey, linePieces, quoteMessage, totals, type Line } from '../lib/quote';
+import { clampBoxes, lineColorLabel, lineEstimate, lineKey, linePieces, quoteMessage, specialRequirements, totals, type Line } from '../lib/quote';
 import { INFORMATIVA } from '../lib/mode';
 import { submitLead } from './lead';
 import { quote } from './quote-store';
@@ -42,8 +42,8 @@ function mount(root: HTMLElement) {
 
   const message = () => quoteMessage(quote.get().lines, quote.get().contact, quote.get().identity.reference);
   // El mensaje se arma al abrir el canal y no queda en `href`: ahí podría leerlo la medición de clics de salida.
-  wa.href = `https://wa.me/${root.dataset.phone}`;
-  mail.href = `mailto:${root.dataset.email}`;
+  const copy = $<HTMLButtonElement>('[data-copy]');
+  const ready = () => quote.get().lines.length > 0 && specialRequirements(quote.get().lines).length === 0;
   const links = () => {
     const text = message();
     return {
@@ -70,6 +70,16 @@ function mount(root: HTMLElement) {
     $('[data-t-pieces]').textContent = num(t.pieces);
     $('[data-t-estimate]').textContent = t.hasPriced ? mxn(t.estimate) : 'Por cotizar';
     $('[data-t-special]').hidden = !(t.hasSpecial && t.hasPriced);
+    const needs = specialRequirements(lines);
+    const warning = $('[data-special-warning]');
+    warning.hidden = !needs.length;
+    warning.textContent = needs.map((g) => !g.name ? 'Indica el nombre de cada color especial: elimina el renglón sin nombre y vuelve a agregarlo.' : `${g.name}: faltan ${num(g.missing)} piezas para llegar a 504. Combina tamaños con el mismo nombre de color.`).join(' ');
+    const blocked = !lines.length || needs.length > 0;
+    for (const [a, url] of [[wa, `https://wa.me/${root.dataset.phone}`], [mail, `mailto:${root.dataset.email}`]] as const) {
+      a.setAttribute('aria-disabled', String(blocked));
+      if (blocked) a.removeAttribute('href'); else a.href = url;
+    }
+    copy.disabled = blocked;
     $('[data-ref]').textContent = identity.reference;
     if (!contact.name && !contact.company && !contact.notes) form?.reset();
   });
@@ -107,12 +117,14 @@ function mount(root: HTMLElement) {
 
   wa.addEventListener('click', (e) => {
     e.preventDefault();
+    if (!ready()) return;
     const { wa: url } = links(), tab = window.open(url, '_blank');
     if (tab) tab.opener = null; else location.assign(url);
     const ref = submitLead('whatsapp', where); toast(`Toca enviar en WhatsApp para que recibamos tu solicitud ${ref}`);
   });
-  mail.addEventListener('click', (e) => { e.preventDefault(); location.assign(links().mail); submitLead('email', where); });
-  $('[data-copy]').addEventListener('click', async () => {
+  mail.addEventListener('click', (e) => { e.preventDefault(); if (!ready()) return; location.assign(links().mail); submitLead('email', where); });
+  copy.addEventListener('click', async () => {
+    if (!ready()) return;
     try { await navigator.clipboard.writeText(message().replace(/\*/g, '')); toast('Selección copiada'); submitLead('copy', where); }
     catch { toast('No se pudo copiar. Usa WhatsApp o correo.'); }
   });

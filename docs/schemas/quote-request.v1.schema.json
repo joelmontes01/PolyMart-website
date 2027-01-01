@@ -60,7 +60,7 @@
           "estimate": { "type": ["number", "null"], "exclusiveMinimum": 0 }
         },
         "if": { "properties": { "color": { "const": "especial" } } },
-        "then": { "properties": { "boxPrice": { "type": "null" }, "estimate": { "type": "null" }, "pieces": { "minimum": 504 } } },
+        "then": { "properties": { "boxPrice": { "type": "null" }, "estimate": { "type": "null" } } },
         "else": { "properties": { "boxPrice": { "type": "number" }, "estimate": { "type": "number" }, "customColor": { "type": "null" } } }
       }
     },

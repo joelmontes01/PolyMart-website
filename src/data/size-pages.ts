@@ -30,7 +30,7 @@ export const SIZE_PAGES: SizePage[] = [
     faq: [
       { q: '¿Cuánto mide una charola de 10 × 14 pulgadas en centímetros?', a: '25 × 35.5 cm, según la medida comercial del catálogo.' },
       { q: '¿Puedo combinar charolas chicas y medianas en un pedido?', a: 'Sí. Se piden por caja completa y puedes agregar los tamaños y colores que necesites a la misma lista. El paquete Operación Mixto ya reúne 24 chicas y 24 medianas.' },
-      { q: '¿Cuántas cajas chicas necesito para un color especial?', a: '21 cajas, que suman 504 piezas. El color queda sujeto a confirmación.' },
+      { q: '¿Cuántas cajas chicas necesito para un color especial?', a: '21 cajas si compras solo este tamaño; también puedes combinar varios tamaños del mismo color especial hasta sumar 504 piezas. Sujeto a confirmación.' },
     ],
   },
   {
@@ -66,7 +66,7 @@ export const SIZE_PAGES: SizePage[] = [
     faq: [
       { q: '¿Cuánto mide una charola de 14 × 18 pulgadas en centímetros?', a: '35.5 × 46 cm, según la medida comercial del catálogo.' },
       { q: '¿Por qué la caja grande trae 12 piezas?', a: 'Es su presentación estándar: la chica y la mediana vienen en cajas de 24, y la grande en cajas de 12. Tenlo en cuenta al comparar precios por caja.' },
-      { q: '¿Cuántas cajas grandes necesito para un color especial?', a: '42 cajas, que suman 504 piezas. El color queda sujeto a confirmación.' },
+      { q: '¿Cuántas cajas grandes necesito para un color especial?', a: '42 cajas si compras solo este tamaño; también puedes combinar varios tamaños del mismo color especial hasta sumar 504 piezas. Sujeto a confirmación.' },
     ],
   },
 ];

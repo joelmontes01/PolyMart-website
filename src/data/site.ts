@@ -39,11 +39,12 @@ export const INVOICE = INFORMATIVA ? 'Te pediremos los datos necesarios al confi
  */
 export const VERIFICATION = { google: '', bing: '' };
 
-const PDF = 'catalogo/PolyMart-Catalogo-Charolas-2026.pdf';
-/** Los botones de descarga aparecen solos cuando el archivo existe en public/catalogo/. */
-export const CATALOG_PDF = existsSync(`public/${PDF}`)
-  ? { href: `/${PDF}`, size: `${(statSync(`public/${PDF}`).size / 1e6).toFixed(1)} MB` }
+/** Los botones aparecen cuando existe el archivo en public/catalogo/. */
+const pdf = (path: string) => existsSync(`public/${path}`)
+  ? { href: `/${path}`, size: `${(statSync(`public/${path}`).size / 1e6).toFixed(1)} MB` }
   : null;
+export const CATALOG_PDF = pdf('catalogo/PolyMart-Catalogo-Charolas-2027.pdf');
+export const CATALOG_MOBILE_PDF = pdf('catalogo/PolyMart-Catalogo-2027-WhatsApp.pdf');
 
 export const NAV = [
   { href: '/catalogo/', label: 'Catálogo interactivo' },
@@ -71,9 +72,9 @@ export const LANDINGS = [
 /** Fecha visible del aviso de privacidad. Cámbiala con cada modificación. */
 export const PRIVACY_DATE = '30 de diciembre de 2026';
 
-export const PRICE_NOTE = 'Precios de referencia con IVA incluido. Venta sujeta a cantidad mínima por tamaño. El precio final depende de cotización, disponibilidad, volumen y configuración del pedido.';
+export const PRICE_NOTE = 'Precios de referencia 2027 con IVA incluido. Venta a partir de una caja completa, sin piezas sueltas. El precio final depende de cotización, disponibilidad, volumen y configuración del pedido.';
 export const COLOR_NOTE = 'Disponibilidad de colores sujeta a inventario.';
-export const SPECIAL_NOTE = 'Colores especiales bajo pedido a partir de 504 piezas, sujetos a confirmación y condiciones comerciales vigentes.';
+export const SPECIAL_NOTE = 'Colores especiales bajo pedido a partir de 504 piezas del mismo color especial, combinando tamaños en cajas completas, sujetos a confirmación y condiciones comerciales vigentes.';
 
 export const FEATURES = [
   { title: 'Antiderrapante', text: 'Mayor estabilidad al transportar alimentos y bebidas.' },
@@ -95,8 +96,8 @@ export const APPLICATIONS: { id: string; name: string; text: string; pkg: string
 ];
 
 export const FAQ = [
-  { q: '¿Cuántas piezas trae cada caja?', a: 'Las charolas chica y mediana se manejan en cajas de 24 piezas. La grande, en cajas de 12.' },
-  { q: '¿Se pueden pedir colores especiales?', a: 'Sí, bajo pedido a partir de 504 piezas, sujeto a confirmación y a las condiciones comerciales vigentes.' },
+  { q: '¿Cuántas piezas trae cada caja?', a: 'Las charolas chica y mediana se manejan en cajas de 24 piezas. La grande, en cajas de 12. La compra mínima es una caja completa; no vendemos piezas sueltas.' },
+  { q: '¿Se pueden pedir colores especiales?', a: 'Sí, desde 504 piezas del mismo color especial. Se pueden combinar tamaños en cajas completas, sujeto a confirmación.' },
   { q: '¿Los precios publicados son finales?', a: 'Son precios de referencia con IVA incluido. El precio final depende de la cotización, la disponibilidad, el volumen y la configuración de tu pedido.' },
   { q: '¿Generan factura?', a: `Sí. ${INVOICE}` },
   { q: '¿Entregan el mismo día?', a: 'Por el momento no. En Monterrey, la entrega mínima es de un día después de la compra para pedidos realizados antes de las 2:00 p. m., según el inventario disponible.' },

@@ -15,7 +15,7 @@ Provienen del Drive de PolyMart y del PDF del Catálogo 2026. Los archivos recib
 | `photos/textura-gris` | `IMG_7447.HEIC` | Recorte |
 | `photos/azul-mesa` | `5ea23e60-….JPG` | Recorte que deja fuera una marca grabada en el borde |
 | `photos/servicio-rojo`, `servicio-cafe`, `barra-cafe` | Fotos dentro del PDF del Catálogo 2026 | Extraídas a su tamaño original |
-| `photos/catalogo-portada` | Página 1 del PDF | Conversión a imagen |
+| `photos/catalogo-portada` | Página 1 del PDF 2027 | Conversión a imagen |
 | `brand/*` | Logo que ya estaba en el repositorio | Símbolo y nombre separados; versión clara para fondos oscuros |
 
 **Gris:** `Charola_Mediana_Gris.jpg` se ve casi negra y se confunde con la negra. La foto sin retoque de una charola gris (`IMG_7287.JPG`) es gris claro, así que el tono se tomó de ahí. El Catálogo 2026 también lo muestra claro.

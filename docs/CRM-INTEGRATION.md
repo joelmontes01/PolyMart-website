@@ -44,7 +44,7 @@ Los contactos directos, sin lista, no generan solicitud. Tampoco se envía el te
 | `totals` | Cajas, piezas, estimado y si hay partidas por cotizar |
 | `catalogVersion`, `currency`, `taxIncluded`, `priceType` | Origen y tipo de precio: siempre de referencia, en MXN y con IVA |
 
-En color `especial`, `boxPrice` y `estimate` son `null` y el mínimo es de 504 piezas. Los paquetes llegan desglosados en cajas: su precio público equivale a la suma de ellas.
+En color `especial`, `boxPrice` y `estimate` son `null` y el mínimo es de 504 piezas del mismo color especial, combinando tamaños en cajas completas. El mínimo global se comprueba en el validador, no en cada partida del esquema JSON. Los paquetes llegan desglosados en cajas: su precio público equivale a la suma de ellas.
 
 ### Ejemplo con contacto y color especial
 

@@ -30,7 +30,7 @@ const post = (body: string, headers: Record<string, string> = {}) => new Request
 
 test('fase A: cada tamaño y color va del sitio al CRM sin cambios, por WhatsApp, correo y copia', () => {
   const colors: ColorId[] = [...COLORS.map((c) => c.id), 'especial'];
-  for (const s of SIZES) for (const color of colors) for (const boxes of [minBoxes(s.id, color), 999]) {
+  for (const s of SIZES) for (const color of colors) for (const boxes of [color === "especial" ? 504 / s.piecesPerBox : minBoxes(s.id, color), 999]) {
     const l: Line[] = [{ size: s.id, color, ...(color === 'especial' && { custom: 'Verde bosque *mate*' }), boxes }], text = quoteMessage(l, {}, REF);
     for (const t of [text, text.replace(/\*/g, '').replace(/\n/g, '\r\n'), text.split('\n').map((r) => `> ${r}`).join('\n')]) {
       const p = parseMessage(t); assert.deepEqual([p.kind, p.reference, p.issues, p.ready, p.extra], ['lista', REF, [], true, []], t);
@@ -46,7 +46,7 @@ test('fase A: detecta mensajes alterados, incompletos o con texto agregado, y re
   const text = quoteMessage(lines, {}, REF), has = (t: string, re: RegExp) => { const p = parseMessage(t); assert.equal(p.ready, false); assert.match(p.issues.join('\n'), re); return p; };
   assert.equal(has(text.replaceAll('$5,220', '$1'), /Se usa el recalculado/).totals.estimate, 5220);
   has(text.replace('= 72 piezas', '= 99 piezas'), /piezas no corresponden/); has(text.replace('*Total: 45', '*Total: 46'), /total de cajas/); has(text.replace('Azul', 'Morado'), /color no reconocido/);
-  has(text.replace('42 cajas', '1 caja'), /fuera de rango/); has(text.slice(0, 160), /falta el renglón|Falta el renglón/); has(text.replace(/\nSolicitud.*/, ''), /no trae referencia/);
+  has(text.replace('42 cajas', '1 caja'), /faltan 492 piezas/); has(text.slice(0, 160), /falta el renglón|Falta el renglón/); has(text.replace(/\nSolicitud.*/, ''), /no trae referencia/);
   const more = parseMessage(`${text}\n\nPor favor entregar en la mañana`); assert.deepEqual([more.ready, more.extra], [true, ['Por favor entregar en la mañana']]);
   for (const junk of ['', ' ', '\u0000', 'x'.repeat(50_000), '1. Charola mediana · ', '<script>alert(1)</script>', '*'.repeat(20_000)]) assert.doesNotThrow(() => parseMessages(junk));
 });
@@ -148,4 +148,13 @@ test('sitio → entrada → CRM: el conector entrega una vez y una falla no afec
 test('texto con HTML o fórmulas se conserva como texto', () => {
   const p = parseMessage(quoteMessage([lines[0]], { name: '<img src=x onerror=alert(1)>', notes: '=HYPERLINK("x")' }, REF)); assert.equal(p.contact.name, '<img src=x onerror=alert(1)>');
   for (const v of ['=1+1', '+1', '-1', '@x', ' =1', '\t=1']) assert.ok(safeCell(v).startsWith("'"), v); assert.equal(safeCell('Verde bosque'), 'Verde bosque'); assert.equal(safeCell(null), '');
+});
+
+ test('color especial: combina tamaños y valida 504 piezas por color en CRM y solicitud', () => {
+  const mixed: Line[] = [{size: 'chica', color: 'especial', custom: 'Verde bosque', boxes: 10}, {size: 'mediana', color: 'especial', custom: 'verde bosque', boxes: 11}];
+  assert.equal(parseMessage(quoteMessage(mixed, {}, REF)).ready, true);
+  assert.deepEqual(L.validateLead(make(mixed).lead), []);
+  const split = [{...mixed[0]}, {...mixed[1], custom: 'Morado'}];
+  assert.equal(parseMessage(quoteMessage(split, {}, REF)).ready, false);
+  assert.ok(L.validateLead(make(split).lead).some((e) => e.includes('faltan')));
 });

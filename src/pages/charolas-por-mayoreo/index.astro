@@ -23,7 +23,7 @@ const faq = [
     <div class="head"><h2>De piezas a cajas</h2><p class="lead">Cuántas cajas cubren cada cantidad, según el tamaño.</p></div>
     <div class="scroll" tabindex="0" role="region" aria-label="Cajas necesarias por cantidad de piezas"><table class="nums"><thead><tr><th scope="col">Piezas</th>{SIZES.map((s) => <th scope="col"><a href={sizePage(s.id).path}>{s.name}<br /><span class="small">{inchesLabel(s)}</span></a></th>)}</tr></thead>
       <tbody>{goals.map((g) => <tr><th scope="row">{num(g)}</th>{SIZES.map((s) => <td>{g / s.piecesPerBox} cajas</td>)}</tr>)}</tbody></table></div>
-    <p class="small muted note">Desde {SPECIAL_MIN_PIECES} piezas puedes solicitar un color especial, sujeto a confirmación y condiciones comerciales vigentes.</p>
+    <p class="small muted note">Desde {SPECIAL_MIN_PIECES} piezas del mismo color especial puedes combinar tamaños en cajas completas, sujeto a confirmación y condiciones comerciales vigentes.</p>
   </section>
   <section class="packs section"><div class="wrap">
     <div class="head"><h2>Los ocho paquetes, por número de piezas</h2></div>

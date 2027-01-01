@@ -1,6 +1,6 @@
 /** Lista de cotización: reglas puras, sin DOM. Probadas en tests/quote.test.ts */
 import {
-  COLORS, MAX_BOXES, SIZES, cmLabel, colorName, inchesLabel, minBoxes, mxn, plural, sizeById,
+  COLORS, MAX_BOXES, SIZES, SPECIAL_MIN_PIECES, cmLabel, colorName, inchesLabel, minBoxes, mxn, plural, sizeById,
   type ColorId, type Package, type SizeId, type StockColorId,
 } from './catalog.ts';
 
@@ -59,6 +59,20 @@ export const packageLines = (pkg: Package, color: StockColorId): Line[] =>
   SIZES.filter((s) => pkg.boxes[s.id]).map((s) => ({ size: s.id, color, boxes: pkg.boxes[s.id]! }));
 
 export const linePieces = (l: Line): number => l.boxes * sizeById(l.size).piecesPerBox;
+
+/** Agrupa piezas por nombre de color especial, no por tamaño ni por color de stock. */
+export function specialRequirements(lines: Line[]) {
+  const groups = new Map<string, { name: string; pieces: number }>();
+  for (const l of lines) {
+    if (l.color !== 'especial') continue;
+    const name = clean(l.custom, 60), key = name.toLocaleLowerCase('es-MX');
+    const group = groups.get(key) ?? { name, pieces: 0 };
+    group.pieces += linePieces(l);
+    groups.set(key, group);
+  }
+  return [...groups.values()].map((g) => ({ ...g, missing: Math.max(0, SPECIAL_MIN_PIECES - g.pieces) }))
+    .filter((g) => !g.name || g.missing > 0);
+}
 
 /** Los colores especiales no tienen precio publicado: devuelve null. */
 export const lineEstimate = (l: Line): number | null =>

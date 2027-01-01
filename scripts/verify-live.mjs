@@ -3,7 +3,8 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-const SITE = 'https://polymarts.com', PDF = '/catalogo/PolyMart-Catalogo-Charolas-2026.pdf';
+const SITE = 'https://polymarts.com';
+const PDFS = ['/catalogo/PolyMart-Catalogo-Charolas-2027.pdf', '/catalogo/PolyMart-Catalogo-2027-WhatsApp.pdf', '/catalogo/PolyMart-Catalogo-Charolas-2026.pdf'];
 
 /** Devuelve { errors, warnings }. `get` permite probarlo sin internet. */
 export async function verify(get = fetch, mode = process.env.PUBLIC_MODO_SITIO) {
@@ -26,7 +27,7 @@ export async function verify(get = fetch, mode = process.env.PUBLIC_MODO_SITIO) 
     check('aviso de privacidad', async () => { const r = await page('/aviso-de-privacidad/'); return r.status !== 200 ? r.status : !r.body.includes(`data-legal="${informative ? 'provisional' : 'completo'}"`) && 'no corresponde a la versión elegida'; }),
     check('página 404', async () => { const r = await page('/no-existe-esta-pagina/'); return r.status !== 404 && r.status; }),
     check('Gracias.html', async () => { const r = await page('/Gracias.html'); return !(r.status === 200 && /url=\/cotizacion\//.test(r.body)) && 'no lleva a cotización'; }),
-    check('catálogo PDF', async () => { const r = await get(SITE + PDF); return !(r.ok && /pdf/.test(r.headers.get('content-type') ?? '')) ? r.status : !Buffer.from(await r.arrayBuffer()).equals(readFileSync(`public${PDF}`)) && 'distinto al del repositorio'; }),
+    ...PDFS.map((pdf) => check(`catálogo PDF ${pdf}`, async () => { const r = await get(SITE + pdf); return !(r.ok && /pdf/.test(r.headers.get('content-type') ?? '')) ? r.status : !Buffer.from(await r.arrayBuffer()).equals(readFileSync(`public${pdf}`)) && 'distinto al del repositorio'; })),
     check('HTTP a HTTPS', async () => { const r = await get('http://polymarts.com/', { redirect: 'manual' }); return !(r.status === 301 && r.headers.get('location')?.startsWith(SITE)) && `no redirige (${r.status}). Activa Enforce HTTPS`; }),
     check('www', async () => { const r = await get('https://www.polymarts.com/', { redirect: 'manual' }); return !(r.status === 301 && r.headers.get('location')?.startsWith(SITE)) && `no redirige (${r.status})`; }, warnings),
   ]);

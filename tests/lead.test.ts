@@ -31,7 +31,7 @@ test('datos inválidos se rechazan', () => {
     ['schema', (l) => { l.schema = 'otro'; }], ['version', (l) => { l.version = '2.0'; }], ['reference', (l) => { l.reference = 'PM-0O1IL'; }],
     ['revision', (l) => { l.revision = 0; }], ['createdAt', (l) => { l.createdAt = 'ayer'; }], ['channel', (l) => { l.channel = 'fax'; }],
     ['status', (l) => { l.status = 'received'; }], ['items', (l) => { l.items = []; }], ['color', (l) => { l.items[0].color = 'verde'; }],
-    ['boxes', (l) => { l.items[1].boxes = 1; l.items[1].pieces = 12; }], ['estimate', (l) => { l.items[1].estimate = 10; }],
+    ['boxes', (l) => { l.items[1].boxes = 0; l.items[1].pieces = 0; }], ['estimate', (l) => { l.items[1].estimate = 10; }],
     ['notes', (l) => { l.notes = 'x'.repeat(401); }], ['source', (l) => { delete l.source; }], ['id', (l) => { l.id = '1'; }]];
   for (const [field, change] of bad) {
     const lead = structuredClone(make()); change(lead);
@@ -88,4 +88,13 @@ test('los ejemplos de docs/CRM-INTEGRATION.md son válidos', () => {
   const examples = [...doc.matchAll(/```json\n([\s\S]*?)```/g)].map((m) => JSON.parse(m[1])).filter((x) => x.schema);
   assert.ok(examples.length >= 2);
   for (const e of examples) { assert.deepEqual(L.validateLead(e), []); assert.ok(schemaOk(e), JSON.stringify(schemaOk.errors)); }
+});
+
+test('el contrato admite colores especiales combinados entre tamaños', () => {
+  const combined: Line[] = [{size: 'chica', color: 'especial', custom: 'Verde bosque', boxes: 10}, {size: 'mediana', color: 'especial', custom: 'verde bosque', boxes: 11}];
+  const lead = make(combined);
+  assert.equal(lead.catalogVersion, '2027');
+  assert.ok(schemaOk(lead));
+  assert.deepEqual(L.validateLead(lead), []);
+  assert.ok(L.validateLead(make([combined[0]])).some((e) => e.includes('faltan')));
 });

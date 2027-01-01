@@ -3,12 +3,12 @@
  * Lógica pura, sin DOM ni red. Contrato completo: docs/CRM-INTEGRATION.md
  */
 import { COLORS, MAX_BOXES, SIZES, minBoxes, sizeById, type ColorId, type SizeId } from './catalog.ts';
-import { lineEstimate, linePieces, totals, type Contact, type Line } from './quote.ts';
+import { lineEstimate, linePieces, specialRequirements, totals, type Contact, type Line } from './quote.ts';
 
 export const LEAD_SCHEMA = 'polymart.quote-request';
 /** Cambios compatibles suben el segundo número; los que rompen el contrato, el primero. */
 export const LEAD_VERSION = '1.0';
-export const CATALOG_VERSION = '2026';
+export const CATALOG_VERSION = '2027';
 export const CHANNELS = ['whatsapp', 'email', 'copy'] as const;
 export type Channel = (typeof CHANNELS)[number];
 
@@ -132,6 +132,7 @@ export function validateLead(raw: unknown): string[] {
 
   if (!Array.isArray(raw.items) || !raw.items.length || raw.items.length > 100) return [...errors, 'items: debe tener entre 1 y 100 partidas'];
   let boxes = 0, pieces = 0, estimate = 0, special = false, priced = false;
+  const validLines: Line[] = [];
   raw.items.forEach((it: unknown, i: number) => {
     const at = `items[${i}]`;
     const size = isObject(it) && SIZES.find((s) => s.id === it.size);
@@ -143,9 +144,11 @@ export function validateLead(raw: unknown): string[] {
     check(Number.isInteger(it.boxes) && it.boxes >= minBoxes(size.id, it.color) && it.boxes <= MAX_BOXES, `${at}.boxes: fuera de rango`);
     check(it.piecesPerBox === size.piecesPerBox && it.pieces === it.boxes * size.piecesPerBox, `${at}.pieces: no corresponde a las cajas`);
     check(isSpecial ? it.boxPrice === null && it.estimate === null : it.boxPrice > 0 && it.estimate === it.boxPrice * it.boxes, `${at}.estimate: no corresponde al precio por caja`);
+    if (Number.isInteger(it.boxes) && it.boxes >= 1 && it.boxes <= MAX_BOXES) validLines.push({ size: size.id, color: it.color, boxes: it.boxes, ...(typeof it.customColor === "string" && { custom: it.customColor }) });
     boxes += it.boxes; pieces += it.pieces; estimate += it.estimate ?? 0;
     if (isSpecial) special = true; else priced = true;
   });
+  for (const g of specialRequirements(validLines)) errors.push(g.name ? `items: color especial ${g.name}, faltan ${g.missing} piezas para 504` : 'items: falta el nombre del color especial');
   check(isObject(raw.totals) && raw.totals.boxes === boxes && raw.totals.pieces === pieces
     && raw.totals.estimate === (priced ? estimate : null) && raw.totals.hasUnpricedItems === special, 'totals: no corresponden a las partidas');
   return errors;
