@@ -1,0 +1,49 @@
+{
+  "schema": "polymart.3d-request",
+  "version": "1.0",
+  "kind": "catalog",
+  "id": "00000000-0000-4000-8000-000000000001",
+  "reference": "3D-EJMP2",
+  "revision": 1,
+  "idempotencyKey": "00000000-0000-4000-8000-000000000001:1",
+  "createdAt": "2027-01-23T16:00:00.000Z",
+  "channel": "whatsapp",
+  "status": "initiated",
+  "source": {
+    "site": "polymarts.com",
+    "page": "/3d/catalogo/",
+    "placement": "lista-3d"
+  },
+  "catalogVersion": "3D-2027.1",
+  "priceType": "to_be_quoted",
+  "items": [
+    {
+      "sku": "LL-01",
+      "name": "Llavero con nombre",
+      "category": "llaveros",
+      "color": "negro",
+      "option": null,
+      "customText": "EJEMPLO",
+      "quantity": 12
+    },
+    {
+      "sku": "PR-01",
+      "name": "Base para tarjeta QR",
+      "category": "empresas",
+      "color": "blanco",
+      "option": null,
+      "customText": null,
+      "quantity": 5
+    },
+    {
+      "sku": "DE-02",
+      "name": "Maceta Facetas",
+      "category": "decoracion",
+      "color": "gris",
+      "option": "Sin drenaje",
+      "customText": null,
+      "quantity": 1
+    }
+  ],
+  "project": null
+}

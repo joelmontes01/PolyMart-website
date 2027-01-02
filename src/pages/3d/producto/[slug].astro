@@ -1,0 +1,69 @@
+---
+import { Image } from 'astro:assets';
+import Card3D from '../../../components/3d/Card3D.astro';
+import Icon from '../../../components/Icon.astro';
+import { productImage } from '../../../data/3d/images';
+import { COLORS_3D, CONCEPT_NOTE, PRODUCTS_3D, categoryById, sizeLabel, type Product3D } from '../../../data/3d/products';
+import { waLink } from '../../../data/site';
+import Layout from '../../../layouts/Layout.astro';
+import { MAX_QTY } from '../../../lib/quote-3d';
+export const getStaticPaths = () => PRODUCTS_3D.map((product) => ({ params: { slug: product.slug }, props: { product } }));
+const p = Astro.props.product as Product3D, cat = categoryById(p.category);
+const same = PRODUCTS_3D.filter((x) => x.category === p.category && x !== p), more = [...same, ...PRODUCTS_3D.filter((x) => x.category !== p.category && x.custom)].filter((x) => x !== p).slice(0, 4);
+const shots = COLORS_3D.filter((c) => c.id !== 'otro');
+---
+<Layout store="3d" title={`${p.name} | PolyMart 3D`} description={`${p.lead} Diseño propio de PolyMart 3D, se imprime bajo pedido y se cotiza por WhatsApp.`} crumbs={[['Inicio', '/'], ['PolyMart 3D', '/3d/'], ['Catálogo 3D', '/3d/catalogo/'], [p.name]]}>
+  <section class="wrap product" data-product={p.sku}>
+    <div class="media">
+      <div class={`stage tone-${cat.tone}`}>{shots.map((c) => <Image src={productImage(p, c.id)} alt={`${p.name} en ${c.name.toLowerCase()}, imagen conceptual`} widths={[420, 760, 1000]} sizes="(min-width: 960px) 50vw, 100vw" quality={80} loading={c.id === p.cover ? 'eager' : 'lazy'} data-shot={c.id} hidden={c.id !== p.cover} />)}</div>
+      <p class="concept">{CONCEPT_NOTE} Los objetos de apoyo no están incluidos.</p>
+    </div>
+    <div class="info">
+      <p class="small"><a class="link" href={`/3d/catalogo/?categoria=${p.category}`}>{cat.name}</a></p>
+      <h1>{p.name}</h1><p class="lead">{p.lead}</p>
+      <form data-form-3d novalidate>
+        <fieldset><legend>Color</legend><div class="colors">{COLORS_3D.map((c) => <label><input type="radio" name="color" value={c.id} checked={c.id === p.cover} /><span class:list={['sw', c.id]} style={c.hex && `background:${c.hex}`}></span>{c.name}</label>)}</div><p class="small muted">La disponibilidad de color se confirma al cotizar.</p></fieldset>
+        {p.options && <fieldset><legend>Presentación</legend><div class="opts">{p.options.map((o, i) => <label><input type="radio" name="option" value={o} checked={i === 0} /><span>{o}</span></label>)}</div></fieldset>}
+        {p.custom && <label class="field">{p.custom.label}<input name="custom" type="text" maxlength={p.custom.max} placeholder={`Ejemplo: ${p.custom.example}`} autocomplete="off" /></label>}
+        <div class="buy"><div class="stepper" role="group" aria-label="Cantidad"><button type="button" data-q="-1" aria-label="Quitar una pieza">−</button><input name="qty" type="number" inputmode="numeric" min="1" max={MAX_QTY} value="1" aria-label="Cantidad" /><button type="button" data-q="1" aria-label="Agregar una pieza">+</button></div>
+          <button class="btn" type="submit">Agregar a mi selección</button></div>
+      </form>
+      <a class="link" href={waLink(`Hola, PolyMart 3D. Tengo una pregunta sobre ${p.name} (${p.sku}).`)} target="_blank" rel="noopener" data-track="whatsapp_click" data-where="producto-3d"><Icon name="wa" size={16} /> Preguntar por esta pieza</a>
+    </div>
+  </section>
+  <section class="wrap specs">
+    <div><h2>Qué tiene de particular</h2><ul class="ticks">{p.details.map((d) => <li>{d}</li>)}</ul></div>
+    <div><h2>Ficha</h2><dl>
+      <div><dt>Clave</dt><dd class="nums">{p.sku}</dd></div><div><dt>Medida por pieza</dt><dd class="nums">{sizeLabel(p.size)}<br /><span class="small muted">Ancho × fondo × alto, nominal</span></dd></div>
+      <div><dt>Incluye</dt><dd>{p.includes}</dd></div><div><dt>Material base</dt><dd>PLA</dd></div><div><dt>Diseño</dt><dd>{p.rights.author}</dd></div><div><dt>Ten en cuenta</dt><dd>{p.limits}</dd></div>
+      <div><dt>Estado</dt><dd>Diseño digital listo. Ajuste y resistencia se validan con la primera pieza impresa.</dd></div>
+    </dl></div>
+  </section>
+  <section class="section wrap"><h2 class="more-h">También te puede servir</h2><div class="grid3d">{more.map((m) => <Card3D product={m} />)}</div></section>
+</Layout>
+<script>
+  import { clampQty, normalizeLine } from '../../../lib/quote-3d';
+  import { cart } from '../../../scripts/3d/cart';
+  import { toast } from '../../../scripts/toast';
+  const root = document.querySelector<HTMLElement>('[data-product]')!, form = root.querySelector<HTMLFormElement>('[data-form-3d]')!, qty = form.elements.namedItem('qty') as HTMLInputElement;
+  const paint = () => { const c = new FormData(form).get('color'); const shots = [...root.querySelectorAll<HTMLElement>('[data-shot]')]; if (shots.some((s) => s.dataset.shot === c)) shots.forEach((s) => { s.hidden = s.dataset.shot !== c; }); };
+  form.addEventListener('change', paint); paint();
+  qty.addEventListener('blur', () => { qty.value = String(clampQty(qty.value)); });
+  form.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) => b.addEventListener('click', () => { qty.value = String(clampQty(Number(qty.value) + Number(b.dataset.q))); }));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault(); const d = new FormData(form);
+    const line = normalizeLine({ sku: root.dataset.product, color: d.get('color'), option: d.get('option') ?? '', text: d.get('custom') ?? '', qty: Number(d.get('qty')) });
+    if (line) { cart.add(line); toast('Agregado a tu selección', { label: 'Ver lista', run: () => document.querySelector<HTMLElement>('[data-open-3d]')?.click() }); }
+  });
+</script>
+<style>
+  .product { display: grid; gap: 1.8rem; padding-top: 1.25rem; } .media { display: grid; gap: .8rem; align-content: start; } .stage { border-radius: var(--r-lg); overflow: hidden; } .stage :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .info { display: grid; gap: 1.1rem; align-content: start; justify-items: start; } form { display: grid; gap: 1.3rem; width: 100%; margin-block: .5rem; } legend { font-weight: 640; margin-bottom: .6rem; padding: 0; }
+  .colors, .opts { display: flex; flex-wrap: wrap; gap: .55rem; margin-bottom: .5rem; } .colors label { display: inline-flex; align-items: center; gap: .55rem; min-height: 46px; padding: .4rem .95rem .4rem .5rem; border: 1.5px solid #8b8f8c; border-radius: 999px; cursor: pointer; font-weight: 560; }
+  .colors input, .opts input { position: absolute; opacity: 0; pointer-events: none; } .sw { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .2); } .sw.otro { background: conic-gradient(#b4492f, #e0b34a, #4d8a5b, #08568d, #b4492f); }
+  .colors label:has(:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); } .opts label { cursor: pointer; } .opts span { display: inline-flex; align-items: center; min-height: 46px; padding: .4rem 1rem; border: 1.5px solid #8b8f8c; border-radius: 10px; font-weight: 560; } .opts :checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+  label:has(:focus-visible) { outline: 3px solid var(--brand); outline-offset: 3px; } .buy { display: flex; flex-wrap: wrap; gap: .8rem; align-items: stretch; } .buy .btn { flex: 1 1 14rem; } .info > .link { display: inline-flex; gap: .4rem; align-items: center; }
+  .specs { display: grid; gap: 2.5rem; margin-top: clamp(3rem, 6vw, 5rem); padding-top: 2.5rem; } .specs h2 { font-size: var(--h3); margin-bottom: 1rem; } .ticks { display: grid; gap: .6rem; list-style: disc; padding-left: 1.1rem; } dl > div { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; padding: .8rem 0; border-top: 1px solid var(--line); } dt { font-weight: 600; } .more-h { margin-bottom: 1.8rem; font-size: var(--h2); }
+  @media (max-width: 430px) { dl > div { grid-template-columns: 1fr; gap: .15rem; } }
+  @media (min-width: 960px) { .product { grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 4vw, 4.5rem); } .media { position: sticky; top: calc(var(--header) + 1rem); } .specs { grid-template-columns: 1fr 1.4fr; gap: 5rem; } }
+</style>

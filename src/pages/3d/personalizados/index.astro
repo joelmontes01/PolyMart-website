@@ -1,0 +1,46 @@
+---
+import { Image } from 'astro:assets';
+import Icon from '../../../components/Icon.astro';
+import { sceneImage } from '../../../data/3d/images';
+import { SERVICES_3D } from '../../../data/3d/products';
+import Layout from '../../../layouts/Layout.astro';
+import { INFORMATIVA } from '../../../lib/mode';
+import { MAX_QTY, WHEN_3D } from '../../../lib/quote-3d';
+---
+<Layout store="3d" title="Diseño e impresión 3D a medida en Monterrey | PolyMart" description="Diseñamos e imprimimos piezas a tu medida: repuestos, regalos, promocionales, masters y recuerdos para carreras. Cuéntanos el proyecto y lo cotizamos." crumbs={[['Inicio', '/'], ['PolyMart 3D', '/3d/'], ['A tu medida']]}>
+  <section class="wrap top"><div class="page-head"><h1>Impresión 3D a tu medida</h1><p class="lead">No necesitas saber de diseño. Con una foto, un dibujo o una medida empezamos la conversación.</p><p><a class="btn" href="#proyecto">Contar mi proyecto</a></p></div>
+    <Image src={sceneImage('personalizados')} alt="Nombre para escritorio, llaveros y números hechos a medida, imagen conceptual" widths={[480, 800, 1200]} sizes="(min-width: 900px) 48vw, 100vw" quality={78} loading="eager" /></section>
+  <section class="section wrap"><h2 class="h">Qué podemos hacer</h2><ul class="services">{SERVICES_3D.map((s) => <li><h3>{s.name}</h3><p>{s.text}</p><p class="small muted"><strong>Para cotizar:</strong> {s.asks}</p></li>)}</ul></section>
+  <section class="band" id="proyecto"><div class="wrap section form"><div><h2>Cuéntanos tu proyecto</h2><p class="lead">Con estos datos armamos un mensaje de WhatsApp o correo. Tú lo revisas y lo envías.</p><p class="small muted">Este formulario no guarda ni manda nada por su cuenta.</p></div>
+    <form data-project novalidate>
+      <fieldset><legend>¿Qué necesitas?</legend><div class="radios">{SERVICES_3D.map((s, i) => <label><input type="radio" name="service" value={s.id} checked={i === 0} /><span>{s.name}</span></label>)}</div></fieldset>
+      {!INFORMATIVA && <label class="field">Describe la pieza y para qué se usará<textarea name="description" rows="4" maxlength="600" aria-describedby="e-desc" placeholder="Ejemplo: una base para sostener mi lector de tarjetas en la caja"></textarea></label>}
+      <fieldset><legend>Medidas aproximadas en centímetros <span class="muted">(si las tienes)</span></legend><div class="dims">{[['width', 'Ancho'], ['depth', 'Fondo'], ['height', 'Alto']].map(([n, l]) => <label class="field">{l}<input type="number" inputmode="decimal" step="0.1" min="0" max="500" name={n} /></label>)}<label class="field">Cantidad<input type="number" inputmode="numeric" min="1" max={MAX_QTY} value="1" name="quantity" /></label></div></fieldset>
+      <fieldset><legend>¿Para cuándo?</legend><div class="radios">{WHEN_3D.map((w, i) => <label><input type="radio" name="when" value={w.id} checked={i === 0} /><span>{w.name}</span></label>)}</div></fieldset>
+      <label class="check"><input type="checkbox" name="hasFile" value="si" /><span>Ya tengo un archivo 3D (STL, STEP o 3MF)</span></label>
+      <label class="check"><input type="checkbox" name="rights" value="si" aria-describedby="e-rights" /><span>La idea es mía o tengo permiso para usar el diseño, logotipo o personaje</span></label>
+      <p class="error" id="e-desc" data-e="description" role="alert" hidden></p><p class="error" id="e-rights" data-e="rights" role="alert" hidden></p>
+      <div class="row"><button class="btn wa" type="submit" value="whatsapp"><Icon name="wa" />Abrir en WhatsApp</button><button class="btn line" type="submit" value="email">Abrir en correo</button></div>
+    </form></div></section>
+  <section class="section wrap limits"><h2>Lo que revisamos antes de aceptar</h2><ul><li><strong>Derechos.</strong> No copiamos diseños, marcas ni personajes sin autorización de su titular.</li><li><strong>Uso.</strong> No ofrecemos piezas de seguridad, médicas, eléctricas, para carga crítica, calor ni contacto con alimentos.</li><li><strong>Tamaño.</strong> Las piezas grandes se pueden dividir y unir. Lo definimos en el diseño.</li><li><strong>Archivos.</strong> Si aprobaste un diseño hecho por nosotros, acordamos por escrito quién puede usar el archivo.</li></ul></section>
+</Layout>
+<script>
+  import { INFORMATIVA } from '../../../lib/mode';
+  import { newIdentity3D, nextIdentity3D, normalizeProject, projectErrors, projectMessage } from '../../../lib/quote-3d';
+  import { openChannel } from '../../../scripts/3d/channel';
+  const form = document.querySelector<HTMLFormElement>('[data-project]')!; let identity = newIdentity3D();
+  form.addEventListener('submit', (e) => {
+    e.preventDefault(); const d = new FormData(form);
+    const project = normalizeProject({ ...Object.fromEntries(d), hasFile: d.has('hasFile'), rights: d.has('rights') }), errors = projectErrors(project, !INFORMATIVA) as Record<string, string>;
+    form.querySelectorAll<HTMLElement>('[data-e]').forEach((n) => { const m = errors[n.dataset.e!]; n.hidden = !m; n.textContent = m ?? ''; (form.elements.namedItem(n.dataset.e!) as HTMLElement | null)?.setAttribute('aria-invalid', String(!!m)); });
+    const first = Object.keys(errors)[0]; if (first) { (form.elements.namedItem(first) as HTMLElement).focus(); return; }
+    identity = nextIdentity3D(identity, project, new Date());
+    openChannel((e as SubmitEvent).submitter?.getAttribute('value') === 'email' ? 'email' : 'whatsapp', projectMessage(project, identity.reference), identity.reference);
+  });
+</script>
+<style>
+  .top { display: grid; gap: 1rem; } .top > :global(img) { width: 100%; border-radius: var(--r-lg); background: radial-gradient(#dfe9ef, #b7cbd7); } .h { margin-bottom: 2rem; } .services { display: grid; gap: 1.8rem; } .services li { display: grid; gap: .5rem; align-content: start; padding-top: 1.1rem; border-top: 1.5px solid var(--ink); }
+  .band { background: var(--sand-2); } .form { display: grid; gap: 2.2rem; } .form > div { display: grid; gap: 1rem; align-content: start; } form { display: grid; gap: 1.6rem; } legend { font-weight: 640; margin-bottom: .7rem; padding: 0; } .radios { display: flex; flex-wrap: wrap; gap: .55rem; } .radios label { cursor: pointer; } .radios input { position: absolute; opacity: 0; pointer-events: none; } .radios span { display: inline-flex; align-items: center; min-height: 46px; padding: .45rem 1rem; border: 1.5px solid #8b8f8c; border-radius: 10px; background: #fff; font-weight: 560; } .radios :checked + span { background: var(--ink); border-color: var(--ink); color: #fff; } label:has(:focus-visible) { outline: 3px solid var(--brand); outline-offset: 3px; border-radius: 10px; }
+  .dims { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; } .check { display: flex; gap: .7rem; align-items: flex-start; } .check input { flex: none; width: 22px; height: 22px; margin-top: .1rem; accent-color: var(--brand); } .error { color: var(--error); font-weight: 600; } .limits { display: grid; gap: 1.5rem; } .limits ul { display: grid; gap: .9rem; max-width: 60ch; }
+  @media (min-width: 700px) { .dims { grid-template-columns: repeat(4, minmax(0, 1fr)); } .services { grid-template-columns: 1fr 1fr; gap: 2.4rem 2.5rem; } } @media (min-width: 900px) { .top { grid-template-columns: 1fr 1.05fr; align-items: center; gap: 3rem; padding-top: 1rem; } .form { grid-template-columns: 1fr 1.5fr; gap: 5rem; } .limits { grid-template-columns: 1fr 1.5fr; gap: 5rem; } } @media (min-width: 1100px) { .services { grid-template-columns: repeat(3, 1fr); } }
+</style>

@@ -1,0 +1,23 @@
+---
+import { Image } from 'astro:assets';
+import { productImage } from '../../data/3d/images';
+import { CATEGORIES, productPath, type Product3D } from '../../data/3d/products';
+interface Props { product: Product3D; eager?: boolean; level?: 'h2' | 'h3' }
+const { product: p, eager, level: H = 'h3' } = Astro.props;
+const cat = CATEGORIES.find((c) => c.id === p.category)!;
+const words = [p.name, p.sku, p.lead, cat.name, ...p.details].join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+---
+<article class="card3d" data-card data-cat={p.category} data-custom={p.custom ? 'si' : undefined} data-words={words}>
+  <div class={`pic tone-${cat.tone}`}><Image src={productImage(p)} alt={`${p.name}, imagen conceptual`} widths={[320, 520, 760]} sizes="(min-width: 1100px) 24vw, (min-width: 700px) 32vw, 50vw" quality={74} loading={eager ? 'eager' : 'lazy'} /></div>
+  <H><a href={productPath(p)}>{p.name}</a></H>
+  <p class="small muted">{p.lead}</p>
+  {p.custom && <p class="tag small">Con tu texto</p>}
+</article>
+<style>
+  .card3d { position: relative; display: grid; align-content: start; gap: .4rem; }
+  .card3d[hidden] { display: none; }
+  .pic { border-radius: var(--r); overflow: hidden; margin-bottom: .5rem; } .pic :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform .6s var(--ease); }
+  .card3d:hover .pic :global(img) { transform: scale(1.045); }
+  .card3d :is(h2, h3) { font-size: 1.1rem; line-height: 1.2; letter-spacing: -.01em; } .card3d a { text-decoration: none; } .card3d a::after { content: ''; position: absolute; inset: 0; border-radius: var(--r); } .card3d:hover a { text-decoration: underline; }
+  .tag { justify-self: start; color: var(--brand); font-weight: 640; }
+</style>

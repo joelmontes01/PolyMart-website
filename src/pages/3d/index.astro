@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import isoLogo from '../../assets/3d/logo-iso-light.svg?url';
+import Card3D from '../../components/3d/Card3D.astro';
+import Icon from '../../components/Icon.astro';
+import { productImage, sceneImage } from '../../data/3d/images';
+import { CATEGORIES, CONCEPT_NOTE, PRODUCTS_3D, SERVICES_3D, productBySku } from '../../data/3d/products';
+import { WA_3D, waLink } from '../../data/site';
+import Layout from '../../layouts/Layout.astro';
+const top = ['OF-01', 'DP-01', 'DE-02', 'PR-01', 'LL-01', 'CO-02', 'OF-05', 'HO-01'].map((s) => productBySku(s)!);
+---
+<Layout store="3d" title="PolyMart 3D: piezas impresas en 3D en Monterrey" description="Organizadores, regalos, medalleros y piezas para negocios impresas en 3D, más diseño a la medida. Arma tu lista y cotiza por WhatsApp desde Monterrey." crumbs={[['Inicio', '/'], ['PolyMart 3D']]}>
+  <section class="on-dark hero"><div class="wrap">
+    <div class="copy"><img src={isoLogo} alt="PolyMart 3D" width="300" height="236" class="iso" /><h1>Lo que necesitas, en la medida que lo necesitas.</h1><p class="lead">Diseños propios para casa, oficina, taller y negocio. Y si no existe, lo diseñamos contigo.</p>
+      <div class="row"><a class="btn light" href="/3d/catalogo/">Ver catálogo 3D</a><a class="btn line" href="/3d/personalizados/">Pedir algo a medida</a></div></div>
+    <Image class="scene" src={sceneImage('principal')} alt="Portaplumas, maceta, soporte de celular, medalla y llaveros de PolyMart 3D, imagen conceptual" widths={[560, 900, 1400]} sizes="(min-width: 960px) 58vw, 100vw" quality={80} loading="eager" fetchpriority="high" />
+  </div></section>
+  <section class="section wrap"><div class="head"><h2>Busca por lugar</h2></div>
+    <ul class="cats">{CATEGORIES.map((c) => <li class={`tone-${c.tone}`}><a href={`/3d/catalogo/?categoria=${c.id}`}><span><strong>{c.name}</strong><span class="small">{PRODUCTS_3D.filter((p) => p.category === c.id).length} diseños</span></span><Image src={productImage(PRODUCTS_3D.find((p) => p.category === c.id)!)} alt="" widths={[200, 360]} sizes="180px" quality={70} /></a></li>)}</ul></section>
+  <section class="wrap"><div class="head"><h2>Para empezar</h2><p class="lead">Ocho piezas que explican bien lo que hacemos.</p></div><div class="grid3d">{top.map((p) => <Card3D product={p} />)}</div><p class="after"><a class="btn line" href="/3d/catalogo/">Ver los {PRODUCTS_3D.length} diseños</a></p></section>
+  <section class="section wrap how"><h2>De la idea a tus manos</h2><ol>
+    <li><h3>Eliges o explicas</h3><p>Arma una lista del catálogo o cuéntanos qué pieza te hace falta.</p></li>
+    <li><h3>Cotizamos</h3><p>Revisamos medidas, color y cantidad, y te damos precio y tiempo estimado.</p></li>
+    <li><h3>Apruebas la vista previa</h3><p>Ves el diseño digital antes de imprimir, sobre todo si lleva tu texto o logotipo.</p></li>
+    <li><h3>Imprimimos</h3><p>La pieza se hace para tu pedido. Acordamos la entrega por el mismo chat.</p></li></ol></section>
+  <section class="on-dark section"><div class="wrap custom"><div><h2>Si no está en el catálogo, lo diseñamos</h2><p class="lead">Un repuesto que ya no venden, el trofeo de tu torneo o la base que tu mostrador necesita.</p><div class="row"><a class="btn light" href="/3d/personalizados/">Contar mi proyecto</a><a class="btn line" href={waLink(WA_3D)} target="_blank" rel="noopener" data-track="whatsapp_click" data-where="3d-inicio"><Icon name="wa" />Escribir por WhatsApp</a></div></div>
+    <ul>{SERVICES_3D.map((s) => <li><strong>{s.name}</strong><p class="muted">{s.text}</p></li>)}</ul></div></section>
+  <section class="section wrap two"><div><h2>¿Es para tu negocio?</h2><p class="lead">Bases para QR, números de mesa, portaprecios y exhibidores. Una muestra primero, el lote después.</p><p><a class="btn" href="/3d/empresas/">Ver soluciones para empresas</a></p></div><p class="concept">{CONCEPT_NOTE} PolyMart 3D comparte contacto y atención con <a href="/">PolyMart Charolas</a>.</p></section>
+</Layout>
+<style>
+  .hero { overflow: hidden; background: radial-gradient(90% 120% at 74% 40%, #1d5479, var(--deep) 62%); } .hero .wrap { display: grid; gap: 1rem; padding-top: clamp(1.8rem, 4vw, 3.5rem); } .copy { display: grid; gap: 1.2rem; justify-items: start; } .iso { width: clamp(150px, 17vw, 230px); } h1 { max-width: 13ch; } .hero :global(.scene) { width: 112%; max-width: none; margin-left: -6%; }
+  .cats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; } .cats li { border-radius: var(--r); overflow: hidden; } .cats a { display: grid; padding-right: 0; height: 100%; align-content: space-between; text-decoration: none; padding: 1rem 0 0 1rem; } .cats a > span { display: grid; gap: .15rem; } .cats strong { font-size: 1.05rem; line-height: 1.2; font-weight: 700; } .cats a:hover strong { text-decoration: underline; } .cats :global(img) { width: 78%; justify-self: end; transition: transform .5s var(--ease); } .cats a:hover :global(img) { transform: scale(1.06); }
+  .after { margin-top: 2.4rem; } .how h2 { margin-bottom: 2rem; } .how ol { display: grid; gap: 1.6rem; counter-reset: n; } .how li { counter-increment: n; display: grid; gap: .4rem; align-content: start; padding-top: 1rem; border-top: 1.5px solid var(--ink); } .how li::before { content: counter(n); font-weight: 740; color: var(--brand); } .how p { color: var(--ink-2); }
+  .custom { display: grid; gap: 2.5rem; } .custom > div { display: grid; gap: 1.2rem; align-content: start; } .custom ul { display: grid; gap: 1.2rem; } .custom li { padding-top: 1rem; border-top: 1px solid rgb(255 255 255 / .2); display: grid; gap: .25rem; align-content: start; } .two { display: grid; gap: 2rem; } .two > div { display: grid; gap: 1.2rem; }
+  .cats li:last-child { grid-column: span 2; } .cats li:last-child :global(img) { width: 44%; } .cats strong { overflow-wrap: anywhere; }
+  @media (min-width: 700px) { .cats { grid-template-columns: repeat(4, minmax(0, 1fr)); } .cats li:last-child :global(img) { width: 42%; margin-top: -1.6rem; } .how ol { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 960px) { .hero .wrap { grid-template-columns: 1fr 1.35fr; align-items: center; padding-block: 2.5rem; } .hero :global(.scene) { width: 118%; margin-left: 0; } .how ol { grid-template-columns: repeat(4, 1fr); } .custom { grid-template-columns: 1fr 1.2fr; gap: 5rem; } .custom ul { grid-template-columns: 1fr 1fr; gap: 1.6rem 2rem; } .two { grid-template-columns: 1.5fr 1fr; align-items: end; gap: 5rem; } }
+</style>

@@ -1,18 +1,21 @@
 ---
-import { NAV, NAV_MORE, waLink } from '../data/site';
+import { NAV, NAV_3D, NAV_MORE, WA_3D, waLink } from '../data/site';
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
+import Logo3D from './3d/Logo3D.astro';
+interface Props { store?: '3d' }
+const is3d = Astro.props.store === '3d', main = is3d ? NAV_3D : NAV, more = is3d ? [] : NAV_MORE;
 const path = Astro.url.pathname;
 const current = (href: string) => (path === href ? 'page' : undefined);
 ---
 <header class="site-header">
   <div class="wrap bar-in">
-    <Logo />
+    {is3d ? <Logo3D /> : <Logo />}
     <nav class="desk" aria-label="Principal">
-      <ul>{NAV.map((n) => <li><a href={n.href} aria-current={current(n.href)}>{n.label}</a></li>)}</ul>
+      <ul>{main.map((n) => <li><a href={n.href} aria-current={current(n.href)}>{n.label}</a></li>)}</ul>
     </nav>
-    <button type="button" class="list-btn" data-open-quote aria-label="Abrir lista de cotización" aria-haspopup="dialog">
-      <Icon name="list" size={22} /><span class="txt">Mi cotización</span><span class="count nums" data-quote-count hidden>0</span>
+    <button type="button" class="list-btn" {...(is3d ? { 'data-open-3d': true } : { 'data-open-quote': true })} aria-label="Abrir lista de cotización" aria-haspopup="dialog">
+      <Icon name="list" size={22} /><span class="txt">Mi cotización</span><span class="count nums" {...(is3d ? { 'data-count-3d': true } : { 'data-quote-count': true })} hidden>0</span>
     </button>
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Menú">
       <span class="i-open"><Icon name="menu" size={26} /></span><span class="i-close"><Icon name="close" size={26} /></span>
@@ -20,8 +23,8 @@ const current = (href: string) => (path === href ? 'page' : undefined);
   </div>
   <nav id="menu" class="menu" aria-label="Menú móvil" hidden>
     <ul class="wrap">
-      {[...NAV, ...NAV_MORE].map((n) => <li><a href={n.href} aria-current={current(n.href)}>{n.label}</a></li>)}
-      <li class="menu-wa"><a class="btn wa full" href={waLink()} target="_blank" rel="noopener" data-track="whatsapp_click" data-where="menu"><Icon name="wa" />Escribir por WhatsApp</a></li>
+      {[...main, ...more].map((n) => <li><a href={n.href} aria-current={current(n.href)}>{n.label}</a></li>)}
+      <li class="menu-wa"><a class="btn wa full" href={is3d ? waLink(WA_3D) : waLink()} target="_blank" rel="noopener" data-track="whatsapp_click" data-where="menu"><Icon name="wa" />Escribir por WhatsApp</a></li>
     </ul>
   </nav>
 </header>

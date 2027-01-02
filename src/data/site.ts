@@ -59,6 +59,15 @@ export const NAV_MORE = [
   { href: '/cotizacion/', label: 'Cotización' },
 ];
 
+/** Segunda tienda, en /3d/. Usa los mismos canales de contacto. */
+export const NAV_3D = [
+  { href: '/3d/catalogo/', label: 'Catálogo 3D' },
+  { href: '/3d/personalizados/', label: 'A tu medida' },
+  { href: '/3d/empresas/', label: 'Para empresas' },
+  { href: '/3d/preguntas/', label: 'Cómo funciona' },
+];
+export const WA_3D = 'Hola, PolyMart 3D. Me interesa cotizar una pieza impresa en 3D.';
+
 export const LANDINGS = [
   { href: '/productos/charola-chica-10x14/', label: 'Charola chica 10 × 14”' },
   { href: '/productos/charola-mediana-12x16/', label: 'Charola mediana 12 × 16”' },

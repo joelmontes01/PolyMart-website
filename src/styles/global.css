@@ -102,3 +102,13 @@ p { text-wrap: pretty; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 @media print { .site-header, .toast, dialog, .bar { display: none !important; } }
+
+/* PolyMart 3D: fondos por categoría para los renders con transparencia */
+.tone-sand { background: #e3d8c2; } .tone-clay { background: #e4c9b8; } .tone-sky { background: #bddaea; } .tone-mist { background: #cfd9de; } .tone-sage { background: #c8d3bd; } .tone-steel { background: #b8c5ce; }
+.tone-sun { background: #efd79c; } .tone-rose { background: #e7cccd; } .tone-lime { background: #d8dfad; } .tone-stone { background: #d9d3c8; } .tone-navy { background: #a8c4d8; }
+.grid3d { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.8rem 1rem; }
+@media (min-width: 700px) { .grid3d { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.4rem 1.5rem; } }
+@media (min-width: 1100px) { .grid3d { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.chip { min-height: 44px; padding: .45rem 1rem; border: 1.5px solid #8b8f8c; border-radius: 999px; background: transparent; font-weight: 600; font-size: .94rem; white-space: nowrap; }
+.chip:hover { border-color: var(--ink); } .chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.concept { color: var(--ink-2); font-size: .875rem; line-height: 1.5; max-width: 64ch; }

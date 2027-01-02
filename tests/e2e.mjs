@@ -207,7 +207,7 @@ const all = [
     await p.goto('https://polymarts.com/cotizacion/');
     // Datos que hubiera dejado una versión anterior: no se muestran ni se envían.
     await p.evaluate(() => { localStorage.setItem('polymart-medicion', 'si'); localStorage.setItem('polymart-cotizacion-v1', JSON.stringify({ lines: [{ size: 'mediana', color: 'azul', boxes: 3 }], contact: { name: 'Persona Ejemplo', notes: 'Nota ficticia' } })); });
-    for (const path of pages) { await p.goto(`https://polymarts.com${path}`); assert.equal(await p.locator('[data-consent], input:not([type=radio]):not([type=number]):not([type=checkbox]):not([name=custom]), textarea').count(), 0, path); }
+    for (const path of pages) { await p.goto(`https://polymarts.com${path}`); assert.equal(await p.locator('[data-consent], input:not([type=radio]):not([type=number]):not([type=checkbox]):not([name=custom]):not([type=search]), textarea').count(), 0, path); }
     await p.goto('https://polymarts.com/cotizacion/'); await p.evaluate(() => document.addEventListener('click', (e) => { if (e.target.closest('a[href^=mailto], a[href^=tel]')) e.preventDefault(); }));
     const ref = await p.locator('main [data-ref]').innerText(), m = (await wa(p, 'main')).searchParams.get('text'); assert.match(m, /Solicitud PM-[\s\S]*72 piezas/); assert.doesNotMatch(m, /Persona|ficticia/);
     assert.deepEqual([outside, await p.evaluate(() => [typeof window.dataLayer, typeof window.pm, document.cookie])], [[], ['undefined', 'undefined', '']]);
@@ -220,6 +220,32 @@ const all = [
   ['almacenamiento corrupto y movimiento reducido', async () => {
     const p = await open('/catalogo/', undefined, { reducedMotion: 'reduce' }); await p.evaluate(() => localStorage.setItem('polymart-cotizacion-v1', '{"lines":[{"size":"x"}],"contact":5}')); await p.reload(); await p.locator('[data-summary] button').click(); assert.equal(await p.locator('[data-quote-count]').innerText(), '1');
     await p.goto(URL_ + '/'); assert.equal(await p.evaluate(() => [...document.querySelectorAll('[data-reveal]')].filter((n) => getComputedStyle(n).opacity !== '1').length), 0); assert.deepEqual(p.errors, []);
+  }],
+  ['3D: buscar, filtrar, agregar con variantes y enviar sin mezclar con charolas', async () => {
+    const p = await open('/3d/catalogo/'); await p.route(/wa\.me/, (r) => r.fulfill({ body: 'ok' })); await p.context().route(/wa\.me|whatsapp/, (r) => r.fulfill({ body: 'ok' }));
+    const shown = () => p.locator('[data-card]:visible').count(), total = await shown(); assert.ok(total >= 20);
+    await p.locator('[data-filter=oficina]').click(); const office = await shown(); assert.ok(office > 0 && office < total); assert.match(p.url(), /categoria=oficina/);
+    await p.locator('[data-filter=""]').click(); await p.locator('[type=search]').fill('MEDÁLLA'); assert.ok(await shown() > 0 && await shown() < total); await p.reload(); assert.ok(await shown() < total);
+    await p.locator('[type=search]').fill('zzzz'); assert.ok(await p.locator('[data-none]').isVisible()); await p.locator('[data-reset]').click(); assert.equal(await shown(), total);
+    await p.goto(URL_ + '/3d/producto/llavero-con-nombre/'); await p.locator('.colors label', { hasText: 'Gris' }).click(); assert.equal(await p.locator('[data-shot]:visible').getAttribute('data-shot'), 'gris');
+    await p.locator('[name=custom]').fill('<b>Eva'); await p.locator('[data-q="1"]').click(); await p.locator('[data-form-3d] [type=submit]').click(); await p.locator('.list-btn').click();
+    const d = p.locator('#drawer-3d'); assert.ok(await d.isVisible()); assert.equal(await d.locator('li').count(), 1); assert.match(await d.locator('li').innerText(), /Gris[\s\S]*<b>Eva/); assert.equal(await d.locator('li input').inputValue(), '2');
+    await d.locator('[data-act=inc]').click(); await d.locator('[data-copy-3d]').click(); const msg = await p.evaluate(() => navigator.clipboard.readText()); assert.match(msg, /Ref\. 3D-[2-9A-Z]{5}/); assert.match(msg, /3 × /); assert.doesNotMatch(msg, /\$/);
+    const [tab] = await Promise.all([p.waitForEvent('popup'), d.locator('[data-wa-3d]').click()]); assert.match(decodeURIComponent(tab.url()), /PolyMart 3D/); await tab.close();
+    await d.locator('[data-act=remove]').click(); assert.ok(await d.locator('[data-empty-3d]').isVisible()); await p.locator('#toast button').first().click(); assert.equal(await d.locator('li').count(), 1);
+    await p.goto(URL_ + '/catalogo/'); assert.ok(await p.locator('[data-quote-count]').isHidden()); assert.equal(await p.evaluate(() => localStorage.getItem('polymart-cotizacion-v1')?.includes('LL-01') ?? false), false);
+    await p.goto(URL_ + '/aviso-de-privacidad/'); await p.locator('[data-wipe]').click(); assert.equal(await p.evaluate(() => localStorage.getItem('polymart-3d-lista-v1')), null); assert.deepEqual(p.errors, []);
+  }],
+  ['3D: proyecto a medida pide permiso de uso y no guarda la descripción', async () => {
+    const p = await open('/3d/personalizados/'); await p.context().route(/wa\.me|whatsapp/, (r) => r.fulfill({ body: 'ok' }));
+    await p.locator('[data-project] [value=whatsapp]').click(); assert.ok(await p.locator('[data-e=rights]').isVisible()); assert.equal(await p.locator('[data-e=description]').isVisible(), !INFO);
+    if (!INFO) await p.locator('textarea[name=description]').fill('Base para lector de tarjetas'); await p.locator('[name=width]').fill('12.5'); await p.locator('[name=rights]').check();
+    const [tab] = await Promise.all([p.waitForEvent('popup'), p.locator('[data-project] [value=whatsapp]').click()]); const text = new URL(tab.url()).searchParams.get('text'); assert.match(text, /ancho 12.5 cm/); assert.match(text, INFO ? /escríbela aquí/ : /lector de tarjetas/);
+    assert.doesNotMatch(await p.evaluate(() => JSON.stringify({ ...localStorage })), /lector|12\.5/); assert.deepEqual(p.errors, []);
+  }],
+  ['3D: navegación entre tiendas, teclado y almacenamiento corrupto', async () => {
+    const p = await open('/'); await p.locator('.stores a').filter({ hasText: '3D' }).first().click(); await p.waitForURL('**/3d/'); assert.equal(await p.locator('[data-open-3d]').count() > 0, true); assert.equal(await p.locator('#quote-drawer').count(), 0);
+    await p.evaluate(() => localStorage.setItem('polymart-3d-lista-v1', '{"lines":[{"sku":"XX"},5],"identity":"x"}')); await p.reload(); await p.locator('[data-open-3d]').first().focus(); await p.keyboard.press('Enter'); assert.ok(await p.locator('[data-empty-3d]').isVisible()); await p.keyboard.press('Escape'); assert.ok(await p.locator('#drawer-3d').isHidden()); assert.deepEqual(p.errors, []);
   }],
   ...[320, 390, 768, 1440].map((width) => [`sin desbordamiento ni errores a ${width} px en ${pages.length} páginas`, async () => {
     const p = await open('/', { width, height: 800 });

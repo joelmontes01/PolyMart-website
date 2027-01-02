@@ -1,21 +1,25 @@
 ---
-import { CATALOG_PDF, CONTACT, LANDINGS, NAV, NAV_MORE, PRICE_NOTE, waLink } from '../data/site';
+import { CATALOG_PDF, CONTACT, LANDINGS, NAV, NAV_3D, NAV_MORE, PRICE_NOTE, WA_3D, waLink } from '../data/site';
 import Logo from './Logo.astro';
+import Logo3D from './3d/Logo3D.astro';
+interface Props { store?: '3d' }
+const is3d = Astro.props.store === '3d';
 ---
 <footer class="on-dark">
   <div class="wrap grid">
-    <div class="about"><Logo light /><p class="muted">Charolas plásticas para restaurantes, cafeterías y comedores industriales.</p></div>
+    <div class="about">{is3d ? <Logo3D light /> : <Logo light />}<p class="muted">{is3d ? 'Objetos impresos en 3D y proyectos a medida, desde Monterrey.' : 'Charolas plásticas para restaurantes, cafeterías y comedores industriales.'}</p>
+      <ul class="stores">{is3d ? NAV_3D.map((n) => <li><a href={n.href}>{n.label}</a></li>) : <li><a href="/3d/">Conoce PolyMart 3D</a></li>}</ul></div>
     <nav aria-label="Charolas"><ul>{LANDINGS.map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul></nav>
     <nav class="two" aria-label="Pie de página"><ul>{[...NAV, ...NAV_MORE].map((n) => <li><a href={n.href}>{n.label}</a></li>)}{CATALOG_PDF && <li><a href={CATALOG_PDF.href} download data-track="catalog_download" data-where="footer">Catálogo en PDF</a></li>}</ul></nav>
     <ul>
-      <li><a href={waLink()} target="_blank" rel="noopener" data-track="whatsapp_click" data-where="footer">WhatsApp {CONTACT.phoneDisplay}</a></li>
+      <li><a href={is3d ? waLink(WA_3D) : waLink()} target="_blank" rel="noopener" data-track="whatsapp_click" data-where="footer">WhatsApp {CONTACT.phoneDisplay}</a></li>
       <li><a href={`tel:${CONTACT.phoneIntl}`} data-track="phone_click" data-where="footer">Llamar</a></li>
       <li><a href={`mailto:${CONTACT.email}`} data-track="email_click" data-where="footer">{CONTACT.email}</a></li>
       <li><a href={CONTACT.facebook} target="_blank" rel="noopener">Facebook</a></li>
       <li class="muted">{CONTACT.city}</li>
     </ul>
   </div>
-  <p class="wrap small muted end">© {new Date().getFullYear()} PolyMart. {PRICE_NOTE} <a href="/aviso-de-privacidad/">Aviso de privacidad</a></p>
+  <p class="wrap small muted end">© {new Date().getFullYear()} PolyMart. {is3d ? 'PolyMart 3D trabaja por cotización. Las imágenes del catálogo 3D son conceptuales.' : PRICE_NOTE} <a href="/aviso-de-privacidad/">Aviso de privacidad</a></p>
 </footer>
 <style>
   footer { padding-block: clamp(3rem, 6vw, 5rem) 2rem; }

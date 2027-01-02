@@ -1,0 +1,35 @@
+---
+import { CONTACT } from '../../data/site';
+import Icon from '../Icon.astro';
+---
+<dialog id="drawer-3d" aria-labelledby="t3d" data-phone={CONTACT.whatsapp} data-email={CONTACT.email}>
+  <div class="panel">
+    <div class="top"><h2 id="t3d">Mi selección 3D</h2><button type="button" data-close-3d aria-label="Cerrar lista"><Icon name="close" size={24} /></button></div>
+    <div class="body">
+      <div data-empty-3d><p class="lead">Todavía no agregas piezas.</p><p class="muted">Elige un producto, su color y la cantidad. Después nos mandas la lista para cotizarla.</p><a class="btn" href="/3d/catalogo/">Ver catálogo 3D</a></div>
+      <div data-full-3d hidden>
+        <ul data-lines-3d></ul>
+        <p class="ref small muted">Referencia <strong data-ref-3d class="nums"></strong></p>
+        <div class="send">
+          <a class="btn wa full" data-wa-3d href={`https://wa.me/${CONTACT.whatsapp}`}><Icon name="wa" />Enviar por WhatsApp</a>
+          <a class="btn line full" data-mail-3d href={`mailto:${CONTACT.email}`}>Enviar por correo</a>
+          <div class="row"><button type="button" class="link" data-copy-3d>Copiar lista</button><button type="button" class="link" data-clear-3d>Vaciar</button></div>
+        </div>
+        <p class="small muted">Te respondemos con precio, tiempo estimado y colores disponibles. La lista se guarda solo en este navegador.</p>
+      </div>
+    </div>
+  </div>
+</dialog>
+<script>import '../../scripts/3d/cart-ui';</script>
+<style>
+  dialog { width: min(460px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; background: var(--paper); color: var(--ink); }
+  dialog::backdrop { background: rgb(6 22 33 / .55); } dialog[open] { animation: slide .42s var(--ease); } @keyframes slide { from { transform: translateX(100%); } }
+  .panel { display: flex; flex-direction: column; height: 100%; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); } .top h2 { font-size: 1.45rem; }
+  .top button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; } .top button:hover { background: var(--sand-2); }
+  .body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 1.1rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom)); }
+  [data-empty-3d], [data-full-3d] { display: grid; gap: 1rem; justify-items: start; } [data-full-3d] > * { width: 100%; }
+  .send { display: grid; gap: .6rem; } .row { justify-content: space-between; }
+  ul :global(li) { display: grid; grid-template-columns: 1fr auto; gap: .35rem .8rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  ul :global(h3) { font-size: 1.05rem; } ul :global(.stepper) { grid-template-columns: 44px 3.2rem 44px; justify-self: start; } ul :global(.del) { align-self: end; }
+</style>

@@ -8,6 +8,7 @@ import QuoteList from './QuoteList.astro';
     <div class="body"><QuoteList where="panel" /></div>
   </div>
 </dialog>
+<script>import '../scripts/quote-ui';</script>
 <style>
   dialog { width: min(480px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; background: var(--paper); color: var(--ink); }
   dialog::backdrop { background: rgb(6 22 33 / .55); }

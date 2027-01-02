@@ -1,0 +1,19 @@
+---
+/** Cambio entre las dos tiendas. No es fijo: se va al bajar y no quita espacio a la navegación. */
+interface Props { store?: '3d' }
+const is3d = Astro.props.store === '3d';
+---
+<nav class="stores" aria-label="Tiendas PolyMart">
+  <ul class="wrap">
+    <li><a href="/" aria-current={is3d ? undefined : 'true'}>Charolas</a></li>
+    <li><a href="/3d/" aria-current={is3d ? 'true' : undefined}>PolyMart 3D</a></li>
+  </ul>
+</nav>
+<style>
+  .stores { background: var(--deep); color: var(--on-deep); font-size: .86rem; font-weight: 600; }
+  ul { display: flex; gap: 1.6rem; }
+  a { display: block; padding: .62rem 0 .5rem; border-bottom: 2px solid transparent; text-decoration: none; line-height: 1.3; }
+  a:hover, a[aria-current] { color: #fff; } a[aria-current] { border-color: var(--sky); }
+  :focus-visible { outline-color: var(--sky); }
+  @media print { .stores { display: none; } }
+</style>

@@ -1,0 +1,7 @@
+---
+import logo from '../../assets/3d/logo.svg?url';
+import light from '../../assets/3d/logo-light.svg?url';
+interface Props { light?: boolean }
+---
+<a href="/3d/" class="logo3d" aria-label="PolyMart 3D, inicio"><img src={Astro.props.light ? light : logo} alt="" width="127" height="50" /></a>
+<style>.logo3d { display: block; flex: none; } img { height: 50px; width: auto; } @media (max-width: 380px) { img { height: 44px; } }</style>

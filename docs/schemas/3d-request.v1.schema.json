@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "polymart.3d-request.v1",
+  "title": "Solicitud de PolyMart 3D, versión 1",
+  "type": "object",
+  "required": ["schema", "version", "kind", "id", "reference", "revision", "idempotencyKey", "createdAt", "channel", "status", "source", "catalogVersion", "priceType", "items", "project"],
+  "properties": {
+    "schema": { "const": "polymart.3d-request" },
+    "version": { "type": "string", "pattern": "^1\\.\\d+$" },
+    "kind": { "enum": ["catalog", "custom"] },
+    "id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
+    "reference": { "type": "string", "pattern": "^3D-[2-9A-HJKMNP-Z]{5}$" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "idempotencyKey": { "type": "string", "pattern": "^[0-9a-f-]{36}:[1-9]\\d*$" },
+    "createdAt": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$" },
+    "channel": { "enum": ["whatsapp", "email", "copy"] },
+    "status": { "const": "initiated" },
+    "source": {
+      "type": "object", "required": ["site", "page", "placement"],
+      "properties": { "site": { "type": "string", "minLength": 1, "maxLength": 100 }, "page": { "type": "string", "pattern": "^/", "maxLength": 200 }, "placement": { "type": "string", "minLength": 1, "maxLength": 40 } }
+    },
+    "catalogVersion": { "type": "string", "pattern": "^3D-\\d{4}\\.\\d+$" },
+    "priceType": { "const": "to_be_quoted" },
+    "items": {
+      "type": "array", "maxItems": 40,
+      "items": {
+        "type": "object", "required": ["sku", "name", "category", "color", "option", "customText", "quantity"], "additionalProperties": false,
+        "properties": {
+          "sku": { "type": "string", "pattern": "^[A-Z]{2}-\\d{2}$" }, "name": { "type": "string", "maxLength": 80 }, "category": { "type": "string", "maxLength": 40 },
+          "color": { "enum": ["blanco", "negro", "gris", "otro"] }, "option": { "type": ["string", "null"], "maxLength": 60 }, "customText": { "type": ["string", "null"], "maxLength": 60 }, "quantity": { "type": "integer", "minimum": 1, "maximum": 999 }
+        }
+      }
+    },
+    "project": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object", "required": ["service", "description", "width", "depth", "height", "quantity", "when", "hasFile", "rightsConfirmed"], "additionalProperties": false,
+          "properties": {
+            "service": { "enum": ["diseno", "archivo", "promocional", "deporte", "molde", "cosplay"] }, "description": { "type": "string", "maxLength": 600 },
+            "width": { "type": "number", "minimum": 0, "maximum": 500 }, "depth": { "type": "number", "minimum": 0, "maximum": 500 }, "height": { "type": "number", "minimum": 0, "maximum": 500 },
+            "quantity": { "type": "integer", "minimum": 1, "maximum": 999 }, "when": { "enum": ["flexible", "mes", "evento"] }, "hasFile": { "type": "boolean" }, "rightsConfirmed": { "const": true }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    { "if": { "properties": { "kind": { "const": "catalog" } } }, "then": { "properties": { "items": { "minItems": 1 }, "project": { "type": "null" } } }, "else": { "properties": { "items": { "maxItems": 0 }, "project": { "type": "object" } } } }
+  ]
+}

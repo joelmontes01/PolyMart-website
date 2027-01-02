@@ -1,0 +1,21 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { CONCEPT_NOTE } from '../../../data/3d/products';
+const QA: [string, string][] = [
+  ['¿Cómo pido una cotización?', 'Agrega piezas a tu selección y envíala por WhatsApp o correo. Si buscas algo distinto, usa el formulario de proyectos a medida. Te respondemos con precio y tiempo estimado.'],
+  ['¿Por qué no aparecen precios?', 'El precio depende del tamaño, el color, la cantidad y si lleva personalización. Preferimos darte una cifra para tu pedido y no una que después cambie.'],
+  ['¿Cuánto tarda un pedido?', 'Cada pieza se imprime para tu pedido, así que el tiempo depende de la cantidad y del tamaño. Lo confirmamos al cotizar.'],
+  ['¿Las imágenes son fotos?', `${CONCEPT_NOTE} Conforme validemos piezas impresas, agregaremos fotografías propias.`],
+  ['¿Qué material usan?', 'La base es PLA, un plástico rígido para interiores. Se ablanda con el calor, por lo que no conviene dejarlo dentro de un auto al sol ni cerca de una estufa.'],
+  ['¿Sirven para alimentos?', 'No. Las piezas de cocina y de mostrador son para organizar o exhibir, sin contacto directo con alimentos.'],
+  ['¿Qué colores hay?', 'El catálogo muestra blanco, negro y gris. Puedes pedir otro color y te decimos si está disponible.'],
+  ['¿Pueden imprimir un archivo que encontré en internet?', 'Depende de su licencia. Muchos modelos gratuitos no permiten vender la pieza impresa. Compártenos el enlace y revisamos qué autoriza su autor.'],
+  ['¿Pueden usar mi logotipo?', 'Sí, si eres titular o tienes autorización. Te enviamos una vista previa antes de imprimir.'],
+  ['¿Entregan en Monterrey?', 'Atendemos desde Monterrey. La forma de entrega o envío se acuerda al confirmar el pedido.'],
+];
+---
+<Layout store="3d" title="Cómo funciona PolyMart 3D: preguntas frecuentes" description="Cómo cotizar, materiales, colores, tiempos, archivos y derechos de diseño para piezas impresas en 3D con PolyMart 3D desde Monterrey." crumbs={[['Inicio', '/'], ['PolyMart 3D', '/3d/'], ['Cómo funciona']]}>
+  <section class="wrap page-head"><h1>Cómo funciona PolyMart 3D</h1><p class="lead">Lo que conviene saber antes de pedir una pieza.</p></section>
+  <div class="wrap list"><div class="faq">{QA.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div><div class="row"><a class="btn" href="/3d/catalogo/">Ver catálogo 3D</a><a class="btn line" href="/3d/personalizados/">Pedir algo a medida</a></div></div>
+</Layout>
+<style>.list { display: grid; gap: 2rem; max-width: none; padding-bottom: var(--section); } .faq { max-width: 56rem; }</style>

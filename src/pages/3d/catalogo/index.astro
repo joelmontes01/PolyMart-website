@@ -1,0 +1,44 @@
+---
+import Card3D from '../../../components/3d/Card3D.astro';
+import { CATEGORIES, CONCEPT_NOTE, PRODUCTS_3D } from '../../../data/3d/products';
+import Layout from '../../../layouts/Layout.astro';
+---
+<Layout store="3d" title="Catálogo de piezas impresas en 3D | PolyMart 3D" description="Organizadores, soportes, llaveros, medalleros, masters y piezas para mostrador. Filtra por categoría, elige color y arma tu lista para cotizar." crumbs={[['Inicio', '/'], ['PolyMart 3D', '/3d/'], ['Catálogo 3D']]}>
+  <section class="wrap page-head"><h1>Catálogo PolyMart 3D</h1><p class="lead">{PRODUCTS_3D.length} diseños propios que se imprimen bajo pedido. Elige color, presentación y texto; te respondemos con una cotización.</p></section>
+  <section class="wrap" data-catalog>
+    <div class="tools">
+      <label class="search"><span class="sr">Buscar en el catálogo</span><input type="search" name="q" placeholder="Buscar: cables, medalla, cajón…" autocomplete="off" /></label>
+      <label class="only"><input type="checkbox" name="custom" value="si" />Con texto personalizado</label>
+    </div>
+    <div class="chips" role="group" aria-label="Filtrar por categoría"><button type="button" class="chip" data-filter="" aria-pressed="true">Todo</button>{CATEGORIES.map((c) => <button type="button" class="chip" data-filter={c.id} aria-pressed="false">{c.short}</button>)}</div>
+    <p class="count small muted" role="status" data-results>{PRODUCTS_3D.length} diseños</p>
+    <div class="grid3d">{PRODUCTS_3D.map((p, i) => <Card3D product={p} eager={i < 4} level="h2" />)}</div>
+    <div class="none" data-none hidden><p class="lead">No tenemos un diseño así todavía.</p><p class="muted">Cuéntanos qué necesitas y vemos si se puede hacer a tu medida.</p><div class="row"><a class="btn" href="/3d/personalizados/">Pedirlo a medida</a><button type="button" class="btn line" data-reset>Quitar filtros</button></div></div>
+    <p class="concept note">{CONCEPT_NOTE}</p>
+  </section>
+</Layout>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-catalog]')!, cards = [...root.querySelectorAll<HTMLElement>('[data-card]')], q = root.querySelector<HTMLInputElement>('[name=q]')!, only = root.querySelector<HTMLInputElement>('[name=custom]')!, chips = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const ids = chips.map((c) => c.dataset.filter!), params = new URLSearchParams(location.search);
+  let cat = ids.includes(params.get('categoria') ?? '') ? params.get('categoria')! : '';
+  q.value = (params.get('buscar') ?? '').slice(0, 40); only.checked = params.get('texto') === 'si';
+  const draw = (push = true) => {
+    // Cada palabra debe aparecer; se ignora la "s" final para que "cables" encuentre "cable".
+    const words = plain(q.value).split(/\s+/).filter(Boolean).map((w) => (w.length > 3 ? w.replace(/(es|s)$/, '') : w)); let n = 0;
+    for (const c of cards) { const ok = (!cat || c.dataset.cat === cat) && (!only.checked || c.dataset.custom === 'si') && words.every((w) => c.dataset.words!.includes(w)); c.hidden = !ok; if (ok) n++; }
+    chips.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === cat)));
+    root.querySelector('[data-results]')!.textContent = `${n} ${n === 1 ? 'diseño' : 'diseños'}`; root.querySelector<HTMLElement>('[data-none]')!.hidden = n > 0;
+    if (push) { const p = new URLSearchParams(); if (cat) p.set('categoria', cat); if (q.value.trim()) p.set('buscar', q.value.trim()); if (only.checked) p.set('texto', 'si'); history.replaceState(null, '', p.size ? `?${p}` : location.pathname); }
+  };
+  chips.forEach((b) => b.addEventListener('click', () => { cat = b.dataset.filter!; draw(); }));
+  q.addEventListener('input', () => draw()); only.addEventListener('change', () => draw());
+  root.querySelector('[data-reset]')!.addEventListener('click', () => { cat = ''; q.value = ''; only.checked = false; draw(); q.focus(); });
+  draw(false);
+</script>
+<style>
+  .tools { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; } .search { flex: 1 1 17rem; max-width: 30rem; } .search input { width: 100%; min-height: 50px; padding: .6rem 1rem; border: 1.5px solid #8b8f8c; border-radius: 10px; background: #fff; }
+  .only { display: inline-flex; gap: .6rem; align-items: center; min-height: 44px; font-weight: 560; } .only input { width: 20px; height: 20px; accent-color: var(--brand); }
+  .chips { display: flex; gap: .5rem; margin: 1.1rem calc(var(--pad) * -1) 0; padding: .3rem var(--pad); overflow-x: auto; scrollbar-width: none; } .count { margin: 1rem 0 1.4rem; } .none { display: grid; gap: 1rem; padding-block: 1rem 3rem; } .note { margin-block: 3rem var(--section); }
+  @media (min-width: 900px) { .chips { flex-wrap: wrap; } }
+</style>

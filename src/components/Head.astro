@@ -4,11 +4,11 @@ import { getImage } from 'astro:assets';
 import icon from '../assets/brand/icon.png';
 import { TRAY_HEX } from '../data/media';
 import { CONTACT, VERIFICATION } from '../data/site';
-interface Props { title: string; description: string; noindex?: boolean; crumbs?: [string, string?][]; ld?: object[] }
-const { title, description, noindex, crumbs, ld: extra = [] } = Astro.props;
+interface Props { title: string; description: string; noindex?: boolean; crumbs?: [string, string?][]; ld?: object[]; store?: '3d' }
+const { title, description, noindex, crumbs, ld: extra = [], store } = Astro.props;
 const full = title.includes('PolyMart') ? title : `${title} | PolyMart`;
 const url = new URL(Astro.url.pathname, Astro.site).href;
-const image = `${CONTACT.url}/og/polymart.jpg`;
+const image = `${CONTACT.url}/og/${store === '3d' ? 'polymart-3d' : 'polymart'}.jpg`;
 const [i32, i180, i512] = await Promise.all([32, 180, 512].map((width) => getImage({ src: icon, width, format: 'png' })));
 const ld = [
   { '@type': 'Organization', '@id': `${CONTACT.url}/#org`, name: 'PolyMart', url: `${CONTACT.url}/`, logo: CONTACT.url + i512.src, email: CONTACT.email, telephone: CONTACT.phoneIntl, sameAs: [CONTACT.facebook], description: 'Venta de charolas de plástico por caja para restaurantes, cafeterías y comedores industriales.',
@@ -35,7 +35,7 @@ const vars = Object.entries(TRAY_HEX).map(([k, v]) => `--tray-${k}:${v}`).join('
 <link rel="apple-touch-icon" href={i180.src} />
 <meta property="og:type" content="website" /><meta property="og:locale" content="es_MX" /><meta property="og:site_name" content="PolyMart" />
 <meta property="og:title" content={full} /><meta property="og:description" content={description} /><meta property="og:url" content={url} />
-<meta property="og:image" content={image} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content="Charolas PolyMart en siete colores" />
+<meta property="og:image" content={image} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content={store === '3d' ? 'Diseños de PolyMart 3D, imagen conceptual' : 'Charolas PolyMart en siete colores'} />
 <meta name="twitter:card" content="summary_large_image" />
 <style is:inline set:html={`:root{${vars}}`}></style>
 <script is:inline>document.documentElement.classList.add('js')</script>

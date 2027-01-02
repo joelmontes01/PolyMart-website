@@ -6,26 +6,28 @@ import Footer from '../components/Footer.astro';
 import Head from '../components/Head.astro';
 import Header from '../components/Header.astro';
 import QuoteDrawer from '../components/QuoteDrawer.astro';
-interface Props { title: string; description: string; noindex?: boolean; crumbs?: [string, string?][]; ld?: object[] }
-const { crumbs } = Astro.props;
+import StoreBar from '../components/StoreBar.astro';
+import Drawer3D from '../components/3d/Drawer3D.astro';
+interface Props { title: string; description: string; noindex?: boolean; crumbs?: [string, string?][]; ld?: object[]; store?: '3d' }
+const { crumbs, store } = Astro.props;
 ---
 <!doctype html>
 <html lang="es-MX">
   <head><Head {...Astro.props} /></head>
   <body>
     <a class="skip" href="#contenido">Ir al contenido</a>
-    <Header />
+    <StoreBar store={store} />
+    <Header store={store} />
     <main id="contenido" tabindex="-1">
       {crumbs && <nav class="wrap crumbs small" aria-label="Ruta"><ol>{crumbs.map(([name, href]) => <li>{href ? <a href={href}>{name}</a> : <span aria-current="page">{name}</span>}</li>)}</ol></nav>}
       <slot />
     </main>
-    <Footer />
-    <QuoteDrawer />
+    <Footer store={store} />
+    {store === '3d' ? <Drawer3D /> : <QuoteDrawer />}
     {!INFORMATIVA && <Consent />}
     <div class="toast" id="toast" role="status"><span></span><button type="button" hidden></button></div>
     <script>
       import '../scripts/analytics';
-      import '../scripts/quote-ui';
       document.addEventListener('click', (e) => {
         const a = (e.target as Element).closest<HTMLElement>('[data-track]');
         if (a) window.pm?.track(a.dataset.track!, { location: a.dataset.where, ...(/^(whatsapp|email|phone)_click$/.test(a.dataset.track!) && { with_list: false }) });

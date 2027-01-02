@@ -81,7 +81,7 @@ const places: [string, string][] = [
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.measure === c)));
   };
   paint(); document.addEventListener('medicion', paint);
-  document.querySelector('[data-wipe]')!.addEventListener('click', () => { quote.forget(); document.querySelector('[data-wiped]')!.textContent = 'Listo. Ya no queda nada de tu lista en este navegador.'; });
+  document.querySelector('[data-wipe]')!.addEventListener('click', () => { quote.forget(); try { localStorage.removeItem('polymart-3d-lista-v1'); } catch { /* sin almacenamiento */ } document.querySelector('[data-wiped]')!.textContent = 'Listo. Ya no queda nada de tu lista en este navegador.'; });
 </script>
 <style>
   .legal { padding-bottom: var(--section); } header { display: grid; gap: .9rem; } h2 { font-size: 1.5rem; }

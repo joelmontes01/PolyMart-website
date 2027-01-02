@@ -1,0 +1,31 @@
+{
+  "schema": "polymart.3d-request",
+  "version": "1.0",
+  "kind": "custom",
+  "id": "00000000-0000-4000-8000-000000000002",
+  "reference": "3D-EJMP3",
+  "revision": 1,
+  "idempotencyKey": "00000000-0000-4000-8000-000000000002:1",
+  "createdAt": "2027-01-23T16:00:00.000Z",
+  "channel": "email",
+  "status": "initiated",
+  "source": {
+    "site": "polymarts.com",
+    "page": "/3d/personalizados/",
+    "placement": "proyecto-3d"
+  },
+  "catalogVersion": "3D-2027.1",
+  "priceType": "to_be_quoted",
+  "items": [],
+  "project": {
+    "service": "promocional",
+    "description": "Proyecto ficticio: base para tarjeta con logotipo del negocio de ejemplo.",
+    "width": 10,
+    "depth": 5,
+    "height": 8,
+    "quantity": 20,
+    "when": "mes",
+    "hasFile": false,
+    "rightsConfirmed": true
+  }
+}
