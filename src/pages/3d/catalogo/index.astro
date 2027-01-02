@@ -1,6 +1,7 @@
 ---
 import Card3D from '../../../components/3d/Card3D.astro';
 import { CATEGORIES, CONCEPT_NOTE, PRODUCTS_3D } from '../../../data/3d/products';
+import { CATALOG_3D_PDF } from '../../../data/site';
 import Layout from '../../../layouts/Layout.astro';
 ---
 <Layout store="3d" title="Catálogo de piezas impresas en 3D | PolyMart 3D" description="Organizadores, soportes, llaveros, medalleros, masters y piezas para mostrador. Filtra por categoría, elige color y arma tu lista para cotizar." crumbs={[['Inicio', '/'], ['PolyMart 3D', '/3d/'], ['Catálogo 3D']]}>
@@ -14,6 +15,7 @@ import Layout from '../../../layouts/Layout.astro';
     <p class="count small muted" role="status" data-results>{PRODUCTS_3D.length} diseños</p>
     <div class="grid3d">{PRODUCTS_3D.map((p, i) => <Card3D product={p} eager={i < 4} level="h2" />)}</div>
     <div class="none" data-none hidden><p class="lead">No tenemos un diseño así todavía.</p><p class="muted">Cuéntanos qué necesitas y vemos si se puede hacer a tu medida.</p><div class="row"><a class="btn" href="/3d/personalizados/">Pedirlo a medida</a><button type="button" class="btn line" data-reset>Quitar filtros</button></div></div>
+    {CATALOG_3D_PDF && <div class="pdf"><div><h2>Llévate el catálogo en PDF</h2><p class="muted">11 páginas, {CATALOG_3D_PDF.size}. Con claves y medidas para pedir por WhatsApp.</p></div><a class="btn line" href={CATALOG_3D_PDF.href} download data-track="catalog_download" data-where="catalogo-3d">Descargar PDF</a></div>}
     <p class="concept note">{CONCEPT_NOTE}</p>
   </section>
 </Layout>
@@ -39,6 +41,6 @@ import Layout from '../../../layouts/Layout.astro';
 <style>
   .tools { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; } .search { flex: 1 1 17rem; max-width: 30rem; } .search input { width: 100%; min-height: 50px; padding: .6rem 1rem; border: 1.5px solid #8b8f8c; border-radius: 10px; background: #fff; }
   .only { display: inline-flex; gap: .6rem; align-items: center; min-height: 44px; font-weight: 560; } .only input { width: 20px; height: 20px; accent-color: var(--brand); }
-  .chips { display: flex; gap: .5rem; margin: 1.1rem calc(var(--pad) * -1) 0; padding: .3rem var(--pad); overflow-x: auto; scrollbar-width: none; } .count { margin: 1rem 0 1.4rem; } .none { display: grid; gap: 1rem; padding-block: 1rem 3rem; } .note { margin-block: 3rem var(--section); }
+  .chips { display: flex; gap: .5rem; margin: 1.1rem calc(var(--pad) * -1) 0; padding: .3rem var(--pad); overflow-x: auto; scrollbar-width: none; } .count { margin: 1rem 0 1.4rem; } .none { display: grid; gap: 1rem; padding-block: 1rem 3rem; } .pdf { display: flex; flex-wrap: wrap; gap: 1.2rem 2rem; align-items: center; justify-content: space-between; margin-top: 3.5rem; padding: clamp(1.4rem, 3vw, 2.2rem); background: var(--sand-2); border-radius: var(--r-lg); } .pdf h2 { font-size: var(--h3); margin-bottom: .4rem; } .note { margin-block: 2rem var(--section); }
   @media (min-width: 900px) { .chips { flex-wrap: wrap; } }
 </style>

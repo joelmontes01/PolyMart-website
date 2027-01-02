@@ -45,6 +45,7 @@ const pdf = (path: string) => existsSync(`public/${path}`)
   : null;
 export const CATALOG_PDF = pdf('catalogo/PolyMart-Catalogo-Charolas-2027.pdf');
 export const CATALOG_MOBILE_PDF = pdf('catalogo/PolyMart-Catalogo-2027-WhatsApp.pdf');
+export const CATALOG_3D_PDF = pdf('catalogo/PolyMart-3D-Catalogo-2027.pdf');
 
 export const NAV = [
   { href: '/catalogo/', label: 'Catálogo interactivo' },
